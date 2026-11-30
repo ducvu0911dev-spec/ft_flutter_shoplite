@@ -3,7 +3,8 @@
 ShopLite is a learning project for a shopping app using feature-first Clean
 Architecture. The SHOP-2 foundation provides an empty feature structure, lint
 rules, and a Material 3 placeholder home screen that follows the device's light
-or dark appearance. Shopping features and API integrations are not implemented.
+or dark appearance. SHOP-3 adds shared networking and safe error mapping.
+Shopping features and feature endpoints are not implemented.
 
 ## Setup and run
 
@@ -47,7 +48,13 @@ lib/
 ├── main.dart
 ├── core/
 │   ├── network/
+│   │   ├── api_config.dart
+│   │   ├── dio_client.dart
+│   │   ├── auth_interceptor.dart
+│   │   ├── safe_logging_interceptor.dart
+│   │   └── base_remote_data_source.dart
 │   ├── error/
+│   │   └── app_failure.dart
 │   ├── storage/
 │   ├── widgets/
 │   │   └── placeholder_home_screen.dart
@@ -80,7 +87,11 @@ lib/
         ├── domain/
         └── presentation/
 test/
-└── app_test.dart
+├── app_test.dart
+├── core/
+│   ├── error/app_failure_test.dart
+│   └── network/network_test.dart
+└── manual/network_scenarios_test.dart
 ```
 
 Empty directories contain `.gitkeep` so they survive a clone. Remove a directory's
@@ -104,8 +115,107 @@ Empty directories contain `.gitkeep` so they survive a clone. Remove a directory
   typography through `Theme.of(context)` in UI code. Keep `ThemeMode.system` so
   changing the device appearance changes the app theme.
 - Prefer `const` constructors and collections wherever possible.
-- This foundation adds no runtime dependencies beyond the Flutter SDK. Runtime
-  packages, routing, API calls, and feature logic belong to later tickets.
+- Dio is the shared HTTP dependency, pinned to an exact version in
+  `pubspec.yaml` with its resolved dependencies tracked in `pubspec.lock`.
+  Routing, state management, and feature endpoints belong to later tickets.
+
+## Network setup (SHOP-3)
+
+`lib/core/network/api_config.dart` is the source of truth for the DummyJSON base
+URL (`https://dummyjson.com`) and the 10-second connect, send, and receive
+timeouts. `DioClient().dio` creates a configured Dio instance with JSON `Accept`
+and `Content-Type` headers. Dio 5.11.1 is pinned; no credentials are required.
+
+Create the client at the composition root (`main.dart`) when a feature needs it,
+and inject its Dio instance into data-layer classes. Nothing makes network calls
+on application startup in this ticket. The default token provider returns null.
+Later, inject a provider reading the current token from storage:
+
+```dart
+final client = DioClient(tokenProvider: () => tokenStorage.readToken());
+// Pass client.dio to the feature's remote data source.
+```
+
+The provider can return `String?` or `Future<String?>` and is consulted for every
+request. A non-null token adds `Authorization: Bearer <token>`; a null token adds
+no header. Provider failures also pass through the guard. No token refresh,
+401-specific behavior, retries, or caching are implemented.
+
+The logging interceptor is installed only in debug builds and also checks debug
+mode internally. It logs request methods, response status codes, and error
+categories. Headers, URLs/query parameters, request/response bodies, and raw
+exception messages are omitted entirely, protecting Authorization and password
+values even in nested JSON, encoded strings, and multipart forms.
+
+Remote data sources extend `BaseRemoteDataSource` and put **both the HTTP call
+and response parsing** inside `guard<T>`. For example, this illustrative method
+belongs in a future feature's data layer (it is not an implemented endpoint):
+
+```dart
+class ExampleRemoteDataSource extends BaseRemoteDataSource {
+  ExampleRemoteDataSource(this.dio);
+
+  final Dio dio;
+
+  Future<Map<String, dynamic>> read() => guard(() async {
+    final response = await dio.get<Map<String, dynamic>>('/test');
+    return response.data!;
+  });
+}
+```
+
+Callers catch `AppFailure`, which is pure Dart and safe for domain contracts.
+Its messages never contain raw exception details. `isRecoverable` means a retry
+may help; the network layer does not automatically retry.
+
+| Exception | Failure | Recoverable |
+| --- | --- | --- |
+| Dio connection error (including offline/DNS/socket errors) | `NetworkFailure` | Yes |
+| Dio connect/send/receive/transform timeout, or `TimeoutException` | `TimeoutFailure` | Yes |
+| Dio HTTP error with status code | `ServerFailure(statusCode)` | Only 500–599 |
+| `FormatException` or `TypeError` from parsing/casts, directly or wrapped by Dio | `ParseFailure` | No |
+| Cancellation, invalid certificate, missing HTTP status, other exceptions | `UnknownFailure` | No |
+| Existing `AppFailure` | Same failure instance | Unchanged |
+
+Dio categories follow the [official exception enum documentation](https://pub.dev/documentation/dio/latest/dio/DioExceptionType.html).
+`TypeError` from a response cast is treated as a parse error; keep unrelated
+application logic outside the guard so programming errors are easier to locate.
+No `DioException` escapes the guard.
+
+### Network verification
+
+`flutter test` runs deterministic tests for configuration, sync/async tokens,
+provider failures, sensitive-log omission, malformed JSON, failure recoverability,
+and all Dio exception types. Live scenarios are opt-in so normal tests need no
+network access:
+
+```sh
+flutter test test/manual/network_scenarios_test.dart \
+  --dart-define=SHOP3_LIVE_NETWORK=true --reporter expanded
+```
+
+Recorded [SHOP-3 console evidence](docs/evidence/SHOP-3-network-scenarios.txt)
+shows live DummyJSON success (200), live missing path (404), a local delayed
+server exceeding a low receive timeout, and a simulated offline socket failure.
+The low timeout is a test-only per-request override; production defaults remain
+centralized. These scenario calls exist only in the test data-source harness.
+
+**Actual device offline verification remains pending.** The recorded offline
+case injects an unreachable socket; it is not proof of airplane-mode behavior.
+On the test machine, disconnect Wi-Fi/Ethernet and run only the offline case,
+then reconnect:
+
+```sh
+flutter test test/manual/network_scenarios_test.dart \
+  --dart-define=SHOP3_DEVICE_OFFLINE=true \
+  --plain-name 'actual device offline' --reporter expanded
+```
+
+For mentor verification on an Android device, run the same guarded request in a
+debugger-driven data-source harness while airplane mode is on and confirm
+`NetworkFailure` without a raw `DioException`. Attach the console capture or
+screenshot to the SHOP-3 PR alongside the evidence above. Device demonstration,
+PR creation, mentor approval, and merge are still delivery steps.
 
 ## Testing and code quality
 
@@ -132,11 +242,11 @@ build, installation, launch, and device light/dark switching. Captured evidence:
 
 ## Contribution workflow
 
-Work on a feature branch, for example `feature/SHOP-2-project-foundation`.
-Use commit messages in the format `SHOP-2: <message>` and open a PR referencing
-SHOP-2. Obtain mentor review and approval before merging to `main`. Configure
-protection for `main` in the Git hosting settings; repository files alone do not
-enforce branch protection.
+Work on a ticket branch, such as `feature/SHOP-3-network-error-mapping`.
+Use commit messages in the format `SHOP-3: <message>` and open a PR referencing
+SHOP-3 (substitute the relevant ticket ID for future work). Obtain mentor review
+and approval before merging to `main`. Configure protection for `main` in the
+Git hosting settings; repository files alone do not enforce branch protection.
 
 ## AI usage log
 
@@ -147,7 +257,7 @@ changes accepted, and suggestions rejected.
 
 - Authentication, products, cart, favorites, checkout, and settings are empty
   architecture folders. The home screen is intentionally a placeholder.
-- Loading, error, and empty states do not apply to this foundation ticket.
+- Loading, success, and empty UI states do not apply to SHOP-3; no UI was added.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
 - Jira backlog creation, repository branch protection, mentor approval, and PR
