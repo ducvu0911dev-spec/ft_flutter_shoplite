@@ -1,0 +1,98 @@
+SHOP-4 verification — 2026-11-30
+Branch: feature/SHOP-4-shared-widgets-router (based on SHOP-3)
+
+Commands completed:
+- dart format (changed Dart files): clean
+- flutter analyze: No issues found
+- flutter test --reporter expanded: 40 passed, 5 opt-in SHOP-3 cases skipped
+- flutter build web --release: Built build/web
+
+Visual and navigation checks in isolated local Chrome:
+- Debug home -> Go to login: URL ends #/login; login placeholder visible.
+- Login -> Back to home: home visible.
+- Home -> Open widget showcase: all shared widget states visible, with Back.
+- Showcase -> Back: existing home visible (stack preservation also unit-tested).
+- Debug unknown path: Page not found with ErrorView and Back to home.
+- System color-scheme light/dark: showcase inspected and screenshots saved.
+- Release home: showcase link count = 0.
+- Release /showcase: Page not found with Back to home.
+- Browser pageerror collection: empty.
+
+Screenshots (all showcase states visible at 1360 x 2100):
+- docs/screenshots/shop-4-showcase-light.png
+- docs/screenshots/shop-4-showcase-dark.png
+
+The release build emitted Flutter's optional CupertinoIcons font warning;
+Material icons and the back arrow rendered correctly in the checked Chrome app.
+In-app browser backend unavailable; used a separate local Chrome session.
+Mentor review/demonstration and PR attachment remain pending.
+
+Captured flutter test output follows:
+
+00:00 +0: loading /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart
+00:00 +0: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: guard returns the parsed result of a successful HTTP call
+HTTP request GET
+HTTP response 200
+00:00 +3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +6: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +7: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +9: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +10: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +11: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +12: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +12: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: HTTP 404 maps to a nonrecoverable ServerFailure
+HTTP request GET
+HTTP error badResponse status=404
+00:00 +13: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +13: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: malformed HTTP JSON maps to ParseFailure
+HTTP request GET
+HTTP error unknown status=null
+00:00 +14: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +15: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +16: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +16: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: auth reads sync/async tokens afresh and defaults to no header
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+00:00 +17: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +18: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +19: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +20: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +20 ~1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +20 ~2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +20 ~3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +20 ~4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +20 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +21 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +22 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +23 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +24 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +25 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +26 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +27 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: light theme showcase renders all states without overflow at width 320.0
+00:00 +28 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: showcase push preserves home and the back button returns to it
+00:00 +29 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: light theme showcase renders all states without overflow at width 1200.0
+00:00 +30 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown route renders ErrorView and can return home
+00:00 +31 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown route renders ErrorView and can return home
+00:00 +32 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown route renders ErrorView and can return home
+00:00 +33 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: dark theme error retry appears only with a callback and invokes it
+00:00 +34 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: login supports direct navigation
+00:00 +35 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: dark theme failure retry respects recoverability for all failure types
+00:00 +36 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: dark theme failure retry respects recoverability for all failure types
+00:00 +37 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: dark theme empty view renders icon/message and optional working action
+00:00 +38 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: dark theme showcase renders all states without overflow at width 320.0
+00:00 +39 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: dark theme showcase renders all states without overflow at width 1200.0
+00:00 +40 ~5: All tests passed!
