@@ -33,14 +33,14 @@ void main() {
   final request = RequestOptions(path: '/test');
 
   Dio mockDio(FutureOr<ResponseBody> Function(RequestOptions) respond) {
-    final dio = DioClient().dio;
+    final dio = DioClient(tokenProvider: () => null).dio;
     dio.httpClientAdapter = _Adapter(respond);
     addTearDown(() => dio.close(force: true));
     return dio;
   }
 
   test('client uses central configuration and JSON headers', () {
-    final dio = DioClient().dio;
+    final dio = DioClient(tokenProvider: () => null).dio;
     addTearDown(() => dio.close(force: true));
     expect(dio.options.baseUrl, ApiConfig.baseUrl);
     expect(dio.options.connectTimeout, ApiConfig.connectTimeout);
@@ -170,51 +170,43 @@ void main() {
     );
   });
 
-  test(
-    'auth reads sync/async tokens afresh and defaults to no header',
-    () async {
-      String? currentToken;
-      final dio = DioClient(tokenProvider: () async => currentToken).dio;
-      addTearDown(() => dio.close(force: true));
-      final seen = <Object?>[];
-      dio.httpClientAdapter = _Adapter((options) {
-        seen.add(options.headers['Authorization']);
-        return ResponseBody.fromString('{}', 200);
-      });
-      await dio.get<dynamic>('/test');
-      currentToken = 'test-only-placeholder';
-      await dio.get<dynamic>('/test');
-      currentToken = null;
-      await dio.get<dynamic>('/test');
-      expect(seen, [null, 'Bearer test-only-placeholder', null]);
+  test('auth reads sync/async tokens afresh and omits null tokens', () async {
+    String? currentToken;
+    final dio = DioClient(tokenProvider: () async => currentToken).dio;
+    addTearDown(() => dio.close(force: true));
+    final seen = <Object?>[];
+    dio.httpClientAdapter = _Adapter((options) {
+      seen.add(options.headers['Authorization']);
+      return ResponseBody.fromString('{}', 200);
+    });
+    await dio.get<dynamic>('/test');
+    currentToken = 'test-only-placeholder';
+    await dio.get<dynamic>('/test');
+    currentToken = null;
+    await dio.get<dynamic>('/test');
+    expect(seen, [null, 'Bearer test-only-placeholder', null]);
 
-      final defaultDio = mockDio((options) {
-        expect(options.headers.containsKey('Authorization'), false);
-        return ResponseBody.fromString('{}', 200);
-      });
-      await defaultDio.get<dynamic>('/test');
+    final defaultDio = mockDio((options) {
+      expect(options.headers.containsKey('Authorization'), false);
+      return ResponseBody.fromString('{}', 200);
+    });
+    await defaultDio.get<dynamic>('/test');
 
-      final syncDio = DioClient(
-        tokenProvider: () => 'test-only-placeholder',
-      ).dio;
-      addTearDown(() => syncDio.close(force: true));
-      syncDio.httpClientAdapter = _Adapter((options) {
-        final keys = options.headers.keys.where(
-          (key) => key.toLowerCase() == 'authorization',
-        );
-        expect(keys, ['Authorization']);
-        expect(
-          options.headers['Authorization'],
-          'Bearer test-only-placeholder',
-        );
-        return ResponseBody.fromString('{}', 200);
-      });
-      await syncDio.get<dynamic>(
-        '/test',
-        options: Options(headers: {'authorization': 'old-placeholder'}),
+    final syncDio = DioClient(tokenProvider: () => 'test-only-placeholder').dio;
+    addTearDown(() => syncDio.close(force: true));
+    syncDio.httpClientAdapter = _Adapter((options) {
+      final keys = options.headers.keys.where(
+        (key) => key.toLowerCase() == 'authorization',
       );
-    },
-  );
+      expect(keys, ['Authorization']);
+      expect(options.headers['Authorization'], 'Bearer test-only-placeholder');
+      return ResponseBody.fromString('{}', 200);
+    });
+    await syncDio.get<dynamic>(
+      '/test',
+      options: Options(headers: {'authorization': 'old-placeholder'}),
+    );
+  });
 
   test('token provider failure completes and maps through guard', () async {
     final dio = DioClient(
@@ -286,4 +278,59 @@ void main() {
       },
     );
   }
+
+  test('guard preserves status/code without exposing backend messages', () async {
+    final dio = mockDio(
+      (_) => ResponseBody.fromString(
+        '{"error":{"code":"VALIDATION_ERROR","message":"private-backend-detail"}}',
+        422,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      ),
+    );
+    await expectLater(
+      remote.guard(() => dio.get<dynamic>('invalid')),
+      throwsA(
+        isA<ServerFailure>()
+            .having((f) => f.statusCode, 'status', 422)
+            .having((f) => f.code, 'code', 'VALIDATION_ERROR')
+            .having(
+              (f) => f.message,
+              'safe message',
+              isNot(contains('private-backend-detail')),
+            )
+            .having((f) => f.isRecoverable, 'recoverable', false),
+      ),
+    );
+  });
+
+  test(
+    'malformed error envelopes preserve HTTP failure without a code',
+    () async {
+      for (final payload in [
+        null,
+        'not-json',
+        <String, dynamic>{'error': null},
+        {
+          'error': {'code': 123},
+        },
+      ]) {
+        await expectLater(
+          remote.guard(
+            () async => throw DioException(
+              requestOptions: request,
+              type: DioExceptionType.badResponse,
+              response: Response<dynamic>(
+                requestOptions: request,
+                statusCode: 500,
+                data: payload,
+              ),
+            ),
+          ),
+          throwsA(isA<ServerFailure>().having((f) => f.code, 'code', isNull)),
+        );
+      }
+    },
+  );
 }

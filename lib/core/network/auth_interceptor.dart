@@ -2,13 +2,11 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
-/// Reads the current token for each request. Storage will be wired in later.
+/// Reads the current token for each request from the injected provider.
 typedef TokenProvider = FutureOr<String?> Function();
 
-String? _noToken() => null;
-
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor({TokenProvider tokenProvider = _noToken})
+  AuthInterceptor({required TokenProvider tokenProvider})
     : _tokenProvider = tokenProvider;
 
   final TokenProvider _tokenProvider;

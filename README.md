@@ -6,7 +6,9 @@ rules, and a Material 3 placeholder home screen that follows the device's light
 or dark appearance. SHOP-3 adds shared networking and safe error mapping.
 SHOP-4 adds reusable UI states and a centralized router with home/login
 placeholders and a debug-only widget showcase. Shopping features and feature
-endpoints are not implemented.
+endpoints beyond auth are not implemented. SHOP-5 adds the login data/domain
+layers and secure session persistence against the local ShopLite backend; the
+auth screens remain placeholders.
 
 ## Setup and run
 
@@ -40,7 +42,9 @@ flutter emulators --launch <emulator-id>
 ```
 
 Alternatively, run the web target with `flutter run -d chrome`.
-No API keys, environment files, or backend services are required.
+No private API keys or environment files are required. Auth login uses the
+ShopLite backend and requires a reachable server; session restoration is
+local-only.
 The first Android build needs internet access to download Gradle dependencies.
 
 ## Folder structure
@@ -48,6 +52,7 @@ The first Android build needs internet access to download Gradle dependencies.
 ```text
 lib/
 ├── main.dart
+├── app_dependencies.dart
 ├── core/
 │   ├── network/
 │   │   ├── api_config.dart
@@ -74,7 +79,14 @@ lib/
 └── features/
     ├── auth/
     │   ├── data/
+    │   │   ├── datasources/
+    │   │   │   ├── auth_remote_data_source.dart
+    │   │   │   └── auth_local_data_source.dart
+    │   │   ├── models/ (login_response_dto, auth_user_dto, generated parts)
+    │   │   └── repositories/auth_repository_impl.dart
     │   ├── domain/
+    │   │   ├── entities/auth_user.dart
+    │   │   └── repositories/auth_repository.dart
     │   └── presentation/
     ├── products/
     │   ├── data/
@@ -103,6 +115,8 @@ test/
 │   ├── network/network_test.dart
 │   ├── widgets/shared_widgets_test.dart
 │   └── router/app_router_test.dart
+├── features/auth/
+├── support/auth_fixtures.dart
 └── manual/network_scenarios_test.dart
 ```
 
@@ -129,30 +143,57 @@ Empty directories contain `.gitkeep` so they survive a clone. Remove a directory
 - Prefer `const` constructors and collections wherever possible.
 - Dio is the shared HTTP dependency, pinned to an exact version in
   `pubspec.yaml` with its resolved dependencies tracked in `pubspec.lock`.
-  SHOP-4 adds `go_router` for centralized navigation, as required by the ticket.
-  State management, authentication guards, and feature endpoints belong to later
-  tickets.
+  SHOP-4 adds `go_router` for navigation. SHOP-5 adds secure storage and
+  Freezed/JSON code generation for auth. State management, authentication guards,
+  and shopping endpoints belong to later tickets.
 
 ## Network setup (SHOP-3)
 
-`lib/core/network/api_config.dart` is the source of truth for the DummyJSON base
-URL (`https://dummyjson.com`) and the 10-second connect, send, and receive
-timeouts. `DioClient().dio` creates a configured Dio instance with JSON `Accept`
-and `Content-Type` headers. Dio 5.11.1 is pinned; no credentials are required.
+`lib/core/network/api_config.dart` is the single source of API configuration.
+`API_BASE_URL` is a build-time `--dart-define`, defaulting to
+`http://10.0.2.2:8000/api/v1/` for Android emulator development. A missing trailing
+slash is normalized. Connect, send, and receive timeouts remain 10 seconds.
+`DioClient(tokenProvider: provider).dio` sets JSON `Accept`/`Content-Type` headers.
+All endpoint paths are relative, for example `auth/login`; do not repeat
+`/api/v1` or add a leading slash.
 
-Create the client at the composition root (`main.dart`) when a feature needs it,
-and inject its Dio instance into data-layer classes. Nothing makes network calls
-on application startup in this ticket. The default token provider returns null.
-Later, inject a provider reading the current token from storage:
+Start the ShopLite backend following its README and run `alembic upgrade head`.
+There are no seeded accounts. Choose the base URL for the target:
 
-```dart
-final client = DioClient(tokenProvider: () => tokenStorage.readToken());
-// Pass client.dio to the feature's remote data source.
+| Target | API_BASE_URL |
+| --- | --- |
+| Android emulator | `http://10.0.2.2:8000/api/v1/` |
+| iOS simulator, desktop, host-side tests | `http://localhost:8000/api/v1/` |
+| Physical phone on the same LAN | `http://<computer-LAN-IP>:8000/api/v1/` |
+
+For example:
+
+```sh
+flutter run -d <android-emulator-id> \
+  --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1/
+flutter run -d <ios-simulator-id> \
+  --dart-define=API_BASE_URL=http://localhost:8000/api/v1/
 ```
 
-The provider can return `String?` or `Future<String?>` and is consulted for every
-request. A non-null token adds `Authorization: Bearer <token>`; a null token adds
-no header. Provider failures also pass through the guard. No token refresh,
+For a phone, bind Uvicorn to `0.0.0.0`. Android's debug manifest and the iOS
+Debug-only plist allow development HTTP. Release/profile builds have no added
+cleartext allowance: configure a deployed HTTPS URL for them. This backend has
+no CORS middleware; Flutter web on another origin needs a separately configured
+backend CORS allowlist. No CORS or other backend source change is included here.
+`GET /health` is outside `/api/v1/` and checks liveness only; `/docs` and
+`/openapi.json` also live at the server root.
+
+`main.dart` initializes the Flutter binding and creates `AppDependencies`, the
+composition root in `lib/app_dependencies.dart`. It wires `DioClient` to
+`AuthLocalDataSource.readToken` and exposes `AuthRepository` to the app. Creating
+the graph makes no API or storage call; the placeholder UI performs no login.
+Use the same `networkClient.dio` for future data sources.
+
+`DioClient` and `AuthInterceptor` require a token provider; there is no default
+stub. The provider can return `String?` or `Future<String?>` and is consulted for
+every request. A non-null token adds `Authorization: Bearer <token>`; null adds
+no header. Tests that need an anonymous client pass `tokenProvider: () => null`.
+Storage failures pass through the guard as app failures. No token refresh,
 401-specific behavior, retries, or caching are implemented.
 
 The logging interceptor is installed only in debug builds and also checks debug
@@ -172,7 +213,7 @@ class ExampleRemoteDataSource extends BaseRemoteDataSource {
   final Dio dio;
 
   Future<Map<String, dynamic>> read() => guard(() async {
-    final response = await dio.get<Map<String, dynamic>>('/test');
+    final response = await dio.get<Map<String, dynamic>>('example');
     return response.data!;
   });
 }
@@ -186,7 +227,7 @@ may help; the network layer does not automatically retry.
 | --- | --- | --- |
 | Dio connection error (including offline/DNS/socket errors) | `NetworkFailure` | Yes |
 | Dio connect/send/receive/transform timeout, or `TimeoutException` | `TimeoutFailure` | Yes |
-| Dio HTTP error with status code | `ServerFailure(statusCode)` | Only 500–599 |
+| Dio HTTP error with status code | `ServerFailure(statusCode, code: code)` | Only 500–599 |
 | `FormatException` or `TypeError` from parsing/casts, directly or wrapped by Dio | `ParseFailure` | No |
 | Cancellation, invalid certificate, missing HTTP status, other exceptions | `UnknownFailure` | No |
 | Existing `AppFailure` | Same failure instance | Unchanged |
@@ -194,7 +235,9 @@ may help; the network layer does not automatically retry.
 Dio categories follow the [official exception enum documentation](https://pub.dev/documentation/dio/latest/dio/DioExceptionType.html).
 `TypeError` from a response cast is treated as a parse error; keep unrelated
 application logic outside the guard so programming errors are easier to locate.
-No `DioException` escapes the guard.
+No `DioException` escapes the guard. HTTP failures retain the optional nested
+`error.code` as `ServerFailure.code`; backend messages and raw bodies are not
+exposed to callers.
 
 ### Network verification
 
@@ -205,17 +248,21 @@ network access:
 
 ```sh
 flutter test test/manual/network_scenarios_test.dart \
+  --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1/ \
   --dart-define=SHOP3_LIVE_NETWORK=true --reporter expanded
 ```
 
-Recorded [SHOP-3 console evidence](docs/evidence/SHOP-3-network-scenarios.txt)
-shows live DummyJSON success (200), live missing path (404), a local delayed
+Historical [SHOP-3 console evidence](docs/evidence/SHOP-3-network-scenarios.txt)
+shows the former DummyJSON success (200), missing path (404), a local delayed
 server exceeding a low receive timeout, and a simulated offline socket failure.
 The low timeout is a test-only per-request override; production defaults remain
-centralized. These scenario calls exist only in the test data-source harness.
+centralized. The current harness instead checks the custom backend's root
+`/health` and API missing path. These calls exist only in the test data-source
+harness; the original capture remains historical evidence.
 
-**Actual device offline verification remains pending.** The recorded offline
-case injects an unreachable socket; it is not proof of airplane-mode behavior.
+The historical SHOP-3 offline case injects an unreachable socket. SHOP-5 now
+includes actual Android emulator offline evidence with Wi-Fi and mobile data
+disabled; see the custom auth evidence below.
 On the test machine, disconnect Wi-Fi/Ethernet and run only the offline case,
 then reconnect:
 
@@ -230,6 +277,140 @@ debugger-driven data-source harness while airplane mode is on and confirm
 `NetworkFailure` without a raw `DioException`. Attach the console capture or
 screenshot to the SHOP-3 PR alongside the evidence above. Device demonstration,
 PR creation, mentor approval, and merge are still delivery steps.
+
+## Auth data and domain (SHOP-5)
+
+`features/auth/domain` contains no Flutter or package imports. `AuthUser` is
+immutable and holds the user's id, username, email, first/last name, optional
+image URL, and sensitive access token. `AuthRepository` exposes:
+
+```dart
+Future<AuthUser> login(String username, String password);
+Future<AuthUser?> restoreSession();
+Future<void> logout();
+```
+
+Presentation depends on that interface. `ShopLiteApp.authRepository` receives it
+from the composition root; a later ticket can pass it to auth state management.
+There is no login form, Bloc, logout button, route guard, or automatic session
+restoration in this ticket.
+
+`AuthRemoteDataSource` posts JSON to relative `auth/login`, producing
+`/api/v1/auth/login`, through `guard`. It sends exactly username/password and
+preserves the password as entered. `LoginResponseDto` parses top-level
+`access_token`, `token_type`, `expires_in`, and nested `AuthUserDto`. Profile
+fields map from `user.id`, `username`, `email`, `first_name`, `last_name`, and
+nullable `image_url`; the token maps from top-level `access_token`. Profile
+`name`/`created_at` remain in the data DTO, and empty first/last names stay empty.
+No names are inferred by splitting `name`. DTOs stay in the data layer.
+
+The response must have a non-empty access token, `bearer` token type, and positive
+`expires_in`. The server's expiry duration is parsed and persisted, not fixed to
+3600 seconds. It is not used to refresh or validate sessions in this ticket.
+Generated DTO `toString` output is disabled to avoid printing the token.
+
+`AuthRepositoryImpl` saves the session before returning `AuthUser`. Only login
+HTTP **400 with `INVALID_CREDENTIALS`** maps to `InvalidCredentialsFailure`;
+matching never uses English messages. Other statuses/codes remain
+`ServerFailure(statusCode, code: ...)`. Network/timeouts keep their SHOP-3
+failures; malformed response/storage JSON becomes `ParseFailure` and platform
+storage errors become `UnknownFailure`. No raw Dio/storage exception crosses
+the repository boundary. Protected-endpoint `401` does not trigger a redirect
+or refresh here; that session/UI behavior belongs to a later ticket.
+
+`AuthLocalDataSource` uses secure storage exclusively, in Android namespace
+`shoplite_auth`. One encrypted `auth_session_v2` record stores the nested session
+DTO (user, token, and server metadata). The incompatible DummyJSON
+`auth_session_v1` record is removed when no v2 session exists, when a new session
+is saved, or on logout; the user must log in again. No password is saved.
+If a session write fails, the v2 record is deleted before the failure is mapped;
+cleanup is best effort when the storage service itself is unavailable.
+
+`restoreSession()` reads only local storage and returns null when no compatible
+session exists. It never calls `auth/me`, renews a token, or verifies expiry.
+Logout removes both session versions, preserves unrelated secure-storage entries,
+and makes the token provider return null. A rejected login leaves an existing
+session intact; a failed persistence attempt clears the possibly incomplete
+session. There are no refresh or server logout endpoints.
+
+### Packages, generation, and native configuration
+
+Runtime additions are `freezed_annotation`/`json_annotation` for the annotated
+DTO and `flutter_secure_storage` for secure persistence. Dev additions are
+`freezed`, `json_serializable`, and `build_runner` to generate the implementation
+and JSON mapping. `build.yaml` enables nested `toJson` generation and formats generated Freezed
+source. No
+dependency-injection framework was added.
+
+Generate DTO code after editing its source:
+
+```sh
+dart run build_runner build --delete-conflicting-outputs
+dart format lib test
+flutter analyze
+flutter test
+```
+
+SHOP-5's proposed generated-source convention is to **commit** `.freezed.dart`
+and `.g.dart` alongside the DTO, while keeping `.dart_tool` and build artifacts
+ignored. Confirm this convention during mentor review. The resolved build_runner
+2.15.1 accepts the command above but reports that `--delete-conflicting-outputs`
+has been removed and ignores that flag; generation still succeeds.
+
+The resolver selected flutter_secure_storage **10.3.4**, compatible with this
+project's SDK. Its [versioned README](https://pub.dev/packages/flutter_secure_storage/versions/10.3.4)
+and Android Gradle configuration require **minSdk 23**. Flutter 3.35.7 supplies
+**minSdk 24** here through `flutter.minSdkVersion`, so no increase is needed.
+Android's main manifest now includes internet permission for release builds and
+`allowBackup="false"` per the plugin setup instructions. The application does not
+use SharedPreferences; any encrypted backing files managed internally by the
+secure-storage plugin are its implementation detail.
+
+The native plugin adds platform registrants, Podfiles, and CocoaPods xcconfig
+includes. iOS has debug/profile and release Keychain entitlements wired into the
+Xcode build settings; macOS has Keychain access groups and outbound-network
+entitlements. Native Keychain verification on Apple platforms is separate from
+the Android checks recorded below. Web storage requires HTTPS or localhost and
+uses the plugin's WebCrypto implementation; native Android storage is the
+verified persistence target for this ticket.
+
+### Local test account and auth verification
+
+The custom backend has **no seeded test account**. Apply its migrations and
+register this public example against your own local server first:
+
+```sh
+curl --request POST http://localhost:8000/api/v1/auth/register \
+  --header 'Content-Type: application/json' \
+  --data '{"name":"Demo User","username":"demo_user","email":"demo@example.com","password":"your-password-123","first_name":"Demo","last_name":"User","image_url":null}'
+```
+
+Example username: `demo_user`; example password: `your-password-123`.
+Registration returns a public user (201), not a token. An existing username or
+email returns 409; choose another test identity rather than overwriting data.
+Email login, registration integration, `auth/me` integration, UI, auth guards,
+and automatic expiry handling are outside this Flutter change.
+
+Use `AuthRepository.login` from a test/debug data-layer harness to exercise the
+API. The normal app still has no login form and does not automatically call it.
+Never print issued tokens, passwords, full responses, or persisted sessions.
+
+Unit tests cover nested mapping, optional image, empty names, configurable
+expiry, exact password forwarding, status/code matching, malformed data, legacy
+cache removal, partial-write cleanup, local restore, logout, and bearer changes.
+Tests use fake tokens and the plugin's in-memory storage backend.
+
+Current native evidence against a disposable instance of the custom backend:
+[SHOP-5 custom API verification](docs/evidence/SHOP-5-custom-api-verification.txt).
+It covers live login, wrong credentials, process-restart restoration, logout,
+actual emulator offline handling, and a temporary protected request verifying
+bearer injection. The verification server used a 1200-second TTL to demonstrate
+that the client honors server metadata. The temporary harness is removed before
+delivery. The earlier [DummyJSON verification](docs/evidence/SHOP-5-auth-verification.txt)
+is preserved as historical evidence and does not verify the new contract.
+
+Mentor demonstration, PR attachment, generated-code convention agreement,
+approval, and merge remain delivery steps.
 
 ## Shared widgets and navigation (SHOP-4)
 
@@ -340,9 +521,9 @@ build, installation, launch, and device light/dark switching. Captured evidence:
 
 ## Contribution workflow
 
-Work on a ticket branch, such as `feature/SHOP-4-shared-widgets-router`.
-Use commit messages in the format `SHOP-4: <message>` and open a PR referencing
-SHOP-4 (substitute the relevant ticket ID for future work). Obtain mentor review
+Work on a ticket branch, such as `feature/SHOP-5-auth-data-domain`.
+Use commit messages in the format `SHOP-5: <message>` and open a PR referencing
+SHOP-5 (substitute the relevant ticket ID for future work). Obtain mentor review
 and approval before merging to `main`. Configure protection for `main` in the
 Git hosting settings; repository files alone do not enforce branch protection.
 
@@ -355,8 +536,9 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- Authentication, products, cart, favorites, checkout, and settings are empty
-  architecture folders. The home screen is intentionally a placeholder.
+- Products, cart, favorites, checkout, and settings are empty architecture
+  folders. Auth has data/domain implementations; home and login remain
+  placeholders.
 - Loading, error, and empty UI states are shared widgets demonstrated in the
   debug showcase; feature-specific states and real login UI are not implemented.
 - Native platforms use the generated development identifiers and launcher assets;
