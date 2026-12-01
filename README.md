@@ -4,7 +4,9 @@ ShopLite is a learning project for a shopping app using feature-first Clean
 Architecture. The SHOP-2 foundation provides an empty feature structure, lint
 rules, and a Material 3 placeholder home screen that follows the device's light
 or dark appearance. SHOP-3 adds shared networking and safe error mapping.
-Shopping features and feature endpoints are not implemented.
+SHOP-4 adds reusable UI states and a centralized router with home/login
+placeholders and a debug-only widget showcase. Shopping features and feature
+endpoints are not implemented.
 
 ## Setup and run
 
@@ -57,8 +59,16 @@ lib/
 │   │   └── app_failure.dart
 │   ├── storage/
 │   ├── widgets/
-│   │   └── placeholder_home_screen.dart
+│   │   ├── app_button.dart
+│   │   ├── loading_view.dart
+│   │   ├── error_view.dart
+│   │   ├── empty_view.dart
+│   │   ├── placeholder_home_screen.dart
+│   │   ├── placeholder_login_screen.dart
+│   │   └── widget_showcase_page.dart
 │   ├── router/
+│   │   ├── app_routes.dart
+│   │   └── app_router.dart
 │   └── theme/
 │       └── app_theme.dart
 └── features/
@@ -90,7 +100,9 @@ test/
 ├── app_test.dart
 ├── core/
 │   ├── error/app_failure_test.dart
-│   └── network/network_test.dart
+│   ├── network/network_test.dart
+│   ├── widgets/shared_widgets_test.dart
+│   └── router/app_router_test.dart
 └── manual/network_scenarios_test.dart
 ```
 
@@ -109,15 +121,17 @@ Empty directories contain `.gitkeep` so they survive a clone. Remove a directory
   contracts/use cases; do not call data sources directly.
 - `core`: shared infrastructure and widgets. Keep it independent of features.
 - `main.dart` is the application entry point and composition root. It configures
-  `MaterialApp`; the temporary home screen lives in `core/widgets` until replaced
-  by feature screens.
+  `MaterialApp.router` and owns the router for the app lifetime; the temporary
+  home/login screens live in `core/widgets` until replaced by feature screens.
 - Define colors and app themes in `core/theme/app_theme.dart`. Read colors and
   typography through `Theme.of(context)` in UI code. Keep `ThemeMode.system` so
   changing the device appearance changes the app theme.
 - Prefer `const` constructors and collections wherever possible.
 - Dio is the shared HTTP dependency, pinned to an exact version in
   `pubspec.yaml` with its resolved dependencies tracked in `pubspec.lock`.
-  Routing, state management, and feature endpoints belong to later tickets.
+  SHOP-4 adds `go_router` for centralized navigation, as required by the ticket.
+  State management, authentication guards, and feature endpoints belong to later
+  tickets.
 
 ## Network setup (SHOP-3)
 
@@ -217,6 +231,90 @@ debugger-driven data-source harness while airplane mode is on and confirm
 screenshot to the SHOP-3 PR alongside the evidence above. Device demonstration,
 PR creation, mentor approval, and merge are still delivery steps.
 
+## Shared widgets and navigation (SHOP-4)
+
+All shared widget constructors accept `key` and are `const`. Colors and text
+styles come from the Material 3 theme, including system light/dark changes.
+
+| Widget | Parameters and behavior |
+| --- | --- |
+| `AppButton` | `label`, nullable `onPressed`, `isLoading` (defaults to false). Loading shows a small indicator and disables taps; a null callback also disables the button. |
+| `LoadingView` | Centered progress indicator with optional `message`. |
+| `ErrorView` | Required `message`, optional `onRetry`. Shows “Try again” only with a callback. |
+| `ErrorView.fromFailure` | Takes `AppFailure` and optional `onRetry`. Uses its safe message and hides retry when `isRecoverable` is false. Both constructors are const. |
+| `EmptyView` | Required `icon` (`IconData`) and `message`, optional `action` (`Widget`). |
+
+For example, within a feature's presentation layer:
+
+```dart
+ErrorView.fromFailure(failure, onRetry: reload);
+const LoadingView(message: 'Loading your items…');
+EmptyView(
+  icon: Icons.shopping_bag_outlined,
+  message: 'No items yet.',
+  action: AppButton(label: 'Browse items', onPressed: browse),
+);
+```
+
+These widgets contain no API/storage calls or business logic. The showcase's
+buttons only display a demonstration snackbar.
+
+`core/router/app_routes.dart` defines `AppRoutes.home` (`/`), `AppRoutes.login`
+(`/login`), and `AppRoutes.showcase` (`/showcase`). `createAppRouter()` registers
+the routes and handles unknown paths with `ErrorView` and a way back home.
+`ShopLiteApp` owns/disposes one router instance, keeping navigation state when
+the system theme changes.
+
+Use `context.go(AppRoutes.login)` and `context.go(AppRoutes.home)` to switch
+between the home and login placeholders. Each switch replaces the page stack,
+so login has no in-app back button. Home opens the showcase with
+`context.push(AppRoutes.showcase)`; its app-bar back button pops to the existing
+home page. These choices follow [go_router's navigation API](https://pub.dev/documentation/go_router/latest/topics/Navigation-topic.html).
+No authentication redirects or real login flow are implemented.
+
+To add a route, define its path in `AppRoutes`, for example
+`static const example = '/example';`, then add an entry to the route list in
+`app_router.dart`:
+
+```dart
+GoRoute(
+  path: AppRoutes.example,
+  builder: (context, state) => const ExamplePage(),
+),
+```
+
+Navigate using the constant, for example `context.go(AppRoutes.example)`.
+The example page is illustrative; feature pages are implemented by later tickets.
+
+### Showcase and verification
+
+Run `flutter run` in debug mode, then select **Open widget showcase** on home.
+The page demonstrates enabled/disabled/loading buttons, loading with/without a
+message, errors with/without retry, all five failure types (including 404/503),
+and empty states with/without an action. Its responsive cards fit narrow and
+wide layouts. Change the device/system appearance to check both themes.
+
+The route and home link are registered only when `kDebugMode` is true. Release
+and profile builds treat `/showcase` as an unknown path; there is no runtime
+switch enabling it. `flutter build web --release` and a local Chrome check
+confirmed the release route is unavailable. Debug Chrome navigation also verified
+home/login, showcase back navigation, and unknown-path recovery.
+
+PR evidence captured from the debug app in Chrome using emulated system
+light/dark preferences:
+
+- [Light showcase](docs/screenshots/shop-4-showcase-light.png)
+- [Dark showcase](docs/screenshots/shop-4-showcase-dark.png)
+- [Test output and verification notes](docs/evidence/SHOP-4-verification.txt)
+
+`flutter test` covers button callbacks and tap suppression, failure-aware retry,
+optional loading/empty content, theme styling, showcase layouts at 320/1200 pixels,
+and navigation stack behavior. Progress indicators animate indefinitely, so
+showcase tests use bounded `pump` calls rather than `pumpAndSettle`.
+
+Mentor review, attaching these captures to a SHOP-4 PR, approval, and merge remain
+separate delivery steps.
+
 ## Testing and code quality
 
 ```sh
@@ -242,22 +340,25 @@ build, installation, launch, and device light/dark switching. Captured evidence:
 
 ## Contribution workflow
 
-Work on a ticket branch, such as `feature/SHOP-3-network-error-mapping`.
-Use commit messages in the format `SHOP-3: <message>` and open a PR referencing
-SHOP-3 (substitute the relevant ticket ID for future work). Obtain mentor review
+Work on a ticket branch, such as `feature/SHOP-4-shared-widgets-router`.
+Use commit messages in the format `SHOP-4: <message>` and open a PR referencing
+SHOP-4 (substitute the relevant ticket ID for future work). Obtain mentor review
 and approval before merging to `main`. Configure protection for `main` in the
 Git hosting settings; repository files alone do not enforce branch protection.
 
 ## AI usage log
 
-See [docs/ai_usage_log.md](docs/ai_usage_log.md) for tasks, prompt summaries,
-changes accepted, and suggestions rejected.
+The local [docs/ai_usage_log.md](docs/ai_usage_log.md) records tasks, prompt
+summaries, changes accepted, and suggestions rejected. Markdown files under
+`docs/` are ignored by Git at the developer's request; screenshots and text
+evidence can be tracked.
 
 ## Known issues and limitations
 
 - Authentication, products, cart, favorites, checkout, and settings are empty
   architecture folders. The home screen is intentionally a placeholder.
-- Loading, success, and empty UI states do not apply to SHOP-3; no UI was added.
+- Loading, error, and empty UI states are shared widgets demonstrated in the
+  debug showcase; feature-specific states and real login UI are not implemented.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
 - Jira backlog creation, repository branch protection, mentor approval, and PR
