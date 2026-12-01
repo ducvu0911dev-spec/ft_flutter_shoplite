@@ -17,7 +17,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<AuthUser> login(String username, String password) async {
-    // Only an HTTP 400 from this login request means invalid credentials.
+    // Match the documented status and code, never the server message.
     final session = await _login(username, password);
     await _local.saveSession(session);
     return session.toEntity();
@@ -28,7 +28,9 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       return await _remote.login(username, password);
     } on ServerFailure catch (failure) {
-      if (failure.statusCode == 400) throw const InvalidCredentialsFailure();
+      if (failure.statusCode == 400 && failure.code == 'INVALID_CREDENTIALS') {
+        throw const InvalidCredentialsFailure();
+      }
       rethrow;
     }
   }

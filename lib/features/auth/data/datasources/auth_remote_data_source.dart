@@ -6,7 +6,7 @@ import '../models/login_response_dto.dart';
 class AuthRemoteDataSource extends BaseRemoteDataSource {
   const AuthRemoteDataSource(this._dio);
 
-  static const _loginPath = '/auth/login';
+  static const _loginPath = 'auth/login';
   final Dio _dio;
 
   Future<LoginResponseDto> login(String username, String password) => guard(
@@ -18,9 +18,7 @@ class AuthRemoteDataSource extends BaseRemoteDataSource {
       final data = response.data;
       if (data == null) throw const FormatException('Missing login response.');
       final dto = LoginResponseDto.fromJson(data);
-      if (dto.accessToken.trim().isEmpty) {
-        throw const FormatException('Missing access token.');
-      }
+      dto.validate();
       return dto;
     },
   );

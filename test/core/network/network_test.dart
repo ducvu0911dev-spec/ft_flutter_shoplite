@@ -278,4 +278,59 @@ void main() {
       },
     );
   }
+
+  test('guard preserves status/code without exposing backend messages', () async {
+    final dio = mockDio(
+      (_) => ResponseBody.fromString(
+        '{"error":{"code":"VALIDATION_ERROR","message":"private-backend-detail"}}',
+        422,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      ),
+    );
+    await expectLater(
+      remote.guard(() => dio.get<dynamic>('invalid')),
+      throwsA(
+        isA<ServerFailure>()
+            .having((f) => f.statusCode, 'status', 422)
+            .having((f) => f.code, 'code', 'VALIDATION_ERROR')
+            .having(
+              (f) => f.message,
+              'safe message',
+              isNot(contains('private-backend-detail')),
+            )
+            .having((f) => f.isRecoverable, 'recoverable', false),
+      ),
+    );
+  });
+
+  test(
+    'malformed error envelopes preserve HTTP failure without a code',
+    () async {
+      for (final payload in [
+        null,
+        'not-json',
+        <String, dynamic>{'error': null},
+        {
+          'error': {'code': 123},
+        },
+      ]) {
+        await expectLater(
+          remote.guard(
+            () async => throw DioException(
+              requestOptions: request,
+              type: DioExceptionType.badResponse,
+              response: Response<dynamic>(
+                requestOptions: request,
+                statusCode: 500,
+                data: payload,
+              ),
+            ),
+          ),
+          throwsA(isA<ServerFailure>().having((f) => f.code, 'code', isNull)),
+        );
+      }
+    },
+  );
 }

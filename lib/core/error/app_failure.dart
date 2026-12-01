@@ -30,9 +30,12 @@ final class TimeoutFailure extends AppFailure {
 }
 
 final class ServerFailure extends AppFailure {
-  const ServerFailure(this.statusCode);
+  const ServerFailure(this.statusCode, {this.code});
 
   final int statusCode;
+
+  /// Optional backend error code; raw server messages are never exposed.
+  final String? code;
 
   @override
   String get message => isRecoverable

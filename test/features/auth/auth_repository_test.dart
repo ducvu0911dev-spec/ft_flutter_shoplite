@@ -49,6 +49,23 @@ class _UnavailableStorage extends FlutterSecureStorage {
   }) async => throw PlatformException(code: 'storage-unavailable');
 }
 
+class _PartialWriteStorage extends FlutterSecureStorage {
+  @override
+  Future<void> write({
+    required String key,
+    required String? value,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    await super.write(key: key, value: value);
+    throw PlatformException(code: 'failed-after-write');
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const storage = FlutterSecureStorage();
@@ -82,11 +99,12 @@ void main() {
       var requests = 0;
       deps.networkClient.dio.httpClientAdapter = AuthTestAdapter((options) {
         if (requests++ == 0) {
-          expect(options.path, '/auth/login');
+          expect(options.path, 'auth/login');
+          expect(options.uri.path, '/api/v1/auth/login');
           expect(options.method, 'POST');
           expect(options.data, {
             'username': 'test-user',
-            'password': 'test-password',
+            'password': ' Test Password ',
           });
           expect(options.headers.containsKey('Authorization'), false);
         } else {
@@ -94,8 +112,8 @@ void main() {
         }
         return success();
       });
-      final user = await auth.login('test-user', 'test-password');
-      expect(user.accessToken, loginFixture()['accessToken']);
+      final user = await auth.login('test-user', ' Test Password ');
+      expect(user.accessToken, loginFixture()['access_token']);
       expect(await local.readToken(), user.accessToken);
       final contents = await storage.readAll();
       expect(contents.length, 1);
@@ -130,7 +148,18 @@ void main() {
     test('HTTP $status maps only login 400 to invalid credentials', () async {
       final deps = dependencies();
       deps.networkClient.dio.httpClientAdapter = AuthTestAdapter(
-        (_) => ResponseBody.fromString('{}', status),
+        (_) => ResponseBody.fromString(
+          jsonEncode({
+            'error': {
+              'code': status == 400 ? 'INVALID_CREDENTIALS' : 'OTHER_ERROR',
+              'message': 'Do not use English messages for matching',
+            },
+          }),
+          status,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
       );
       await expectLater(
         deps.authRepository.login('test-user', 'test-password'),
@@ -178,7 +207,9 @@ void main() {
       'null',
       '{}',
       '[]',
-      jsonEncode(loginFixture()..['accessToken'] = ''),
+      jsonEncode(loginFixture()..['access_token'] = ''),
+      jsonEncode(loginFixture()..['expires_in'] = 0),
+      jsonEncode(loginFixture()..['token_type'] = 'unsupported'),
     ]) {
       deps.networkClient.dio.httpClientAdapter = AuthTestAdapter(
         (_) => ResponseBody.fromString(
@@ -202,7 +233,15 @@ void main() {
     await local.saveSession(LoginResponseDto.fromJson(loginFixture()));
     final deps = dependencies(local: local);
     deps.networkClient.dio.httpClientAdapter = AuthTestAdapter(
-      (_) => ResponseBody.fromString('{}', 400),
+      (_) => ResponseBody.fromString(
+        jsonEncode({
+          'error': {'code': 'INVALID_CREDENTIALS'},
+        }),
+        400,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      ),
     );
     await expectLater(
       deps.authRepository.login('test-user', 'test-password'),
@@ -251,7 +290,7 @@ void main() {
         '{invalid',
         '[]',
         '{}',
-        jsonEncode(loginFixture()..['accessToken'] = ' '),
+        jsonEncode(loginFixture()..['access_token'] = ' '),
       ]) {
         await storage.write(key: key, value: corrupt);
         await expectLater(
@@ -264,4 +303,66 @@ void main() {
       expect(await deps.authRepository.restoreSession(), isNull);
     },
   );
+
+  test(
+    '400 without INVALID_CREDENTIALS remains a generic server failure',
+    () async {
+      final deps = dependencies();
+      for (final body in [
+        '{}',
+        '{"error":{"code":"OTHER_ERROR","message":"Username or password is incorrect."}}',
+      ]) {
+        deps.networkClient.dio.httpClientAdapter = AuthTestAdapter(
+          (_) => ResponseBody.fromString(
+            body,
+            400,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          ),
+        );
+        await expectLater(
+          deps.authRepository.login('test-user', 'test-password'),
+          throwsA(
+            isA<ServerFailure>().having((f) => f.statusCode, 'status', 400),
+          ),
+        );
+      }
+    },
+  );
+
+  test(
+    'legacy DummyJSON session is removed and requires a fresh login',
+    () async {
+      await storage.write(
+        key: 'auth_session_v1',
+        value: '{"accessToken":"legacy-test-only"}',
+      );
+      await storage.write(key: 'unrelated', value: 'keep');
+      final deps = dependencies();
+      deps.networkClient.dio.httpClientAdapter = AuthTestAdapter(
+        (_) => fail('Legacy restoration must not contact the backend'),
+      );
+      expect(await deps.authRepository.restoreSession(), isNull);
+      expect(
+        await const AuthLocalDataSource(storage: storage).readToken(),
+        isNull,
+      );
+      expect(await storage.readAll(), {'unrelated': 'keep'});
+    },
+  );
+
+  test('session data written before a storage failure is cleared', () async {
+    final local = AuthLocalDataSource(storage: _PartialWriteStorage());
+    final deps = dependencies(local: local);
+    deps.networkClient.dio.httpClientAdapter = AuthTestAdapter(
+      (_) => success(),
+    );
+    await expectLater(
+      deps.authRepository.login('test-user', 'test-password'),
+      throwsA(isA<UnknownFailure>()),
+    );
+    expect(await storage.readAll(), isEmpty);
+    expect(await deps.authRepository.restoreSession(), isNull);
+  });
 }

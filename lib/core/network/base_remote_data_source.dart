@@ -34,7 +34,10 @@ abstract class BaseRemoteDataSource {
     DioExceptionType.transformTimeout => const TimeoutFailure(),
     DioExceptionType.connectionError => const NetworkFailure(),
     DioExceptionType.badResponse => switch (error.response?.statusCode) {
-      final int statusCode => ServerFailure(statusCode),
+      final int statusCode => ServerFailure(
+        statusCode,
+        code: _errorCode(error.response?.data),
+      ),
       null => const UnknownFailure(),
     },
     DioExceptionType.unknown => switch (error.error) {
@@ -46,4 +49,12 @@ abstract class BaseRemoteDataSource {
     DioExceptionType.badCertificate ||
     DioExceptionType.cancel => const UnknownFailure(),
   };
+
+  String? _errorCode(Object? data) {
+    if (data is! Map) return null;
+    final error = data['error'];
+    if (error is! Map) return null;
+    final code = error['code'];
+    return code is String ? code : null;
+  }
 }
