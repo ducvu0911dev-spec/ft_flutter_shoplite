@@ -16,6 +16,7 @@ void main() {
       const ServerFailure(600): false,
       const ParseFailure(): false,
       const UnknownFailure(): false,
+      const InvalidCredentialsFailure(): false,
     };
     for (final entry in cases.entries) {
       expect(entry.key.isRecoverable, entry.value);

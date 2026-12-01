@@ -17,7 +17,7 @@ void main() {
   final remote = _Remote();
 
   Dio client() {
-    final dio = DioClient().dio;
+    final dio = DioClient(tokenProvider: () => null).dio;
     addTearDown(() => dio.close(force: true));
     return dio;
   }

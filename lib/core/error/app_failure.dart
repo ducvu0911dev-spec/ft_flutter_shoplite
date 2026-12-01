@@ -62,3 +62,13 @@ final class UnknownFailure extends AppFailure {
   @override
   bool get isRecoverable => false;
 }
+
+final class InvalidCredentialsFailure extends AppFailure {
+  const InvalidCredentialsFailure();
+
+  @override
+  String get message => 'The username or password is incorrect.';
+
+  @override
+  bool get isRecoverable => false;
+}

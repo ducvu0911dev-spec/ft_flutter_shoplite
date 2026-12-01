@@ -1,0 +1,165 @@
+SHOP-5 native verification — 2026-12-01
+Android 16 (API 36), emulator-5554; real FlutterSecureStorage platform implementation.
+Only sanitized evidence lines are captured; no credentials or tokens.
+
+First launch: live DummyJSON login and wrong credentials
+12-01 22:43:28.610  5750  5750 I flutter : SHOP5 EVIDENCE success: live login returned AuthUser; native secure storage saved user and access token; token provider matches
+12-01 22:43:29.000  5750  5750 I flutter : SHOP5 EVIDENCE wrong credentials: InvalidCredentialsFailure; recoverable=false; no raw exception
+
+Force-stop and relaunch same installed APK (different process):
+12-01 22:43:58.413  5842  5842 I flutter : SHOP5 EVIDENCE restore after process restart: AuthUser restored from native secure storage; token matches; no network call
+12-01 22:43:58.417  5842  5842 I flutter : SHOP5 EVIDENCE logout: stored user and token cleared; token provider returns null
+
+Emulator Wi-Fi and mobile data disabled, then process restarted:
+12-01 22:44:10.705  5933  5933 I flutter : SHOP5 EVIDENCE actual emulator offline: NetworkFailure; recoverable=true; no raw exception
+
+Final checks:
+- dart run build_runner build --delete-conflicting-outputs: succeeded; no stale generated outputs.
+  The resolved build_runner 2.15.1 reports that the removed flag is ignored.
+- dart format --output=none --set-exit-if-changed lib test: 35 files, zero changes.
+- flutter analyze: No issues found.
+- flutter test --reporter expanded: 56 tests pass, five opt-in SHOP-3 scenarios skipped.
+- flutter build apk --debug: passed using normal lib/main.dart without test defines.
+- Reinstalled the normal APK over the temporary verification app: passed.
+- flutter build ios --simulator --debug: passed.
+- plutil -lint on iOS/macOS entitlements: all four pass.
+- Domain sources contain no Flutter/package imports; DTO use is confined to data.
+- Dio/storage imports in lib are confined to core and feature data directories.
+- Temporary harness removed; no issued token or credential was captured here.
+
+Native evidence used real encrypted storage on Android; unit tests use the
+plugin's in-memory backend. iOS simulator compilation is verified; Apple
+Keychain runtime and Linux/Windows storage behavior are not demonstrated.
+Mentor review, generated-source convention agreement, PR evidence attachment,
+approval, and merge remain pending.
+
+Captured final flutter test output:
+
+00:00 +0: loading /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart
+00:00 +0: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/login_response_dto_test.dart: maps every live-response field to a pure domain user
+00:00 +1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/login_response_dto_test.dart: image is optional and unknown API fields are not persisted
+00:00 +2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/login_response_dto_test.dart: missing accessToken and invalid field types fail decoding
+00:00 +3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/error/app_failure_test.dart: failures expose safe messages and correct retry guidance
+00:00 +4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: client uses central configuration and JSON headers
+00:00 +5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: guard returns the parsed result of a successful HTTP call
+HTTP request GET
+HTTP response 200
+00:00 +6: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +7: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +9: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +10: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +11: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +12: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +13: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +14: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +15: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +15: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: HTTP 404 maps to a nonrecoverable ServerFailure
+HTTP request GET
+HTTP error badResponse status=404
+00:00 +16: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +16: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: malformed HTTP JSON maps to ParseFailure
+HTTP request GET
+HTTP error unknown status=null
+00:00 +17: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +18: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +19: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +19: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: auth reads sync/async tokens afresh and omits null tokens
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+00:00 +20: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +21: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +22: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +23: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +24: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +24: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: login persists user/token, injects bearer, and logout removes both
+HTTP request POST
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+00:00 +25: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +26: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +26: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 400 maps only login 400 to invalid credentials
+HTTP request POST
+HTTP error badResponse status=400
+00:00 +27: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +27: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 401 maps only login 400 to invalid credentials
+HTTP request POST
+HTTP error badResponse status=401
+00:00 +28: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +28: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 404 maps only login 400 to invalid credentials
+HTTP request POST
+HTTP error badResponse status=404
+00:00 +29: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +29: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 503 maps only login 400 to invalid credentials
+HTTP request POST
+HTTP error badResponse status=503
+00:00 +30: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +30: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: connectionError remains an app failure
+HTTP request POST
+HTTP error connectionError status=null
+00:00 +31: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +31 ~1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +31 ~1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: connectionTimeout remains an app failure
+HTTP request POST
+HTTP error connectionTimeout status=null
+00:00 +31 ~2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +31 ~3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +31 ~4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +32 ~4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +32 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +33 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +33 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: sendTimeout remains an app failure
+HTTP request POST
+HTTP error sendTimeout status=null
+00:00 +34 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +34 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: receiveTimeout remains an app failure
+HTTP request POST
+HTTP error receiveTimeout status=null
+00:00 +35 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +35 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: invalid login payloads map to ParseFailure without saving
+HTTP request POST
+HTTP error unknown status=null
+HTTP request POST
+HTTP response 200
+HTTP request POST
+HTTP response 200
+HTTP request POST
+HTTP response 200
+HTTP request POST
+HTTP response 200
+00:00 +36 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +36 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: failed login leaves a previously saved session intact
+HTTP request POST
+HTTP error badResponse status=400
+00:00 +37 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +38 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +39 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +40 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +41 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: home/login go replaces the route and survives theme changes
+00:00 +42 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +43 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +44 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +45 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +46 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +47 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +48 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +49 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +50 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +51 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +52 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +53 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:00 +54 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:01 +55 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:01 +56 ~5: All tests passed!

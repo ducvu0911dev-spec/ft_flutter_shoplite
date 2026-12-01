@@ -6,7 +6,7 @@ import 'auth_interceptor.dart';
 import 'safe_logging_interceptor.dart';
 
 class DioClient {
-  DioClient({TokenProvider? tokenProvider})
+  DioClient({required TokenProvider tokenProvider})
     : dio = Dio(
         BaseOptions(
           baseUrl: ApiConfig.baseUrl,
@@ -19,11 +19,7 @@ class DioClient {
           },
         ),
       ) {
-    dio.interceptors.add(
-      tokenProvider == null
-          ? AuthInterceptor()
-          : AuthInterceptor(tokenProvider: tokenProvider),
-    );
+    dio.interceptors.add(AuthInterceptor(tokenProvider: tokenProvider));
     if (kDebugMode) dio.interceptors.add(SafeLoggingInterceptor());
   }
 
