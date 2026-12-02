@@ -8,7 +8,8 @@ SHOP-4 adds reusable UI states and a centralized router with home/login
 placeholders and a debug-only widget showcase. Shopping features and feature
 endpoints beyond auth are not implemented. SHOP-5 adds the login data/domain
 layers and secure session persistence against the local ShopLite backend; the
-auth screens remain placeholders.
+auth screens remain placeholders. SHOP-6 Phase 1 adds a standalone AuthBloc;
+UI, app startup wiring, and route guards are planned for Phase 2.
 
 ## Setup and run
 
@@ -87,7 +88,10 @@ lib/
     │   ├── domain/
     │   │   ├── entities/auth_user.dart
     │   │   └── repositories/auth_repository.dart
-    │   └── presentation/
+    │   └── presentation/bloc/
+    │       ├── auth_bloc.dart
+    │       ├── auth_event.dart
+    │       └── auth_state.dart (+ generated Freezed source)
     ├── products/
     │   ├── data/
     │   ├── domain/
@@ -115,7 +119,7 @@ test/
 │   ├── network/network_test.dart
 │   ├── widgets/shared_widgets_test.dart
 │   └── router/app_router_test.dart
-├── features/auth/
+├── features/auth/ (DTO/repository and presentation/bloc tests)
 ├── support/auth_fixtures.dart
 └── manual/network_scenarios_test.dart
 ```
@@ -144,8 +148,8 @@ Empty directories contain `.gitkeep` so they survive a clone. Remove a directory
 - Dio is the shared HTTP dependency, pinned to an exact version in
   `pubspec.yaml` with its resolved dependencies tracked in `pubspec.lock`.
   SHOP-4 adds `go_router` for navigation. SHOP-5 adds secure storage and
-  Freezed/JSON code generation for auth. State management, authentication guards,
-  and shopping endpoints belong to later tickets.
+  Freezed/JSON code generation for auth. SHOP-6 Phase 1 adds the auth state
+  machine; its UI/guard integration and shopping endpoints remain future work.
 
 ## Network setup (SHOP-3)
 
@@ -291,9 +295,9 @@ Future<void> logout();
 ```
 
 Presentation depends on that interface. `ShopLiteApp.authRepository` receives it
-from the composition root; a later ticket can pass it to auth state management.
-There is no login form, Bloc, logout button, route guard, or automatic session
-restoration in this ticket.
+from the composition root. SHOP-6 Phase 1 adds an independently tested AuthBloc
+that consumes it. Login form, app-level Bloc provision, logout button, route
+guard, and automatic startup restoration are Phase 2 work.
 
 `AuthRemoteDataSource` posts JSON to relative `auth/login`, producing
 `/api/v1/auth/login`, through `guard`. It sends exactly username/password and
@@ -412,6 +416,79 @@ is preserved as historical evidence and does not verify the new contract.
 Mentor demonstration, PR attachment, generated-code convention agreement,
 approval, and merge remain delivery steps.
 
+## AuthBloc (SHOP-6 Phase 1)
+
+`features/auth/presentation/bloc/` contains three public components:
+
+- `AuthEvent`: `AuthStarted()`, `LoginSubmitted(username, password)`, and
+  `LogoutRequested()`. Credential-bearing events use the default object
+  `toString`, which does not render their fields.
+- `AuthState`: immutable Freezed state with generated `copyWith`, `AuthStatus`,
+  `AuthUser? user`, and `AppFailure? failure`. Its statuses are `unknown`,
+  `unauthenticated`, `authenticating`, `authenticated`, and `failure`.
+  Generated state `toString` output is disabled.
+- `AuthBloc(repository: repository)`: receives only the domain `AuthRepository`
+  service. It imports no Flutter/widget, Dio, storage, data-source, or repository
+  implementation code. State transitions use `emit(state.copyWith(...))`.
+
+The runtime additions are `flutter_bloc`, `bloc_concurrency`, and direct `bloc`.
+Direct `bloc` keeps the state machine independent of Flutter imports;
+`flutter_bloc` is added now for the Phase 2 widget integration. Code generation
+continues using the existing Freezed/build_runner setup.
+
+| Event/result | State |
+| --- | --- |
+| Construction | `unknown`; makes no repository call |
+| `AuthStarted`: local user found | `authenticated` with that user |
+| `AuthStarted`: no session | `unauthenticated` |
+| Restore failure | `failure` with no user and the app failure |
+| `LoginSubmitted` | `authenticating`, clearing the previous failure/user |
+| Login success | `authenticated` with the returned user |
+| Login failure | `failure` with no user; original app failure retained |
+| Logout success | `unauthenticated`, clearing user/failure |
+| Logout failure with a user | Remains `authenticated`, retaining user and exposing failure |
+| Logout failure without a user | `failure` with the app failure |
+
+`LoginSubmitted` uses [bloc_concurrency's droppable transformer](https://pub.dev/packages/bloc_concurrency):
+while a login request is pending, additional submissions are discarded rather
+than queued. A later retry after completion is allowed. Passwords are forwarded
+unchanged. Unexpected repository implementation exceptions produce a safe
+`UnknownFailure` state; no exception details are logged.
+
+Startup restoration runs only while status is `unknown`; duplicate startup events
+are dropped while the read is pending and ignored once auth is resolved. A late
+restore result/error cannot overwrite a newer login or logout result. An already
+authenticated user cannot start another login. Logout requests during an active
+login are ignored, avoiding a storage-clear race with the pending login; the
+future logout action is available on the authenticated home screen. Duplicate
+logout events are also dropped while logout is pending.
+
+The Bloc is **not provided to the running app yet**. Phase 2 will provide it
+above `MaterialApp.router`, dispatch `AuthStarted`, build the login form/listener,
+and connect redirects and logout. Phase 3 will capture native end-to-end demo
+and review evidence. No UI, navigation, or startup behavior changes in Phase 1.
+
+### Phase 1 verification
+
+```sh
+flutter test test/features/auth/presentation/bloc/auth_bloc_test.dart
+```
+
+The 21 direct Bloc tests cover initial/copyWith behavior, credential-safe string
+output, restore success/absence/failure, login success and failure types, duplicate
+submission suppression with controlled pending futures, retry, logout, and late
+restore results. The existing suite remains part of verification.
+
+`bloc_test` could not be resolved: Flutter 3.35.7 pins `test_api` to 0.7.6, while
+the compatible `test` versions require an analyzer range that conflicts with the
+existing Freezed/JSON generator dependencies. No overrides, SDK upgrade, or
+generator downgrade were introduced. The same state-sequence behavior is tested
+with `flutter_test` and a fake domain repository.
+
+TODO(SHOP-6): reconsider `bloc_test` after a compatible SDK/toolchain update;
+mention this compatibility issue in the PR. Bloc tests are already implemented,
+so this TODO is about the test helper package, not missing behavioral coverage.
+
 ## Shared widgets and navigation (SHOP-4)
 
 All shared widget constructors accept `key` and are `const`. Colors and text
@@ -521,9 +598,9 @@ build, installation, launch, and device light/dark switching. Captured evidence:
 
 ## Contribution workflow
 
-Work on a ticket branch, such as `feature/SHOP-5-auth-data-domain`.
-Use commit messages in the format `SHOP-5: <message>` and open a PR referencing
-SHOP-5 (substitute the relevant ticket ID for future work). Obtain mentor review
+Work on a ticket branch, such as `feature/SHOP-6-login-auth-bloc-guard`.
+Use commit messages in the format `SHOP-6: <message>` and open a PR referencing
+SHOP-6 (substitute the relevant ticket ID for future work). Obtain mentor review
 and approval before merging to `main`. Configure protection for `main` in the
 Git hosting settings; repository files alone do not enforce branch protection.
 
