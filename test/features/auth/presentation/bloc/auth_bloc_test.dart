@@ -32,9 +32,9 @@ class _Repository implements AuthRepository {
   }
 
   @override
-  Future<AuthUser> login(String username, String password) async {
+  Future<AuthUser> login(String email, String password) async {
     loginCalls++;
-    return onLogin == null ? _user : onLogin!(username, password);
+    return onLogin == null ? _user : onLogin!(email, password);
   }
 
   @override
@@ -102,7 +102,10 @@ void main() {
       expect(cleared, const AuthState(status: AuthStatus.unauthenticated));
       expect(original.toString(), isNot(contains(_user.accessToken)));
       expect(
-        const LoginSubmitted('test-user', 'private-test-value').toString(),
+        const LoginSubmitted(
+          'test@example.invalid',
+          'private-test-value',
+        ).toString(),
         isNot(contains('private-test-value')),
       );
     },
@@ -148,14 +151,14 @@ void main() {
   });
 
   test('successful login emits authenticating then authenticated', () async {
-    repository.onLogin = (username, password) async {
-      expect(username, 'test-user');
+    repository.onLogin = (email, password) async {
+      expect(email, 'test@example.invalid');
       expect(password, ' Test Password ');
       return _user;
     };
     await _dispatchUntil(
       bloc,
-      const LoginSubmitted('test-user', ' Test Password '),
+      const LoginSubmitted('test@example.invalid', ' Test Password '),
       AuthStatus.authenticated,
     );
     expect(states, [
@@ -174,7 +177,7 @@ void main() {
       repository.onLogin = (_, _) async => throw failure;
       await _dispatchUntil(
         bloc,
-        const LoginSubmitted('test-user', 'test-password'),
+        const LoginSubmitted('test@example.invalid', 'test-password'),
         AuthStatus.failure,
       );
       expect(states, [
@@ -191,7 +194,7 @@ void main() {
         throw StateError('private implementation detail');
     await _dispatchUntil(
       bloc,
-      const LoginSubmitted('test-user', 'test-password'),
+      const LoginSubmitted('test@example.invalid', 'test-password'),
       AuthStatus.failure,
     );
     expect(bloc.state.failure, isA<UnknownFailure>());
@@ -204,9 +207,11 @@ void main() {
       started.complete();
       return result.future;
     };
-    bloc.add(const LoginSubmitted('test-user', 'test-password'));
+    bloc.add(const LoginSubmitted('test@example.invalid', 'test-password'));
     await started.future;
-    bloc.add(const LoginSubmitted('test-user', 'second-test-password'));
+    bloc.add(
+      const LoginSubmitted('test@example.invalid', 'second-test-password'),
+    );
     await Future<void>.delayed(Duration.zero);
     final done = bloc.stream.firstWhere(
       (s) => s.status == AuthStatus.authenticated,
@@ -228,12 +233,12 @@ void main() {
     };
     await _dispatchUntil(
       bloc,
-      const LoginSubmitted('test-user', 'test-password'),
+      const LoginSubmitted('test@example.invalid', 'test-password'),
       AuthStatus.failure,
     );
     await _dispatchUntil(
       bloc,
-      const LoginSubmitted('test-user', 'corrected-test-password'),
+      const LoginSubmitted('test@example.invalid', 'corrected-test-password'),
       AuthStatus.authenticated,
     );
     expect(states, [
@@ -304,7 +309,7 @@ void main() {
     await started.future;
     await _dispatchUntil(
       bloc,
-      const LoginSubmitted('test-user', 'test-password'),
+      const LoginSubmitted('test@example.invalid', 'test-password'),
       AuthStatus.authenticated,
     );
     restored.complete(null);
@@ -327,7 +332,7 @@ void main() {
     await started.future;
     await _dispatchUntil(
       bloc,
-      const LoginSubmitted('test-user', 'test-password'),
+      const LoginSubmitted('test@example.invalid', 'test-password'),
       AuthStatus.authenticated,
     );
     restored.completeError(const ParseFailure());
@@ -369,7 +374,7 @@ void main() {
   test('an authenticated user cannot start another login', () async {
     repository.onRestore = () async => _user;
     await _dispatchUntil(bloc, const AuthStarted(), AuthStatus.authenticated);
-    bloc.add(const LoginSubmitted('test-user', 'test-password'));
+    bloc.add(const LoginSubmitted('test@example.invalid', 'test-password'));
     await Future<void>.delayed(Duration.zero);
     expect(repository.loginCalls, 0);
   });

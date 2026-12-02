@@ -58,7 +58,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       ),
     );
     try {
-      final user = await _repository.login(event.username, event.password);
+      final user = await _repository.login(event.email, event.password);
       if (emit.isDone) return;
       emit(
         state.copyWith(

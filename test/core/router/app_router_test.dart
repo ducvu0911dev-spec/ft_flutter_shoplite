@@ -1,105 +1,275 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/core/router/app_router.dart';
 import 'package:shoplite/core/router/app_routes.dart';
-import 'package:shoplite/core/theme/app_theme.dart';
+import 'package:shoplite/core/router/auth_route_guard.dart';
 import 'package:shoplite/core/widgets/error_view.dart';
 import 'package:shoplite/core/widgets/placeholder_home_screen.dart';
+import 'package:shoplite/core/widgets/splash_page.dart';
 import 'package:shoplite/core/widgets/widget_showcase_page.dart';
+import 'package:shoplite/features/auth/domain/entities/auth_user.dart';
+import 'package:shoplite/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:shoplite/features/auth/presentation/bloc/auth_event.dart';
+import 'package:shoplite/features/auth/presentation/pages/login_page.dart';
 import 'package:shoplite/main.dart';
 
+import '../../support/fake_auth_repository.dart';
+
+GoRouter _router(WidgetTester tester) =>
+    GoRouter.of(tester.element(find.byType(Scaffold).last));
+
+Future<void> _showApp(
+  WidgetTester tester,
+  FakeAuthRepository repository, {
+  String location = AppRoutes.home,
+}) async {
+  await tester.pumpWidget(
+    ShopLiteApp(authRepository: repository, initialLocation: location),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _login(WidgetTester tester) async {
+  await tester.enterText(
+    find.byType(TextFormField).at(0),
+    'test@example.invalid',
+  );
+  await tester.enterText(find.byType(TextFormField).at(1), 'test-password');
+  await tester.tap(find.text('Sign in'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('home/login go replaces the route and survives theme changes', (
+  testWidgets('unknown status shows splash until restoration completes', (
     tester,
   ) async {
-    final dispatcher = tester.binding.platformDispatcher;
-    addTearDown(dispatcher.clearPlatformBrightnessTestValue);
-    dispatcher.platformBrightnessTestValue = Brightness.light;
-    await tester.pumpWidget(const ShopLiteApp());
-    await tester.pumpAndSettle();
-    final router = GoRouter.of(
-      tester.element(find.byType(PlaceholderHomeScreen)),
-    );
-    await tester.tap(find.text('Go to login'));
-    await tester.pumpAndSettle();
-    expect(find.text('Login is coming soon'), findsOneWidget);
+    final pending = Completer<AuthUser?>();
+    final repository = FakeAuthRepository()..onRestore = () => pending.future;
+    await tester.pumpWidget(ShopLiteApp(authRepository: repository));
+    await tester.pump();
+    expect(find.byType(SplashPage), findsOneWidget);
+    expect(find.byType(LoginPage), findsNothing);
     expect(find.byType(PlaceholderHomeScreen), findsNothing);
-    expect(router.canPop(), false);
-    expect(router.routeInformationProvider.value.uri.path, AppRoutes.login);
-    dispatcher.platformBrightnessTestValue = Brightness.dark;
-    await tester.pumpAndSettle();
-    expect(find.text('Login is coming soon'), findsOneWidget);
     expect(
-      Theme.of(tester.element(find.byType(Scaffold))).brightness,
-      Brightness.dark,
+      _router(tester).routeInformationProvider.value.uri.path,
+      AppRoutes.splash,
     );
-    await tester.tap(find.text('Back to home'));
+    pending.complete(null);
     await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(repository.restoreCalls, 1);
+  });
+
+  testWidgets('successful login redirects home without a login back entry', (
+    tester,
+  ) async {
+    final repository = FakeAuthRepository();
+    await _showApp(tester, repository);
+    expect(find.byType(LoginPage), findsOneWidget);
+    final router = _router(tester);
+    await _login(tester);
     expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+    expect(find.byType(LoginPage, skipOffstage: false), findsNothing);
+    expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
     expect(router.canPop(), false);
+    expect(repository.loginCalls, 1);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsNothing);
+  });
+
+  testWidgets('logout redirects login without a protected back entry', (
+    tester,
+  ) async {
+    final repository = FakeAuthRepository(user: authTestUser);
+    await _showApp(tester, repository);
+    final router = _router(tester);
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(
+      find.byType(PlaceholderHomeScreen, skipOffstage: false),
+      findsNothing,
+    );
+    expect(router.routeInformationProvider.value.uri.path, AppRoutes.login);
+    expect(router.canPop(), false);
+    expect(repository.user, isNull);
+    expect(repository.logoutCalls, 1);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(PlaceholderHomeScreen), findsNothing);
   });
 
   testWidgets(
-    'showcase push preserves home and the back button returns to it',
+    'unauthenticated navigation to protected paths always reaches login',
     (tester) async {
-      await tester.pumpWidget(const ShopLiteApp());
-      await tester.pumpAndSettle();
-      final router = GoRouter.of(
-        tester.element(find.byType(PlaceholderHomeScreen)),
+      await _showApp(tester, FakeAuthRepository());
+      final router = _router(tester);
+      for (final path in [
+        AppRoutes.home,
+        AppRoutes.showcase,
+        '/unknown-protected-path',
+      ]) {
+        router.go(path);
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, AppRoutes.login);
+        expect(find.byType(LoginPage), findsOneWidget);
+        expect(router.canPop(), false);
+      }
+    },
+  );
+
+  for (final path in [AppRoutes.login, AppRoutes.splash]) {
+    testWidgets('authenticated user opening $path goes home', (tester) async {
+      await _showApp(
+        tester,
+        FakeAuthRepository(user: authTestUser),
+        location: path,
       );
+      final router = _router(tester);
+      expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+      router.go(path);
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
+      expect(router.canPop(), false);
+    });
+  }
+
+  testWidgets(
+    'session restoration survives app reconstruction; logout stays logged out',
+    (tester) async {
+      final repository = FakeAuthRepository();
+      await _showApp(tester, repository);
+      await _login(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await _showApp(tester, repository);
+      expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+      expect(repository.restoreCalls, 2);
+      expect(repository.loginCalls, 1);
+      await tester.tap(find.text('Log out'));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await _showApp(tester, repository);
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(repository.restoreCalls, 3);
+      expect(repository.loginCalls, 1);
+    },
+  );
+
+  testWidgets('restoration failure resolves splash and shows a safe SnackBar', (
+    tester,
+  ) async {
+    final repository = FakeAuthRepository()
+      ..onRestore = () async => throw const UnknownFailure();
+    await _showApp(tester, repository);
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.byType(SplashPage), findsNothing);
+    expect(find.text(const UnknownFailure().message), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('logout failure keeps home and surfaces its error', (
+    tester,
+  ) async {
+    final repository = FakeAuthRepository(user: authTestUser)
+      ..onLogout = () async => throw const UnknownFailure();
+    await _showApp(tester, repository);
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+    expect(find.text(const UnknownFailure().message), findsOneWidget);
+    expect(repository.user, same(authTestUser));
+    expect(_router(tester).canPop(), false);
+    repository.onLogout = null;
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.text(const UnknownFailure().message), findsNothing);
+    expect(_router(tester).canPop(), false);
+  });
+
+  testWidgets('showcase push preserves home and back returns to it', (
+    tester,
+  ) async {
+    await _showApp(tester, FakeAuthRepository(user: authTestUser));
+    final router = _router(tester);
+    await tester.tap(find.text('Open widget showcase'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(WidgetShowcasePage), findsOneWidget);
+    expect(
+      find.byType(PlaceholderHomeScreen, skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(router.canPop(), true);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+    expect(router.canPop(), false);
+  }, skip: !kDebugMode);
+
+  testWidgets(
+    'logout also removes a pushed protected showcase from history',
+    (tester) async {
+      await _showApp(tester, FakeAuthRepository(user: authTestUser));
+      final router = _router(tester);
       await tester.tap(find.text('Open widget showcase'));
-      // Indeterminate progress indicators never settle.
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(find.byType(WidgetShowcasePage), findsOneWidget);
+      tester
+          .element(find.byType(WidgetShowcasePage))
+          .read<AuthBloc>()
+          .add(const LogoutRequested());
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginPage), findsOneWidget);
       expect(
         find.byType(PlaceholderHomeScreen, skipOffstage: false),
-        findsOneWidget,
+        findsNothing,
       );
-      expect(router.canPop(), true);
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-      expect(find.byType(WidgetShowcasePage), findsNothing);
-      expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+      expect(
+        find.byType(WidgetShowcasePage, skipOffstage: false),
+        findsNothing,
+      );
       expect(router.canPop(), false);
     },
     skip: !kDebugMode,
   );
 
-  testWidgets('unknown route renders ErrorView and can return home', (
+  testWidgets('authenticated unknown route shows ErrorView and recovers home', (
     tester,
   ) async {
-    final router = createAppRouter(initialLocation: '/unknown-shop-4-path');
-    addTearDown(router.dispose);
-    await tester.pumpWidget(
-      MaterialApp.router(theme: AppTheme.light, routerConfig: router),
-    );
+    await _showApp(tester, FakeAuthRepository(user: authTestUser));
+    _router(tester).go('/unknown-shop-6-path');
     await tester.pumpAndSettle();
     expect(find.byType(ErrorView), findsOneWidget);
-    expect(find.text('Page not found'), findsOneWidget);
-    expect(tester.takeException(), isNull);
     await tester.tap(find.text('Back to home'));
     await tester.pumpAndSettle();
     expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
-  });
-
-  testWidgets('login supports direct navigation', (tester) async {
-    final router = createAppRouter(initialLocation: AppRoutes.login);
-    addTearDown(router.dispose);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    await tester.pumpAndSettle();
-    expect(find.text('Login is coming soon'), findsOneWidget);
-    expect(router.canPop(), false);
+    expect(tester.takeException(), isNull);
   });
 
   test('showcase route is registered only in debug mode', () {
-    final router = createAppRouter();
+    final notifier = ChangeNotifier();
+    final router = createAppRouter(
+      authStatus: () => RouteAuthStatus.authenticated,
+      refreshListenable: notifier,
+      homeBuilder: (context, state) => const SizedBox(),
+      loginBuilder: (context, state) => const SizedBox(),
+    );
     addTearDown(router.dispose);
+    addTearDown(notifier.dispose);
     final paths = router.configuration.routes.whereType<GoRoute>().map(
       (route) => route.path,
     );
     expect(paths.contains(AppRoutes.showcase), kDebugMode);
+    expect(paths.contains(AppRoutes.splash), true);
   });
 }

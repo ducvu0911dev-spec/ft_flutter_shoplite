@@ -6,7 +6,9 @@ import '../router/app_routes.dart';
 import 'app_button.dart';
 
 class PlaceholderHomeScreen extends StatelessWidget {
-  const PlaceholderHomeScreen({super.key});
+  const PlaceholderHomeScreen({super.key, required this.onLogout});
+
+  final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -42,10 +44,7 @@ class PlaceholderHomeScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  AppButton(
-                    label: 'Go to login',
-                    onPressed: () => context.go(AppRoutes.login),
-                  ),
+                  AppButton(label: 'Log out', onPressed: onLogout),
                   if (kDebugMode) ...[
                     const SizedBox(height: 12),
                     AppButton(

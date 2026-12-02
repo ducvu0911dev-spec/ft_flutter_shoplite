@@ -16,17 +16,17 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthLocalDataSource _local;
 
   @override
-  Future<AuthUser> login(String username, String password) async {
+  Future<AuthUser> login(String email, String password) async {
     // Match the documented status and code, never the server message.
-    final session = await _login(username, password);
+    final session = await _login(email, password);
     await _local.saveSession(session);
     return session.toEntity();
   }
 
   // Keep the DTO inside the data layer and preserve other app failures.
-  Future<LoginResponseDto> _login(String username, String password) async {
+  Future<LoginResponseDto> _login(String email, String password) async {
     try {
-      return await _remote.login(username, password);
+      return await _remote.login(email, password);
     } on ServerFailure catch (failure) {
       if (failure.statusCode == 400 && failure.code == 'INVALID_CREDENTIALS') {
         throw const InvalidCredentialsFailure();
