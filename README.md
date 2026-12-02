@@ -9,8 +9,8 @@ placeholders and a debug-only widget showcase. Shopping features and feature
 endpoints beyond auth are not implemented. SHOP-5 adds the login data/domain
 layers and secure session persistence against the local ShopLite backend.
 SHOP-6 Phase 1 adds AuthBloc. Phase 2 connects a validated login page, startup
-restoration, splash, route guards, and home logout. Full live demo evidence is
-planned for Phase 3.
+restoration, splash, route guards, and home logout. Phase 3 records the live Android
+login/error/restart flow and prepares Sprint 1 review evidence.
 
 ## Setup and run
 
@@ -482,7 +482,7 @@ logout events are also dropped while logout is pending.
 
 Phase 1 implemented and tested the standalone Bloc. Phase 2 now provides it
 above `MaterialApp.router` and connects the UI/guard as described below. Phase 3
-will capture native end-to-end demo and Sprint 1 review evidence.
+adds native end-to-end demo and Sprint 1 review evidence below.
 
 ### Phase 1 verification
 
@@ -580,9 +580,43 @@ in [light mode](docs/screenshots/shop-6-login-light.png). The updated
 Chrome preview so the user's active emulator session is left untouched.
 Both themes also pass the widget tests. Current test output and scope notes
 are in [Phase 2 evidence](docs/evidence/SHOP-6-phase-2-tests.txt).
-These checks do not replace Phase 3's live backend/error/restart recording and
-Sprint 1 demo/review notes. Physical-device restart evidence remains pending
-for the SHOP-6 UI flow.
+These Phase 2 checks are complemented by the live backend/error/process-restart
+recording below. Physical-device verification remains pending.
+
+## Sprint 1 demo and verification (SHOP-6 Phase 3)
+
+The [native Android demo](docs/demos/shop-6-sprint-1-demo.mp4) demonstrates required
+validation, wrong credentials, a real 10-second receive timeout, device offline,
+double-tap suppression, successful login, automatic restoration after force-stop,
+route guards, Back behavior, and logout surviving another restart. All eight
+scenarios passed against the actual ShopLite backend and native secure storage.
+See the [verification report and timeline](docs/evidence/SHOP-6-phase-3-verification.txt),
+[structured results](docs/evidence/SHOP-6-phase-3-results.json), and
+[Sprint 1 review draft](docs/evidence/SHOP-6-sprint-1-review.txt).
+
+Verification used a fresh Android 16 emulator and a temporary backend on port
+8006 with a migrated disposable database and the registered public test account
+above. The app used `--dart-define=API_BASE_URL=http://10.0.2.2:8006/api/v1/`.
+For reproduction, register the account in your own development database first;
+accounts are not seeded. Login request counts were captured without bodies or
+headers. A temporary backend response delay of 12 seconds tested the unchanged
+10-second app timeout; disabling emulator Wi-Fi and mobile data tested offline.
+Restore and logout made no additional login requests. Two taps during a pending
+successful login produced exactly one backend POST and one debug request line.
+
+External route checks used explicit Android activity VIEW intents, verifying
+`/login` and `/splash` redirect home when authenticated and `/showcase` redirects
+to login when unauthenticated. This does not add production app-link registration.
+The video includes title cards and final-frame holds for readability; credential
+entry is omitted and password fields stay masked. Temporary verification tools,
+server, database and emulator were isolated from the developer's active session
+and removed afterward. No temporary Dart entrypoint or runtime dependency remains.
+
+Generation, formatting, analysis, all 110 tests (five opt-in SHOP-3 cases skipped),
+and the normal Android debug build pass. No production source changes were
+needed in Phase 3. These results cover Android emulator process restarts;
+physical devices, iOS and web were not verified in this phase. Mentor presentation,
+PR attachment, review/approval and merge remain pending.
 
 ## Shared widgets and navigation (SHOP-4)
 
@@ -710,7 +744,8 @@ evidence can be tracked.
   folders. Auth has data/domain/Bloc/login implementations; home is still a
   placeholder with a temporary logout action.
 - Loading, error, and empty UI states are shared widgets demonstrated in the
-  debug showcase; feature-specific states and real login UI are not implemented.
+  debug showcase; login implements its loading, success and error states. Other
+  feature-specific screens remain future work.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
 - Jira backlog creation, repository branch protection, mentor approval, and PR
