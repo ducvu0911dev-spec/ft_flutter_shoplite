@@ -4,23 +4,29 @@ import 'package:go_router/go_router.dart';
 
 import '../widgets/app_button.dart';
 import '../widgets/error_view.dart';
-import '../widgets/placeholder_home_screen.dart';
-import '../widgets/placeholder_login_screen.dart';
+import '../widgets/splash_page.dart';
 import '../widgets/widget_showcase_page.dart';
 import 'app_routes.dart';
+import 'auth_route_guard.dart';
 
-GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
+GoRouter createAppRouter({
+  required RouteAuthStatus Function() authStatus,
+  required Listenable refreshListenable,
+  required GoRouterWidgetBuilder homeBuilder,
+  required GoRouterWidgetBuilder loginBuilder,
+  String initialLocation = AppRoutes.home,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
+    refreshListenable: refreshListenable,
+    redirect: (context, state) => authRedirect(authStatus(), state.uri.path),
     routes: [
       GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const PlaceholderHomeScreen(),
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashPage(),
       ),
-      GoRoute(
-        path: AppRoutes.login,
-        builder: (context, state) => const PlaceholderLoginScreen(),
-      ),
+      GoRoute(path: AppRoutes.home, builder: homeBuilder),
+      GoRoute(path: AppRoutes.login, builder: loginBuilder),
       if (kDebugMode)
         GoRoute(
           path: AppRoutes.showcase,

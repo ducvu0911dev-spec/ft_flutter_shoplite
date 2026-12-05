@@ -1,0 +1,85 @@
+SHOP-6 Phase 3 — native end-to-end verification
+Date: 2026-12-02 (Asia/Ho_Chi_Minh)
+Application revision verified: 3f9be00 (feature/SHOP-6-login-auth-bloc-guard)
+No production source changes or new project dependencies were needed.
+
+Environment and method
+- Flutter 3.35.7 / Dart 3.9.2; Android 16 API 36, fresh disposable emulator.
+- Normal lib/main.dart app built with API_BASE_URL=http://10.0.2.2:8006/api/v1/.
+- Actual ShopLite FastAPI backend loaded in a temporary process on host port 8006,
+  with Alembic migrations applied to a disposable SQLite database.
+- Public README test account registered in that database; no existing user data
+  or backend configuration changed. Existing emulator/backend left untouched.
+- Native UI driven through ADB/uiautomator2; real flutter_secure_storage used.
+- Temporary backend middleware counted login requests and delayed selected
+  responses. Logs retain only method/path/status/timing, never bodies/headers.
+
+Acceptance results (all PASS; structured results in SHOP-6-phase-3-results.json)
+1. Empty email/password: both field errors, zero backend login requests.
+2. Wrong credentials: one request, HTTP 400, SnackBar:
+   "The email or password is incorrect." Form accepts another submission.
+3. Timeout: temporary response delay 12 seconds; unchanged app timeout 10 seconds.
+   One request; "The request took too long. Please try again." Form re-enabled.
+   Backend eventually completed HTTP 400 after 12003 ms; the client had already
+   timed out. This case verifies transport timeout, not credential success.
+4. Offline: Wi-Fi and mobile data disabled on the disposable emulator only.
+   Zero backend requests; "Unable to connect. Check your internet connection."
+   Network restored before the success scenario.
+5. Successful login / double tap: two taps during a 2-second pending response,
+   exactly one backend POST, HTTP 200, redirect to home. Loading blocks taps.
+6. Force-stop and reopen: home restored using real secure storage, zero additional
+   login requests. Back does not reveal login; reopening remains authenticated.
+7. Authenticated guard: external Android VIEW intents to /showcase proved route
+   delivery; /login and /splash redirected home. Pushed showcase Back returns home.
+8. Logout: redirected to login; Back does not reveal home. External /showcase while
+   logged out redirected to login. Force-stop/reopen stays logged out. Zero
+   additional login requests during restore, navigation and logout.
+
+Backend capture (sanitized)
+{"event": "received", "label": "wrong-credentials", "method": "POST", "path": "/api/v1/auth/login"}
+{"event": "completed", "label": "wrong-credentials", "status": 400, "elapsed_ms": 49}
+{"event": "received", "label": "timeout", "method": "POST", "path": "/api/v1/auth/login"}
+{"event": "completed", "label": "timeout", "status": 400, "elapsed_ms": 12003}
+{"event": "received", "label": "double-tap-success", "method": "POST", "path": "/api/v1/auth/login"}
+{"event": "completed", "label": "double-tap-success", "status": 200, "elapsed_ms": 2049}
+
+App debug capture during double-tap success (metadata only)
+HTTP request POST
+HTTP response 200
+Exactly one POST line observed for this scenario.
+
+Final checks
+PASS dart run build_runner build --delete-conflicting-outputs
+PASS dart format --output=none --set-exit-if-changed lib test (49 files, 0 changed)
+PASS flutter analyze (no issues)
+PASS flutter test --reporter expanded (110 passed; 5 opt-in SHOP-3 cases skipped)
+PASS flutter build apk --debug (normal default URL, no verification override)
+
+Demo: docs/demos/shop-6-sprint-1-demo.mp4
+Native recordings assembled with 2-second title cards and 2-second final-frame
+holds. Input preparation omitted between scenes; interactions are not sped up.
+Timeout retains the real wait. Password entry is outside recordings, fields stay
+masked, and no tokens or raw request/response bodies are shown. No audio.
+Video: 540x1200, H.264, 30 fps, approximately 71.47 seconds.
+SHA-256: a4cc0e05aa0cf78b1b87c0d7d78ac0fb126b6b73cf62fe5a0bf6e5a4177b5faf
+
+Timeline
+00.00–05.10s  1. Required-field validation
+05.10–10.40s  2. Wrong credentials and clear error
+10.40–25.80s  3. Real receive timeout and retry-ready form
+25.80–31.00s  4. Device offline and network error
+31.00–38.10s  5. Double tap: one request, then home
+38.10–49.50s  6. Force close and reopen: automatic login
+49.50–57.87s  7. Authenticated route guard and showcase back
+57.87–71.47s  8. Logout, Back, protected route, and restart
+
+Limits / delivery
+- Android emulator evidence; no physical Android device, iOS or web verification
+  is claimed here. Process force-stop/relaunch is tested, not a full device reboot.
+- External route checks use explicit activity VIEW intents; no production app-link
+  association or Android manifest intent filter is added or claimed.
+- Token expiry, refresh and global 401 handling remain outside SHOP-6 scope.
+- Sprint review notes are a developer draft; mentor demo/review, PR attachment,
+  approval and merge remain pending. No commit or push performed in Phase 3.
+- Temporary backend, database, automation scripts and disposable emulator are
+  removed after copying sanitized evidence; none is application runtime code.

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shoplite/main.dart';
 
+import 'support/fake_auth_repository.dart';
+
 void main() {
   testWidgets('placeholder follows the device light and dark theme', (
     tester,
@@ -10,7 +12,9 @@ void main() {
     addTearDown(dispatcher.clearPlatformBrightnessTestValue);
     dispatcher.platformBrightnessTestValue = Brightness.light;
 
-    await tester.pumpWidget(const ShopLiteApp());
+    final repository = FakeAuthRepository(user: authTestUser);
+    await tester.pumpWidget(ShopLiteApp(authRepository: repository));
+    await tester.pumpAndSettle();
 
     expect(find.text('ShopLite'), findsOneWidget);
     expect(find.text('Welcome to ShopLite'), findsOneWidget);
@@ -34,6 +38,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(currentTheme().brightness, Brightness.light);
+    expect(repository.restoreCalls, 1);
     expect(tester.takeException(), isNull);
   });
 }

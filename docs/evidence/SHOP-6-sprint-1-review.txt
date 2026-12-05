@@ -1,0 +1,33 @@
+SHOP-6 — Sprint 1 developer review draft
+Date: 2026-12-02
+Status: prepared for mentor discussion; no mentor feedback or approval claimed.
+
+What went well
+- Domain repository isolation let Bloc/widget tests use controlled fakes, while
+  the same production app passed real backend and native secure-storage checks.
+- Shared button/loading/error patterns and router redirects supported the full
+  login, restart, Back and logout flow without widget-driven auth navigation.
+- Double-tap suppression verified both deterministically and with exactly one
+  real backend POST and one debug request line.
+- Debug output omits credentials, tokens, request bodies and response bodies.
+
+What slipped / scope adjustments
+- Backend email login replaced the original ticket's username contract; domain
+  input, DTO assumptions, UI validation and documentation were aligned with the
+  supplied backend handoff. Username remains a profile attribute.
+- bloc_test dependency resolution conflicts with the current SDK/generator stack.
+  Direct flutter_test Bloc state-sequence tests provide behavioral coverage;
+  reconsider the helper package after a compatible toolchain update.
+- Native verification required an isolated emulator/backend to preserve the
+  developer's active session. This added setup work but no runtime dependencies.
+- Mentor presentation, PR approval and merge are delivery steps still pending.
+
+Proposed Sprint 2 discussion (not implemented in SHOP-6)
+- Agree token expiry and global 401/session invalidation behavior with backend.
+- Confirm catalog API contracts before replacing placeholder home content.
+- Configure backend CORS only if browser support becomes a targeted deliverable.
+- Keep feature API handoffs current to avoid identity/request-contract drift.
+
+Demo: docs/demos/shop-6-sprint-1-demo.mp4
+Results: docs/evidence/SHOP-6-phase-3-verification.txt
+Mentor comments and agreed Sprint 2 changes: pending review.

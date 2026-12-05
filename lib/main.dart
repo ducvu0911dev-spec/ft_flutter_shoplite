@@ -1,10 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app_dependencies.dart';
 import 'core/router/app_router.dart';
+import 'core/router/app_routes.dart';
+import 'core/router/auth_route_guard.dart';
+import 'core/router/router_refresh_notifier.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/placeholder_home_screen.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
+import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/auth/presentation/bloc/auth_event.dart';
+import 'features/auth/presentation/bloc/auth_state.dart';
+import 'features/auth/presentation/pages/login_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,34 +24,90 @@ void main() {
 }
 
 class ShopLiteApp extends StatefulWidget {
-  const ShopLiteApp({super.key, this.authRepository});
+  const ShopLiteApp({
+    super.key,
+    required this.authRepository,
+    this.initialLocation = AppRoutes.home,
+  });
 
-  // Available to future auth presentation; no login or storage calls in widgets.
-  final AuthRepository? authRepository;
+  final AuthRepository authRepository;
+  final String initialLocation;
 
   @override
   State<ShopLiteApp> createState() => _ShopLiteAppState();
 }
 
 class _ShopLiteAppState extends State<ShopLiteApp> {
-  // Keep navigation state through theme changes and widget rebuilds.
-  late final GoRouter _router = createAppRouter();
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+  late final AuthBloc _authBloc;
+  late final RouterRefreshNotifier _routerRefresh;
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    _authBloc = AuthBloc(repository: widget.authRepository);
+    _routerRefresh = RouterRefreshNotifier(_authBloc.stream);
+    _router = createAppRouter(
+      authStatus: () {
+        final state = _authBloc.state;
+        if (state.status == AuthStatus.unknown) return RouteAuthStatus.unknown;
+        return state.user == null
+            ? RouteAuthStatus.unauthenticated
+            : RouteAuthStatus.authenticated;
+      },
+      refreshListenable: _routerRefresh,
+      homeBuilder: (context, state) => PlaceholderHomeScreen(
+        onLogout: () => context.read<AuthBloc>().add(const LogoutRequested()),
+      ),
+      loginBuilder: (context, state) => const LoginPage(),
+      initialLocation: widget.initialLocation,
+    );
+    _authBloc.add(const AuthStarted());
+  }
 
   @override
   void dispose() {
     _router.dispose();
+    _routerRefresh.dispose();
+    unawaited(_authBloc.close());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'ShopLite',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
-      routerConfig: _router,
+    return BlocProvider.value(
+      value: _authBloc,
+      child: BlocListener<AuthBloc, AuthState>(
+        listenWhen: (previous, current) =>
+            (current.failure != null &&
+                (previous.status == AuthStatus.unknown ||
+                    current.user != null) &&
+                previous.failure != current.failure) ||
+            (current.failure == null && previous.user != current.user),
+        listener: (context, state) {
+          if (state.failure == null) {
+            _messengerKey.currentState?.hideCurrentSnackBar();
+            return;
+          }
+          // A startup redirect may still be replacing splash with login.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || _authBloc.state.failure != state.failure) return;
+            _messengerKey.currentState
+              ?..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(state.failure!.message)));
+          });
+        },
+        child: MaterialApp.router(
+          title: 'ShopLite',
+          debugShowCheckedModeBanner: false,
+          scaffoldMessengerKey: _messengerKey,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.system,
+          routerConfig: _router,
+        ),
+      ),
     );
   }
 }

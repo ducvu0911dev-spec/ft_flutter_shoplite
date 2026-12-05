@@ -103,7 +103,7 @@ void main() {
           expect(options.uri.path, '/api/v1/auth/login');
           expect(options.method, 'POST');
           expect(options.data, {
-            'username': 'test-user',
+            'email': 'test@example.invalid',
             'password': ' Test Password ',
           });
           expect(options.headers.containsKey('Authorization'), false);
@@ -112,7 +112,7 @@ void main() {
         }
         return success();
       });
-      final user = await auth.login('test-user', ' Test Password ');
+      final user = await auth.login('test@example.invalid', ' Test Password ');
       expect(user.accessToken, loginFixture()['access_token']);
       expect(await local.readToken(), user.accessToken);
       final contents = await storage.readAll();
@@ -130,6 +130,8 @@ void main() {
       });
       final restored = await restarted.authRepository.restoreSession();
       expect(restored?.id, user.id);
+      expect(restored?.username, user.username);
+      expect(restored?.email, user.email);
       expect(restored?.accessToken, user.accessToken);
       await storage.write(key: 'unrelated', value: 'keep');
       await restarted.authRepository.logout();
@@ -162,7 +164,7 @@ void main() {
         ),
       );
       await expectLater(
-        deps.authRepository.login('test-user', 'test-password'),
+        deps.authRepository.login('test@example.invalid', 'test-password'),
         throwsA(
           status == 400
               ? isA<InvalidCredentialsFailure>()
@@ -189,7 +191,7 @@ void main() {
         throw DioException(requestOptions: options, type: type);
       });
       await expectLater(
-        deps.authRepository.login('test-user', 'test-password'),
+        deps.authRepository.login('test@example.invalid', 'test-password'),
         throwsA(
           type == DioExceptionType.connectionError
               ? isA<NetworkFailure>()
@@ -221,7 +223,7 @@ void main() {
         ),
       );
       await expectLater(
-        deps.authRepository.login('test-user', 'test-password'),
+        deps.authRepository.login('test@example.invalid', 'test-password'),
         throwsA(isA<ParseFailure>()),
       );
       expect(await storage.readAll(), isEmpty);
@@ -244,7 +246,7 @@ void main() {
       ),
     );
     await expectLater(
-      deps.authRepository.login('test-user', 'test-password'),
+      deps.authRepository.login('test@example.invalid', 'test-password'),
       throwsA(isA<InvalidCredentialsFailure>()),
     );
     expect(
@@ -265,7 +267,7 @@ void main() {
         (_) => success(),
       );
       await expectLater(
-        deps.authRepository.login('test-user', 'test-password'),
+        deps.authRepository.login('test@example.invalid', 'test-password'),
         throwsA(isA<UnknownFailure>()),
       );
       await expectLater(
@@ -322,7 +324,7 @@ void main() {
           ),
         );
         await expectLater(
-          deps.authRepository.login('test-user', 'test-password'),
+          deps.authRepository.login('test@example.invalid', 'test-password'),
           throwsA(
             isA<ServerFailure>().having((f) => f.statusCode, 'status', 400),
           ),
@@ -359,7 +361,7 @@ void main() {
       (_) => success(),
     );
     await expectLater(
-      deps.authRepository.login('test-user', 'test-password'),
+      deps.authRepository.login('test@example.invalid', 'test-password'),
       throwsA(isA<UnknownFailure>()),
     );
     expect(await storage.readAll(), isEmpty);

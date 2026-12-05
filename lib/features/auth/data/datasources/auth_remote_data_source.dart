@@ -9,11 +9,11 @@ class AuthRemoteDataSource extends BaseRemoteDataSource {
   static const _loginPath = 'auth/login';
   final Dio _dio;
 
-  Future<LoginResponseDto> login(String username, String password) => guard(
+  Future<LoginResponseDto> login(String email, String password) => guard(
     () async {
       final response = await _dio.post<Map<String, dynamic>>(
         _loginPath,
-        data: {'username': username, 'password': password},
+        data: {'email': email, 'password': password},
       );
       final data = response.data;
       if (data == null) throw const FormatException('Missing login response.');

@@ -70,7 +70,7 @@ final class InvalidCredentialsFailure extends AppFailure {
   const InvalidCredentialsFailure();
 
   @override
-  String get message => 'The username or password is incorrect.';
+  String get message => 'The email or password is incorrect.';
 
   @override
   bool get isRecoverable => false;

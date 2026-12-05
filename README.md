@@ -7,8 +7,10 @@ or dark appearance. SHOP-3 adds shared networking and safe error mapping.
 SHOP-4 adds reusable UI states and a centralized router with home/login
 placeholders and a debug-only widget showcase. Shopping features and feature
 endpoints beyond auth are not implemented. SHOP-5 adds the login data/domain
-layers and secure session persistence against the local ShopLite backend; the
-auth screens remain placeholders.
+layers and secure session persistence against the local ShopLite backend.
+SHOP-6 Phase 1 adds AuthBloc. Phase 2 connects a validated login page, startup
+restoration, splash, route guards, and home logout. Phase 3 records the live Android
+login/error/restart flow and prepares Sprint 1 review evidence.
 
 ## Setup and run
 
@@ -69,11 +71,13 @@ lib/
 │   │   ├── error_view.dart
 │   │   ├── empty_view.dart
 │   │   ├── placeholder_home_screen.dart
-│   │   ├── placeholder_login_screen.dart
+│   │   ├── splash_page.dart
 │   │   └── widget_showcase_page.dart
 │   ├── router/
 │   │   ├── app_routes.dart
-│   │   └── app_router.dart
+│   │   ├── app_router.dart
+│   │   ├── auth_route_guard.dart
+│   │   └── router_refresh_notifier.dart
 │   └── theme/
 │       └── app_theme.dart
 └── features/
@@ -88,6 +92,8 @@ lib/
     │   │   ├── entities/auth_user.dart
     │   │   └── repositories/auth_repository.dart
     │   └── presentation/
+    │       ├── bloc/ (events, Bloc, state, generated Freezed source)
+    │       └── pages/login_page.dart
     ├── products/
     │   ├── data/
     │   ├── domain/
@@ -115,7 +121,7 @@ test/
 │   ├── network/network_test.dart
 │   ├── widgets/shared_widgets_test.dart
 │   └── router/app_router_test.dart
-├── features/auth/
+├── features/auth/ (DTO/repository, Bloc, and login-page tests)
 ├── support/auth_fixtures.dart
 └── manual/network_scenarios_test.dart
 ```
@@ -144,8 +150,8 @@ Empty directories contain `.gitkeep` so they survive a clone. Remove a directory
 - Dio is the shared HTTP dependency, pinned to an exact version in
   `pubspec.yaml` with its resolved dependencies tracked in `pubspec.lock`.
   SHOP-4 adds `go_router` for navigation. SHOP-5 adds secure storage and
-  Freezed/JSON code generation for auth. State management, authentication guards,
-  and shopping endpoints belong to later tickets.
+  Freezed/JSON code generation for auth. SHOP-6 adds auth state management,
+  login UI, and route protection. Shopping endpoints remain future work.
 
 ## Network setup (SHOP-3)
 
@@ -186,8 +192,10 @@ backend CORS allowlist. No CORS or other backend source change is included here.
 `main.dart` initializes the Flutter binding and creates `AppDependencies`, the
 composition root in `lib/app_dependencies.dart`. It wires `DioClient` to
 `AuthLocalDataSource.readToken` and exposes `AuthRepository` to the app. Creating
-the graph makes no API or storage call; the placeholder UI performs no login.
-Use the same `networkClient.dio` for future data sources.
+the dependency graph makes no API or storage call. The app then dispatches
+`AuthStarted` to read local storage. Submitting the login form calls the API
+through AuthBloc and the domain repository. Use the same `networkClient.dio`
+for future data sources.
 
 `DioClient` and `AuthInterceptor` require a token provider; there is no default
 stub. The provider can return `String?` or `Future<String?>` and is consulted for
@@ -285,18 +293,17 @@ immutable and holds the user's id, username, email, first/last name, optional
 image URL, and sensitive access token. `AuthRepository` exposes:
 
 ```dart
-Future<AuthUser> login(String username, String password);
+Future<AuthUser> login(String email, String password);
 Future<AuthUser?> restoreSession();
 Future<void> logout();
 ```
 
-Presentation depends on that interface. `ShopLiteApp.authRepository` receives it
-from the composition root; a later ticket can pass it to auth state management.
-There is no login form, Bloc, logout button, route guard, or automatic session
-restoration in this ticket.
+Presentation depends on that interface. `ShopLiteApp` requires `authRepository`
+from the composition root and owns one AuthBloc. SHOP-6 Phase 2 connects startup
+restoration, login form, and logout to this Bloc; routing responds to its state.
 
 `AuthRemoteDataSource` posts JSON to relative `auth/login`, producing
-`/api/v1/auth/login`, through `guard`. It sends exactly username/password and
+`/api/v1/auth/login`, through `guard`. It sends exactly email/password (no username field) and
 preserves the password as entered. `LoginResponseDto` parses top-level
 `access_token`, `token_type`, `expires_in`, and nested `AuthUserDto`. Profile
 fields map from `user.id`, `username`, `email`, `first_name`, `last_name`, and
@@ -332,6 +339,16 @@ Logout removes both session versions, preserves unrelated secure-storage entries
 and makes the token provider return null. A rejected login leaves an existing
 session intact; a failed persistence attempt clears the possibly incomplete
 session. There are no refresh or server logout endpoints.
+
+### 2026-12-02 contract adjustment: email login
+
+The approved backend handoff changes Flutter's login identifier from username
+to email across `AuthRepository`, its data implementation, `LoginSubmitted`,
+AuthBloc, UI, and tests. Only `email`/`password` are sent; both identifiers are
+never sent together. Username remains in `AuthUser` and the unchanged nested
+profile DTO. Existing `auth_session_v2` records and tokens remain compatible;
+this adjustment needs no cache clear or database migration. Backend username
+login remains available to other clients.
 
 ### Packages, generation, and native configuration
 
@@ -385,15 +402,19 @@ curl --request POST http://localhost:8000/api/v1/auth/register \
   --data '{"name":"Demo User","username":"demo_user","email":"demo@example.com","password":"your-password-123","first_name":"Demo","last_name":"User","image_url":null}'
 ```
 
-Example username: `demo_user`; example password: `your-password-123`.
+Example login email: `demo@example.com`; example password: `your-password-123`.
+`demo_user` is the example profile username, not a required login input.
 Registration returns a public user (201), not a token. An existing username or
 email returns 409; choose another test identity rather than overwriting data.
-Email login, registration integration, `auth/me` integration, UI, auth guards,
-and automatic expiry handling are outside this Flutter change.
+Registration integration, `auth/me` integration, and automatic
+expiry handling remain outside scope. Login UI and guards are now connected
+by SHOP-6 Phase 2.
 
-Use `AuthRepository.login` from a test/debug data-layer harness to exercise the
-API. The normal app still has no login form and does not automatically call it.
-Never print issued tokens, passwords, full responses, or persisted sessions.
+Start the migrated backend and register the example account, then run the app
+with the appropriate `API_BASE_URL`. Enter the registered email/password on the login
+screen. Startup restoration reads storage only; a valid saved session goes home,
+and successful logout returns to login. Never print issued tokens, passwords,
+full responses, or persisted sessions.
 
 Unit tests cover nested mapping, optional image, empty names, configurable
 expiry, exact password forwarding, status/code matching, malformed data, legacy
@@ -411,6 +432,191 @@ is preserved as historical evidence and does not verify the new contract.
 
 Mentor demonstration, PR attachment, generated-code convention agreement,
 approval, and merge remain delivery steps.
+
+## AuthBloc (SHOP-6 Phase 1)
+
+`features/auth/presentation/bloc/` contains three public components:
+
+- `AuthEvent`: `AuthStarted()`, `LoginSubmitted(email, password)`, and
+  `LogoutRequested()`. Credential-bearing events use the default object
+  `toString`, which does not render their fields.
+- `AuthState`: immutable Freezed state with generated `copyWith`, `AuthStatus`,
+  `AuthUser? user`, and `AppFailure? failure`. Its statuses are `unknown`,
+  `unauthenticated`, `authenticating`, `authenticated`, and `failure`.
+  Generated state `toString` output is disabled.
+- `AuthBloc(repository: repository)`: receives only the domain `AuthRepository`
+  service. It imports no Flutter/widget, Dio, storage, data-source, or repository
+  implementation code. State transitions use `emit(state.copyWith(...))`.
+
+The runtime additions are `flutter_bloc`, `bloc_concurrency`, and direct `bloc`.
+Direct `bloc` keeps the state machine independent of Flutter imports;
+`flutter_bloc` provides the Phase 2 widget integration. Code generation continues
+using the existing Freezed/build_runner setup.
+
+| Event/result | State |
+| --- | --- |
+| Construction | `unknown`; makes no repository call |
+| `AuthStarted`: local user found | `authenticated` with that user |
+| `AuthStarted`: no session | `unauthenticated` |
+| Restore failure | `failure` with no user and the app failure |
+| `LoginSubmitted` | `authenticating`, clearing the previous failure/user |
+| Login success | `authenticated` with the returned user |
+| Login failure | `failure` with no user; original app failure retained |
+| Logout success | `unauthenticated`, clearing user/failure |
+| Logout failure with a user | Remains `authenticated`, retaining user and exposing failure |
+| Logout failure without a user | `failure` with the app failure |
+
+`LoginSubmitted` uses [bloc_concurrency's droppable transformer](https://pub.dev/packages/bloc_concurrency):
+while a login request is pending, additional submissions are discarded rather
+than queued. A later retry after completion is allowed. Passwords are forwarded
+unchanged. Unexpected repository implementation exceptions produce a safe
+`UnknownFailure` state; no exception details are logged.
+
+Startup restoration runs only while status is `unknown`; duplicate startup events
+are dropped while the read is pending and ignored once auth is resolved. A late
+restore result/error cannot overwrite a newer login or logout result. An already
+authenticated user cannot start another login. Logout requests during an active
+login are ignored, avoiding a storage-clear race with the pending login; the
+future logout action is available on the authenticated home screen. Duplicate
+logout events are also dropped while logout is pending.
+
+Phase 1 implemented and tested the standalone Bloc. Phase 2 now provides it
+above `MaterialApp.router` and connects the UI/guard as described below. Phase 3
+adds native end-to-end demo and Sprint 1 review evidence below.
+
+### Phase 1 verification
+
+```sh
+flutter test test/features/auth/presentation/bloc/auth_bloc_test.dart
+```
+
+The 21 direct Bloc tests cover initial/copyWith behavior, credential-safe string
+output, restore success/absence/failure, login success and failure types, duplicate
+submission suppression with controlled pending futures, retry, logout, and late
+restore results. The existing suite remains part of verification.
+
+`bloc_test` could not be resolved: Flutter 3.35.7 pins `test_api` to 0.7.6, while
+the compatible `test` versions require an analyzer range that conflicts with the
+existing Freezed/JSON generator dependencies. No overrides, SDK upgrade, or
+generator downgrade were introduced. The same state-sequence behavior is tested
+with `flutter_test` and a fake domain repository.
+
+TODO(SHOP-6): reconsider `bloc_test` after a compatible SDK/toolchain update;
+mention this compatibility issue in the PR. Bloc tests are already implemented,
+so this TODO is about the test helper package, not missing behavioral coverage.
+
+## Login UI and route guard (SHOP-6 Phase 2)
+
+`main.dart` owns the AuthBloc, router refresh bridge, and GoRouter for the app
+widget's lifetime. It provides AuthBloc above `MaterialApp.router` and dispatches
+`AuthStarted` once. Theme changes preserve these instances. Disposal releases the
+router, cancels the refresh subscription, and closes the Bloc. Tests inject a
+domain repository through the required `ShopLiteApp.authRepository` parameter.
+
+`LoginPage` lives in `features/auth/presentation/pages`. The form validates required
+email/password fields; a whitespace-only or obviously malformed email is invalid.
+The email field uses an email keyboard, is trimmed on submission, and allows at
+most 254 characters. Login passwords allow 1–128 characters and are never trimmed
+or silently truncated. Basic email syntax is checked locally; server validation
+remains authoritative. Password text is hidden
+by default and has a visibility toggle. Keyboard Next moves to password; Done
+submits. Controllers and focus nodes are created in `initState` and disposed
+when the page leaves the tree.
+
+A `BlocBuilder` with `buildWhen` updates the form when status changes.
+`AppButton.isLoading` follows `authenticating`; the button, fields, and visibility
+toggle disable while the request is pending. Repeated taps/keyboard submissions
+are guarded by the UI and the Bloc's `droppable` transformer. After failure,
+fields keep their values, become editable, and support retry. A `BlocListener`
+shows `AppFailure.message` in a SnackBar; no builder performs navigation or
+SnackBar side effects. An app-level listener handles restore/logout failures.
+
+Core routing remains independent of auth-feature classes. `auth_route_guard.dart`
+accepts a core `RouteAuthStatus` snapshot, and `RouterRefreshNotifier` adapts any
+state stream to a Listenable. The composition root injects the snapshot callback,
+refresh notifier, and home/login page builders into `createAppRouter`.
+
+| Auth snapshot | Redirect |
+| --- | --- |
+| Unknown while restoring | Any path except `/splash` goes to `/splash` |
+| No authenticated user (including login pending/failure) | Any path except `/login` goes to `/login` |
+| Authenticated | `/login` or `/splash` goes to `/`; other routes remain accessible |
+
+The splash uses `LoadingView`. Successful login and logout navigate **only**
+through the auth-driven redirect. The home placeholder's temporary **Log out**
+button dispatches `LogoutRequested`; it does not call `go`. Login/home are root
+routes, so Back cannot reveal login after success or a protected page after
+logout. Logout also clears a pushed showcase from navigation history.
+Authenticated users can open the debug-only showcase with `push` and return home
+using its back button. Unknown paths show the existing ErrorView only after
+authentication; unauthenticated navigation is guarded first.
+
+The guard uses the locally restored session. It does not validate token expiry,
+call `auth/me`, refresh tokens, or globally handle HTTP 401. Those behaviors are
+outside SHOP-6 scope. Real home content, registration, password reset, and
+remember-me controls are also excluded.
+
+### Phase 2 verification
+
+```sh
+flutter test test/features/auth/presentation/pages/login_page_test.dart
+flutter test test/core/router
+flutter test
+flutter build apk --debug
+```
+
+The full suite passes 110 tests (five opt-in SHOP-3 cases skipped). Form tests
+cover required/email-format/length validation (including upper boundaries),
+email keyboard, visibility, loading/double tap, each error message, retry,
+keyboard flow, controller/focus disposal, and enlarged text on narrow light/dark
+layouts. Router tests cover pending restore/splash, login/logout history,
+protected paths, authenticated login/splash redirects, app reconstruction using
+a fake saved session, and the protected showcase stack. The existing app test
+also verifies theme changes do not repeat restoration.
+
+The Android debug app was installed/launched and its Email login form inspected
+in [light mode](docs/screenshots/shop-6-login-light.png). The updated
+[dark-mode capture](docs/screenshots/shop-6-login-dark.png) uses an isolated
+Chrome preview so the user's active emulator session is left untouched.
+Both themes also pass the widget tests. Current test output and scope notes
+are in [Phase 2 evidence](docs/evidence/SHOP-6-phase-2-tests.txt).
+These Phase 2 checks are complemented by the live backend/error/process-restart
+recording below. Physical-device verification remains pending.
+
+## Sprint 1 demo and verification (SHOP-6 Phase 3)
+
+The [native Android demo](docs/demos/shop-6-sprint-1-demo.mp4) demonstrates required
+validation, wrong credentials, a real 10-second receive timeout, device offline,
+double-tap suppression, successful login, automatic restoration after force-stop,
+route guards, Back behavior, and logout surviving another restart. All eight
+scenarios passed against the actual ShopLite backend and native secure storage.
+See the [verification report and timeline](docs/evidence/SHOP-6-phase-3-verification.txt),
+[structured results](docs/evidence/SHOP-6-phase-3-results.json), and
+[Sprint 1 review draft](docs/evidence/SHOP-6-sprint-1-review.txt).
+
+Verification used a fresh Android 16 emulator and a temporary backend on port
+8006 with a migrated disposable database and the registered public test account
+above. The app used `--dart-define=API_BASE_URL=http://10.0.2.2:8006/api/v1/`.
+For reproduction, register the account in your own development database first;
+accounts are not seeded. Login request counts were captured without bodies or
+headers. A temporary backend response delay of 12 seconds tested the unchanged
+10-second app timeout; disabling emulator Wi-Fi and mobile data tested offline.
+Restore and logout made no additional login requests. Two taps during a pending
+successful login produced exactly one backend POST and one debug request line.
+
+External route checks used explicit Android activity VIEW intents, verifying
+`/login` and `/splash` redirect home when authenticated and `/showcase` redirects
+to login when unauthenticated. This does not add production app-link registration.
+The video includes title cards and final-frame holds for readability; credential
+entry is omitted and password fields stay masked. Temporary verification tools,
+server, database and emulator were isolated from the developer's active session
+and removed afterward. No temporary Dart entrypoint or runtime dependency remains.
+
+Generation, formatting, analysis, all 110 tests (five opt-in SHOP-3 cases skipped),
+and the normal Android debug build pass. No production source changes were
+needed in Phase 3. These results cover Android emulator process restarts;
+physical devices, iOS and web were not verified in this phase. Mentor presentation,
+PR attachment, review/approval and merge remain pending.
 
 ## Shared widgets and navigation (SHOP-4)
 
@@ -440,18 +646,15 @@ EmptyView(
 These widgets contain no API/storage calls or business logic. The showcase's
 buttons only display a demonstration snackbar.
 
-`core/router/app_routes.dart` defines `AppRoutes.home` (`/`), `AppRoutes.login`
-(`/login`), and `AppRoutes.showcase` (`/showcase`). `createAppRouter()` registers
-the routes and handles unknown paths with `ErrorView` and a way back home.
-`ShopLiteApp` owns/disposes one router instance, keeping navigation state when
-the system theme changes.
+`core/router/app_routes.dart` defines home `/`, login `/login`, splash `/splash`,
+and debug-only showcase `/showcase` constants. `createAppRouter` registers them
+with auth redirects and the existing unknown-path ErrorView. The app root owns
+the router and its auth refresh bridge through theme changes.
 
-Use `context.go(AppRoutes.login)` and `context.go(AppRoutes.home)` to switch
-between the home and login placeholders. Each switch replaces the page stack,
-so login has no in-app back button. Home opens the showcase with
-`context.push(AppRoutes.showcase)`; its app-bar back button pops to the existing
-home page. These choices follow [go_router's navigation API](https://pub.dev/documentation/go_router/latest/topics/Navigation-topic.html).
-No authentication redirects or real login flow are implemented.
+Auth navigation now follows SHOP-6's redirect rules above: submitting login or
+logout dispatches a Bloc event. Home opens the showcase with
+`context.push(AppRoutes.showcase)`; back pops to home. Use ordinary `go`/`push`
+only for non-auth navigation, following [go_router's navigation API](https://pub.dev/documentation/go_router/latest/topics/Navigation-topic.html).
 
 To add a route, define its path in `AppRoutes`, for example
 `static const example = '/example';`, then add an entry to the route list in
@@ -469,7 +672,8 @@ The example page is illustrative; feature pages are implemented by later tickets
 
 ### Showcase and verification
 
-Run `flutter run` in debug mode, then select **Open widget showcase** on home.
+Run `flutter run` in debug mode, sign in, then select **Open widget showcase**
+on home.
 The page demonstrates enabled/disabled/loading buttons, loading with/without a
 message, errors with/without retry, all five failure types (including 404/503),
 and empty states with/without an action. Its responsive cards fit narrow and
@@ -521,9 +725,9 @@ build, installation, launch, and device light/dark switching. Captured evidence:
 
 ## Contribution workflow
 
-Work on a ticket branch, such as `feature/SHOP-5-auth-data-domain`.
-Use commit messages in the format `SHOP-5: <message>` and open a PR referencing
-SHOP-5 (substitute the relevant ticket ID for future work). Obtain mentor review
+Work on a ticket branch, such as `feature/SHOP-6-login-auth-bloc-guard`.
+Use commit messages in the format `SHOP-6: <message>` and open a PR referencing
+SHOP-6 (substitute the relevant ticket ID for future work). Obtain mentor review
 and approval before merging to `main`. Configure protection for `main` in the
 Git hosting settings; repository files alone do not enforce branch protection.
 
@@ -537,10 +741,11 @@ evidence can be tracked.
 ## Known issues and limitations
 
 - Products, cart, favorites, checkout, and settings are empty architecture
-  folders. Auth has data/domain implementations; home and login remain
-  placeholders.
+  folders. Auth has data/domain/Bloc/login implementations; home is still a
+  placeholder with a temporary logout action.
 - Loading, error, and empty UI states are shared widgets demonstrated in the
-  debug showcase; feature-specific states and real login UI are not implemented.
+  debug showcase; login implements its loading, success and error states. Other
+  feature-specific screens remain future work.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
 - Jira backlog creation, repository branch protection, mentor approval, and PR

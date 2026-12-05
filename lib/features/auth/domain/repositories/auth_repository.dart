@@ -2,7 +2,7 @@ import '../entities/auth_user.dart';
 
 abstract interface class AuthRepository {
   /// Authenticates and saves a session, or throws an app-level failure.
-  Future<AuthUser> login(String username, String password);
+  Future<AuthUser> login(String email, String password);
 
   /// Reads the saved session locally; does not validate expiry or call the API.
   Future<AuthUser?> restoreSession();

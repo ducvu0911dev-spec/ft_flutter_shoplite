@@ -1,0 +1,55 @@
+[
+  {
+    "case": "validation",
+    "passed": true,
+    "backend_requests": 0
+  },
+  {
+    "case": "wrong-credentials",
+    "passed": true,
+    "backend_requests": 1,
+    "status": 400
+  },
+  {
+    "case": "timeout",
+    "passed": true,
+    "backend_requests": 1,
+    "server_delay_seconds": 12,
+    "client_timeout_seconds": 10
+  },
+  {
+    "case": "offline",
+    "passed": true,
+    "backend_requests": 0,
+    "wifi": false,
+    "mobile_data": false
+  },
+  {
+    "case": "double-tap-success",
+    "passed": true,
+    "backend_requests": 1,
+    "debug_post_lines": 1
+  },
+  {
+    "case": "auto-login-after-force-stop",
+    "passed": true,
+    "additional_login_requests": 0,
+    "home_back_did_not_show_login": true
+  },
+  {
+    "case": "authenticated-route-guard",
+    "passed": true,
+    "external_route_delivery_verified": true,
+    "login_redirected_home": true,
+    "splash_redirected_home": true,
+    "showcase_back_returns_home": true
+  },
+  {
+    "case": "logout-and-unauthenticated-guard",
+    "passed": true,
+    "additional_login_requests": 0,
+    "back_did_not_show_home": true,
+    "protected_showcase_redirected_login": true,
+    "restart_stays_logged_out": true
+  }
+]
