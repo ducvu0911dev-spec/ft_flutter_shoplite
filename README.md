@@ -10,7 +10,8 @@ endpoints beyond auth are not implemented. SHOP-5 adds the login data/domain
 layers and secure session persistence against the local ShopLite backend.
 SHOP-6 Phase 1 adds AuthBloc. Phase 2 connects a validated login page, startup
 restoration, splash, route guards, and home logout. Phase 3 records the live Android
-login/error/restart flow and prepares Sprint 1 review evidence.
+login/error/restart flow and prepares Sprint 1 review evidence. SHOP-7 Phase 1
+adds catalog domain types and DTO mapping; product API calls remain Phase 2 work.
 
 ## Setup and run
 
@@ -618,6 +619,54 @@ needed in Phase 3. These results cover Android emulator process restarts;
 physical devices, iOS and web were not verified in this phase. Mentor presentation,
 PR attachment, review/approval and merge remain pending.
 
+## Products domain and mapping (SHOP-7 Phase 1)
+
+`features/products/domain` contains pure Dart `Product`, `Category`,
+`ProductPage`, and the `ProductRepository` contract. Product image URLs and page
+items are defensively copied into unmodifiable lists. `Category.displayName`
+is the readable category label; `Product.category` is its slug. Domain files
+have no Flutter or package imports.
+
+Freezed DTOs remain in `features/products/data/models`, with generated source
+tracked using the existing auth convention. They target the supplied custom
+ShopLite backend contract, rather than DummyJSON:
+
+| Domain value | Backend JSON | Mapping |
+| --- | --- | --- |
+| `ProductPage.items` | `items` | Map product DTOs to entities |
+| `ProductPage.skip` | `offset` | Rename without changing value |
+| `Product.price` | `price_minor` | Integer to double, VND scale zero; do not divide by 100 |
+| `Product.rating` | `rating` | Integer or decimal number to double |
+| `Product.imageUrls` | `images` | Immutable string list |
+| `Product.brand` | `brand` | Missing or null becomes null |
+| `Category.displayName` | `name` | Preserve display name |
+
+DTO parsing rejects fractional integer fields, invalid numeric ranges,
+unsupported currency, malformed category slugs and invalid image URLs. Invalid
+JSON types raise parsing errors; the existing remote guard converts those to
+`ParseFailure`. Phase 1 tests exercise that boundary using a test-only helper.
+Fixtures reproduce the supplied API examples; no live catalog request is claimed
+in this phase. Categories consume objects with `slug`/`name`, not strings.
+
+`ProductPage.hasMore` uses `skip + items.length < total`. First, last, empty and
+beyond-total pages are tested. The repository contract specifies trimmed inputs:
+a nonempty query selects search, optionally filtering its returned page locally
+by category; otherwise category selects its endpoint; otherwise use the list.
+Implementation and live checks belong to Phase 2. Local filtering will preserve
+server total/offset/limit, so pages may contain fewer than `limit` items, and
+`hasMore` may remain true on a filtered last search page. Advance by server
+`limit`, rather than retained item count; total is not a category-match count.
+
+Run mapping checks with:
+
+```sh
+flutter test test/features/products/catalog_mapping_test.dart
+```
+
+Phase 1 adds no runtime dependencies, endpoint calls, composition wiring, catalog
+UI or Bloc. `GetCatalogStart` concurrency is planned for Phase 3. Verification
+results are in [Phase 1 evidence](docs/evidence/SHOP-7-phase-1-tests.txt).
+
 ## Shared widgets and navigation (SHOP-4)
 
 All shared widget constructors accept `key` and are `const`. Colors and text
@@ -740,9 +789,10 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- Products, cart, favorites, checkout, and settings are empty architecture
-  folders. Auth has data/domain/Bloc/login implementations; home is still a
-  placeholder with a temporary logout action.
+- Products have domain types and DTO mapping; repository implementation and API
+  calls are pending SHOP-7 Phase 2. Cart, favorites, checkout, and settings remain
+  empty architecture folders. Auth has data/domain/Bloc/login implementations;
+  home is still a placeholder with a temporary logout action.
 - Loading, error, and empty UI states are shared widgets demonstrated in the
   debug showcase; login implements its loading, success and error states. Other
   feature-specific screens remain future work.
