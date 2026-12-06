@@ -12,7 +12,8 @@ SHOP-6 Phase 1 adds AuthBloc. Phase 2 connects a validated login page, startup
 restoration, splash, route guards, and home logout. Phase 3 records the live Android
 login/error/restart flow and prepares Sprint 1 review evidence. SHOP-7 Phase 1
 adds catalog domain types and DTO mapping. Phase 2 integrates catalog API calls
-through the products repository; concurrent startup remains Phase 3 work.
+through the products repository. Phase 3 adds concurrent catalog startup and
+final verification.
 
 ## Setup and run
 
@@ -620,10 +621,10 @@ needed in Phase 3. These results cover Android emulator process restarts;
 physical devices, iOS and web were not verified in this phase. Mentor presentation,
 PR attachment, review/approval and merge remain pending.
 
-## Products domain and data (SHOP-7 Phases 1–2)
+## Products domain and data (SHOP-7)
 
 `features/products/domain` contains pure Dart `Product`, `Category`,
-`ProductPage`, and the `ProductRepository` contract. Product image URLs and page
+`ProductPage`, the `ProductRepository` contract, and `GetCatalogStart`. Product image URLs and page
 items are defensively copied into unmodifiable lists. `Category.displayName`
 is the readable category label; `Product.category` is its slug. Domain files
 have no Flutter or package imports.
@@ -704,8 +705,37 @@ Only metadata/counts are logged; no auth credentials or tokens are used and no
 backend data is changed. Live and deterministic results are captured in
 [Phase 2 evidence](docs/evidence/SHOP-7-phase-2-tests.txt).
 
-No new dependency, catalog UI, Bloc or detail endpoint is added. `GetCatalogStart`
-parallel execution and matching-failure propagation are planned for Phase 3.
+### Concurrent catalog startup (Phase 3)
+
+`GetCatalogStart` depends only on `ProductRepository`. It starts the unfiltered
+first-page request (`skip: 0`, default limit 20) and category request before
+awaiting either, using `Future.wait` with `eagerError: true`. It returns a named
+record with `page` and an unmodifiable snapshot of `categories`:
+
+```dart
+final start = await GetCatalogStart(repository)(limit: 20);
+final page = start.page;
+final categories = start.categories;
+```
+
+A failing request propagates its original `AppFailure` immediately. The other
+request is not cancelled; `Future.wait` observes later errors as well. No partial
+result, retry or cache is introduced. Domain code imports only other domain
+files, and the future catalog Bloc can receive this use case or the repository.
+
+Completer-controlled tests prove both requests have started while neither can
+finish, cover either completion order, preserve network/timeout/parse/server
+failures from either request, and observe a later second failure. Run them with:
+
+```sh
+flutter test test/features/products/get_catalog_start_test.dart
+```
+
+The opt-in live command above also runs `GetCatalogStart` against the configured
+backend. Final verification and the acceptance checklist are in
+[Phase 3 evidence](docs/evidence/SHOP-7-phase-3-verification.txt). No new dependency,
+catalog UI, Bloc or detail endpoint is added. Mentor demonstration, PR review and
+approval, and merge remain delivery steps.
 
 ## Shared widgets and navigation (SHOP-4)
 
@@ -829,8 +859,9 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- Products have domain types, DTO mapping and a wired API repository; parallel
-  catalog startup remains SHOP-7 Phase 3 work. Cart, favorites, checkout, and settings remain
+- Products have domain types, DTO mapping, a wired API repository and concurrent
+  catalog startup; catalog UI/Bloc remain future work. Cart, favorites, checkout,
+  and settings remain
   empty architecture folders. Auth has data/domain/Bloc/login implementations;
   home is still a placeholder with a temporary logout action.
 - Loading, error, and empty UI states are shared widgets demonstrated in the

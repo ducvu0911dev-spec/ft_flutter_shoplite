@@ -6,11 +6,29 @@ import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/core/network/dio_client.dart';
 import 'package:shoplite/features/products/data/datasources/product_remote_data_source.dart';
 import 'package:shoplite/features/products/data/repositories/product_repository_impl.dart';
+import 'package:shoplite/features/products/domain/usecases/get_catalog_start.dart';
 
 // Read-only verification against a migrated backend with demo catalog seed.
 // No credentials, account creation, database mutations or storage plugin needed.
 void main() {
   const enabled = bool.fromEnvironment('SHOP7_LIVE_CATALOG');
+
+  test('live catalog startup returns the first page and categories', () async {
+    final client = DioClient(tokenProvider: () => null);
+    addTearDown(() => client.dio.close(force: true));
+    final repository = ProductRepositoryImpl(
+      remoteDataSource: ProductRemoteDataSource(client.dio),
+    );
+    final result = await GetCatalogStart(repository)(limit: 1);
+    expect(result.page.skip, 0);
+    expect(result.page.limit, 1);
+    expect(result.page.items, hasLength(1));
+    expect(result.categories, isNotEmpty);
+    debugPrint(
+      'catalog startup: pageCount=${result.page.items.length}, '
+      'categoryCount=${result.categories.length}, skip=${result.page.skip}',
+    );
+  }, skip: !enabled);
 
   test(
     'live seeded catalog supports all repository branches and categories',
