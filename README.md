@@ -13,7 +13,7 @@ restoration, splash, route guards, and home logout. Phase 3 records the live And
 login/error/restart flow and prepares Sprint 1 review evidence. SHOP-7 Phase 1
 adds catalog domain types and DTO mapping. Phase 2 integrates catalog API calls
 through the products repository. Phase 3 adds concurrent catalog startup and
-final verification.
+final verification. SHOP-8 Phase 1 adds the product list Bloc and state.
 
 ## Setup and run
 
@@ -101,6 +101,7 @@ lib/
     │   ├── data/
     │   ├── domain/
     │   └── presentation/
+    │       └── bloc/ (event, Bloc, state, generated Freezed source)
     ├── cart/
     │   ├── data/
     │   ├── domain/
@@ -720,8 +721,8 @@ final categories = start.categories;
 
 A failing request propagates its original `AppFailure` immediately. The other
 request is not cancelled; `Future.wait` observes later errors as well. No partial
-result, retry or cache is introduced. Domain code imports only other domain
-files, and the future catalog Bloc can receive this use case or the repository.
+result, retry or cache is introduced by the use case. Domain code imports only
+other domain files.
 
 Completer-controlled tests prove both requests have started while neither can
 finish, cover either completion order, preserve network/timeout/parse/server
@@ -736,6 +737,23 @@ backend. Final verification and the acceptance checklist are in
 [Phase 3 evidence](docs/evidence/SHOP-7-phase-3-verification.txt). No new dependency,
 catalog UI, Bloc or detail endpoint is added. Mentor demonstration, PR review and
 approval, and merge remain delivery steps.
+
+## Product list state (SHOP-8 Phase 1)
+
+`ProductBloc` receives `GetCatalogStart`. Each accepted `ProductsStarted` event
+emits `loading` and then `success`, `empty`, or `failure`. Success and empty
+states both retain the categories from the startup call. A retry clears the
+previous failure, and `droppable()` ignores repeat events while that load is
+pending. The product list route and widgets are planned for Phase 2.
+
+```sh
+flutter test test/features/products/presentation/bloc/product_bloc_test.dart
+```
+
+The tests use `flutter_test` and a fake domain repository to verify transitions,
+category loading, failure preservation, and a burst of retries producing only
+one additional startup call. They follow the direct Bloc test approach from
+SHOP-6.
 
 ## Shared widgets and navigation (SHOP-4)
 
@@ -859,9 +877,9 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- Products have domain types, DTO mapping, a wired API repository and concurrent
-  catalog startup; catalog UI/Bloc remain future work. Cart, favorites, checkout,
-  and settings remain
+- Products have domain types, DTO mapping, a wired API repository, concurrent
+  catalog startup, and a product list Bloc. The product list UI is planned for
+  SHOP-8 Phase 2. Cart, favorites, checkout, and settings remain
   empty architecture folders. Auth has data/domain/Bloc/login implementations;
   home is still a placeholder with a temporary logout action.
 - Loading, error, and empty UI states are shared widgets demonstrated in the
