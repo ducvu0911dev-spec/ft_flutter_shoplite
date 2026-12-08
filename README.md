@@ -10,7 +10,10 @@ endpoints beyond auth are not implemented. SHOP-5 adds the login data/domain
 layers and secure session persistence against the local ShopLite backend.
 SHOP-6 Phase 1 adds AuthBloc. Phase 2 connects a validated login page, startup
 restoration, splash, route guards, and home logout. Phase 3 records the live Android
-login/error/restart flow and prepares Sprint 1 review evidence.
+login/error/restart flow and prepares Sprint 1 review evidence. SHOP-7 Phase 1
+adds catalog domain types and DTO mapping. Phase 2 integrates catalog API calls
+through the products repository. Phase 3 adds concurrent catalog startup and
+final verification.
 
 ## Setup and run
 
@@ -618,6 +621,122 @@ needed in Phase 3. These results cover Android emulator process restarts;
 physical devices, iOS and web were not verified in this phase. Mentor presentation,
 PR attachment, review/approval and merge remain pending.
 
+## Products domain and data (SHOP-7)
+
+`features/products/domain` contains pure Dart `Product`, `Category`,
+`ProductPage`, the `ProductRepository` contract, and `GetCatalogStart`. Product image URLs and page
+items are defensively copied into unmodifiable lists. `Category.displayName`
+is the readable category label; `Product.category` is its slug. Domain files
+have no Flutter or package imports.
+
+Freezed DTOs remain in `features/products/data/models`, with generated source
+tracked using the existing auth convention. They target the supplied custom
+ShopLite backend contract, rather than DummyJSON:
+
+| Domain value | Backend JSON | Mapping |
+| --- | --- | --- |
+| `ProductPage.items` | `items` | Map product DTOs to entities |
+| `ProductPage.skip` | `offset` | Rename without changing value |
+| `Product.price` | `price_minor` | Integer to double, VND scale zero; do not divide by 100 |
+| `Product.rating` | `rating` | Integer or decimal number to double |
+| `Product.imageUrls` | `images` | Immutable string list |
+| `Product.brand` | `brand` | Missing or null becomes null |
+| `Category.displayName` | `name` | Preserve display name |
+
+DTO parsing rejects fractional integer fields, invalid numeric ranges,
+unsupported currency, malformed category slugs and invalid image URLs. Invalid
+JSON types raise parsing errors; the existing remote guard converts those to
+`ParseFailure`. Phase 1 tests exercise that boundary using a test-only helper.
+Fixtures reproduce the supplied API examples. Phase 2 additionally verifies live
+responses from the local backend. Categories consume objects with `slug`/`name`,
+not strings.
+
+`ProductPage.hasMore` uses `skip + items.length < total`. First, last, empty and
+beyond-total pages are tested. The repository contract specifies trimmed inputs:
+a nonempty query selects search, optionally filtering its returned page locally
+by category; otherwise category selects its endpoint; otherwise use the list.
+Phase 2 implements and verifies these four paths. Local filtering preserves
+server total/offset/limit, so pages may contain fewer than `limit` items, and
+`hasMore` may remain true on a filtered last search page. Advance by server
+`limit`, rather than retained item count; total is not a category-match count.
+
+Run mapping checks with:
+
+```sh
+flutter test test/features/products/catalog_mapping_test.dart
+```
+
+Phase 1 mapping results are in [Phase 1 evidence](docs/evidence/SHOP-7-phase-1-tests.txt).
+Phase 2 adds `ProductRemoteDataSource` and `ProductRepositoryImpl` under `data/`.
+The remote data source owns all request path/parameter constants, translates
+`skip` into `offset`, and guards the HTTP call, JSON decoding and DTO-to-entity
+mapping together. Categories return an unmodifiable list. Malformed responses
+become `ParseFailure`, connection failures become `NetworkFailure`, and timeouts
+become `TimeoutFailure`. HTTP errors retain status/code through `ServerFailure`.
+The repository trims inputs and applies the precedence/local filter above.
+
+`AppDependencies.productRepository` exposes the domain interface beside auth,
+sharing the existing configured Dio client and token provider. Construction makes
+no API request. Future presentation code should receive `ProductRepository`,
+rather than importing this composition root or data implementations.
+
+Run deterministic repository checks with:
+
+```sh
+flutter test test/features/products/product_repository_test.dart
+```
+
+Read-only live checks require a running, migrated backend populated with its demo
+catalog (`alembic upgrade head`, then optional `python -m app.seed_catalog` in the
+backend project). The live fixture assertions expect that seed; the regular
+suite needs no server. Use an explicitly chosen host URL:
+
+```sh
+flutter test test/manual/products_live_test.dart \
+  --dart-define=SHOP7_LIVE_CATALOG=true \
+  --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1/ \
+  --reporter expanded
+```
+
+The opt-in tests verify all repository branches, category objects, page boundaries,
+unknown-category errors, a real delayed HTTP timeout and a refused local socket.
+The latter is a connection-failure test, not a device-offline demonstration.
+Only metadata/counts are logged; no auth credentials or tokens are used and no
+backend data is changed. Live and deterministic results are captured in
+[Phase 2 evidence](docs/evidence/SHOP-7-phase-2-tests.txt).
+
+### Concurrent catalog startup (Phase 3)
+
+`GetCatalogStart` depends only on `ProductRepository`. It starts the unfiltered
+first-page request (`skip: 0`, default limit 20) and category request before
+awaiting either, using `Future.wait` with `eagerError: true`. It returns a named
+record with `page` and an unmodifiable snapshot of `categories`:
+
+```dart
+final start = await GetCatalogStart(repository)(limit: 20);
+final page = start.page;
+final categories = start.categories;
+```
+
+A failing request propagates its original `AppFailure` immediately. The other
+request is not cancelled; `Future.wait` observes later errors as well. No partial
+result, retry or cache is introduced. Domain code imports only other domain
+files, and the future catalog Bloc can receive this use case or the repository.
+
+Completer-controlled tests prove both requests have started while neither can
+finish, cover either completion order, preserve network/timeout/parse/server
+failures from either request, and observe a later second failure. Run them with:
+
+```sh
+flutter test test/features/products/get_catalog_start_test.dart
+```
+
+The opt-in live command above also runs `GetCatalogStart` against the configured
+backend. Final verification and the acceptance checklist are in
+[Phase 3 evidence](docs/evidence/SHOP-7-phase-3-verification.txt). No new dependency,
+catalog UI, Bloc or detail endpoint is added. Mentor demonstration, PR review and
+approval, and merge remain delivery steps.
+
 ## Shared widgets and navigation (SHOP-4)
 
 All shared widget constructors accept `key` and are `const`. Colors and text
@@ -740,9 +859,11 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- Products, cart, favorites, checkout, and settings are empty architecture
-  folders. Auth has data/domain/Bloc/login implementations; home is still a
-  placeholder with a temporary logout action.
+- Products have domain types, DTO mapping, a wired API repository and concurrent
+  catalog startup; catalog UI/Bloc remain future work. Cart, favorites, checkout,
+  and settings remain
+  empty architecture folders. Auth has data/domain/Bloc/login implementations;
+  home is still a placeholder with a temporary logout action.
 - Loading, error, and empty UI states are shared widgets demonstrated in the
   debug showcase; login implements its loading, success and error states. Other
   feature-specific screens remain future work.

@@ -1,0 +1,248 @@
+SHOP-7 Phase 1 — domain and DTO mapping
+Date: 2026-12-05 (Asia/Ho_Chi_Minh)
+Branch: feature/SHOP-7-products-data-layer
+Base: latest origin/main, c7a1eb0, updated with git pull --ff-only.
+
+Scope completed
+- Pure Dart Product, Category, ProductPage, ProductRepository contract.
+- Defensive immutable domain image/item lists.
+- Freezed ProductDto, CategoryDto, ProductPageDto and generated source.
+- Backend mappings: items, offset -> skip, price_minor -> VND double (scale zero),
+  rating num -> double, images -> imageUrls, name -> displayName.
+- Nullable/missing brand accepted. Integer fields strictly reject fractions.
+- Currency constrained to VND as agreed in supplied backend contract.
+- Supplied backend examples saved as test JSON fixtures (not live captures).
+
+Verification
+PASS dart run build_runner build --delete-conflicting-outputs
+  Current build_runner reports the obsolete flag is ignored; generation succeeds.
+PASS dart format lib/features/products test/features/products
+PASS flutter analyze — no issues.
+PASS flutter test test/features/products/catalog_mapping_test.dart
+  16 added tests: every product field, brand missing/null/value, numeric ratings,
+  zero/empty valid values, first/last/empty/beyond-total pages, filtered-page
+  hasMore limitation, category mapping, immutable domain collections, Freezed
+  JSON round trip and unmodifiable views, malformed item structures, fractional
+  integers, invalid product/pagination/category values.
+PASS flutter test --reporter expanded — 126 passed, 5 optional SHOP-3 skips.
+
+Malformed response examples are parsed inside a test-only BaseRemoteDataSource
+subclass; TypeError/FormatException become ParseFailure. This demonstrates the
+existing guard integration without introducing Phase 2 API implementation.
+No credentials, tokens, network calls or temporary app debug code were added.
+
+Deferred by approved phases
+Phase 2: remote source, endpoints/parameters, repository precedence implementation,
+composition root wiring, live responses, offline/timeout verification.
+Phase 3: GetCatalogStart parallel requests/failure propagation and final ticket
+acceptance evidence. No claim of full SHOP-7 completion, mentor review or merge.
+
+Full suite output
+00:00 +0: loading /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart
+00:00 +0: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: client uses central configuration and JSON headers
+00:00 +1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: guard returns the parsed result of a successful HTTP call
+HTTP request GET
+HTTP response 200
+00:00 +2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: guard maps Dio connectionTimeout without leaking it
+00:00 +3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: guard maps Dio sendTimeout without leaking it
+00:00 +4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/error/app_failure_test.dart: failures expose safe messages and correct retry guidance
+00:00 +5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/error/app_failure_test.dart: failures expose safe messages and correct retry guidance
+00:00 +6: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/error/app_failure_test.dart: failures expose safe messages and correct retry guidance
+00:00 +7: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/error/app_failure_test.dart: failures expose safe messages and correct retry guidance
+00:00 +8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/error/app_failure_test.dart: failures expose safe messages and correct retry guidance
+00:00 +9: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/error/app_failure_test.dart: failures expose safe messages and correct retry guidance
+00:00 +10: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/error/app_failure_test.dart: failures expose safe messages and correct retry guidance
+00:00 +11: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: guard maps Dio transformTimeout without leaking it
+00:00 +12: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: HTTP 404 maps to a nonrecoverable ServerFailure
+HTTP request GET
+HTTP error badResponse status=404
+00:00 +13: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: malformed HTTP JSON maps to ParseFailure
+HTTP request GET
+HTTP error unknown status=null
+00:00 +14: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: guard maps parsing, timeout, and unexpected exceptions
+00:00 +15: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: guard preserves an existing failure
+00:00 +16: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: auth reads sync/async tokens afresh and omits null tokens
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+00:00 +17: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: token provider failure completes and maps through guard
+00:00 +18: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: logging enabled=true omits all sensitive request/response data
+00:00 +19: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: logging enabled=false omits all sensitive request/response data
+00:00 +20: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: guard preserves status/code without exposing backend messages
+HTTP request GET
+HTTP error badResponse status=422
+00:00 +21: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: malformed error envelopes preserve HTTP failure without a code
+00:00 +22: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: light theme button supports enabled, disabled, and loading states
+00:00 +23: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: light theme button supports enabled, disabled, and loading states
+00:00 +24: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: light theme button supports enabled, disabled, and loading states
+00:00 +25: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +26: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +27: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +28: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +29: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +30: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +31: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +32: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +33: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +34: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +35: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +36: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +37: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +38: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +39: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +40: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +41: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +42: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +43: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +44: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +45: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +46: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +47: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +48: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +49: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +50: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:01 +51: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:01 +52: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:01 +53: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:01 +53: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: login persists user/token, injects bearer, and logout removes both
+HTTP request POST
+00:01 +54: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: login persists user/token, injects bearer, and logout removes both
+HTTP response 200
+HTTP request GET
+HTTP response 200
+00:01 +55: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: login persists user/token, injects bearer, and logout removes both
+HTTP request GET
+HTTP response 200
+00:01 +56: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +56: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 400 maps only login 400 to invalid credentials
+HTTP request POST
+HTTP error badResponse status=400
+00:01 +57: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +57: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 401 maps only login 400 to invalid credentials
+HTTP request POST
+HTTP error badResponse status=401
+00:01 +58: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +59: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +59: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 404 maps only login 400 to invalid credentials
+HTTP request POST
+HTTP error badResponse status=404
+00:01 +60: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +60: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 503 maps only login 400 to invalid credentials
+HTTP request POST
+HTTP error badResponse status=503
+00:01 +61: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +61: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: connectionError remains an app failure
+HTTP request POST
+HTTP error connectionError status=null
+00:01 +62: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +62: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: connectionTimeout remains an app failure
+HTTP request POST
+HTTP error connectionTimeout status=null
+00:01 +63: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +63: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: sendTimeout remains an app failure
+HTTP request POST
+HTTP error sendTimeout status=null
+00:01 +64: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +64: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: receiveTimeout remains an app failure
+HTTP request POST
+HTTP error receiveTimeout status=null
+00:01 +65: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +65: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: invalid login payloads map to ParseFailure without saving
+HTTP request POST
+HTTP error unknown status=null
+HTTP request POST
+HTTP response 200
+HTTP request POST
+HTTP response 200
+HTTP request POST
+HTTP response 200
+HTTP request POST
+HTTP response 200
+HTTP request POST
+HTTP response 200
+HTTP request POST
+HTTP response 200
+00:01 +66: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +66: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: failed login leaves a previously saved session intact
+HTTP request POST
+HTTP error badResponse status=400
+00:01 +67: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +68: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +69: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +70: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +70: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: 400 without INVALID_CREDENTIALS remains a generic server failure
+HTTP request POST
+HTTP error badResponse status=400
+HTTP request POST
+HTTP error badResponse status=400
+00:01 +71: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +72: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +72: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: session data written before a storage failure is cleared
+HTTP request POST
+HTTP response 200
+00:01 +73: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +74: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +75: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +76: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +77: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +78: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +79: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +80: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +81: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +82: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +83: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +84: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +85: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +86: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +87: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +88: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +89: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +90: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +91: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +92: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +93: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +94: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +95: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +96: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:01 +97: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:01 +98: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:01 +99: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:01 +100: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:01 +100 ~1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:01 +100 ~2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:01 +100 ~3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:01 +100 ~4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:01 +100 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:01 +101 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: session restoration survives app reconstruction; logout stays logged out
+00:01 +102 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:01 +103 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:01 +104 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:01 +105 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:01 +106 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:02 +107 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:02 +108 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:02 +109 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:02 +110 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: placeholder follows the device light and dark theme
+00:02 +111 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout also removes a pushed protected showcase from history
+00:02 +112 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: maximum allowed email/password lengths are submitted unchanged
+00:02 +113 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated unknown route shows ErrorView and recovers home
+00:02 +114 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated unknown route shows ErrorView and recovers home
+00:02 +115 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: password starts hidden and visibility can be toggled
+00:02 +116 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: password starts hidden and visibility can be toggled
+00:02 +117 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: double submit sends one request and shows a disabled loading button
+00:02 +118 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: InvalidCredentialsFailure shows a SnackBar and allows editing/retry
+00:02 +119 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: NetworkFailure shows a SnackBar and allows editing/retry
+00:02 +120 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: TimeoutFailure shows a SnackBar and allows editing/retry
+00:02 +121 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: the same failure can be shown again on a new attempt
+00:02 +122 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: keyboard next focuses password and done submits
+00:02 +123 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: controllers and focus nodes are disposed when the page is removed
+00:02 +124 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: narrow light form supports enlarged text without overflow
+00:02 +125 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: narrow dark form supports enlarged text without overflow
+00:02 +126 ~5: All tests passed!
