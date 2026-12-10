@@ -10,16 +10,20 @@ import 'package:shoplite/core/router/app_router.dart';
 import 'package:shoplite/core/router/app_routes.dart';
 import 'package:shoplite/core/router/auth_route_guard.dart';
 import 'package:shoplite/core/widgets/error_view.dart';
-import 'package:shoplite/core/widgets/placeholder_home_screen.dart';
+import 'package:shoplite/core/widgets/loading_view.dart';
 import 'package:shoplite/core/widgets/splash_page.dart';
 import 'package:shoplite/core/widgets/widget_showcase_page.dart';
 import 'package:shoplite/features/auth/domain/entities/auth_user.dart';
 import 'package:shoplite/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:shoplite/features/auth/presentation/bloc/auth_event.dart';
 import 'package:shoplite/features/auth/presentation/pages/login_page.dart';
+import 'package:shoplite/features/products/domain/entities/product_page.dart';
+import 'package:shoplite/features/products/presentation/pages/product_list_page.dart';
+import 'package:shoplite/features/products/presentation/widgets/product_card.dart';
 import 'package:shoplite/main.dart';
 
 import '../../support/fake_auth_repository.dart';
+import '../../support/fake_product_repository.dart';
 
 GoRouter _router(WidgetTester tester) =>
     GoRouter.of(tester.element(find.byType(Scaffold).last));
@@ -28,21 +32,30 @@ Future<void> _showApp(
   WidgetTester tester,
   FakeAuthRepository repository, {
   String location = AppRoutes.home,
+  FakeProductRepository? products,
 }) async {
   await tester.pumpWidget(
-    ShopLiteApp(authRepository: repository, initialLocation: location),
+    ShopLiteApp(
+      authRepository: repository,
+      productRepository: products ?? FakeProductRepository(),
+      initialLocation: location,
+    ),
   );
   await tester.pumpAndSettle();
 }
 
 Future<void> _login(WidgetTester tester) async {
+  await _submitLogin(tester);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _submitLogin(WidgetTester tester) async {
   await tester.enterText(
     find.byType(TextFormField).at(0),
     'test@example.invalid',
   );
   await tester.enterText(find.byType(TextFormField).at(1), 'test-password');
   await tester.tap(find.text('Sign in'));
-  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -51,11 +64,16 @@ void main() {
   ) async {
     final pending = Completer<AuthUser?>();
     final repository = FakeAuthRepository()..onRestore = () => pending.future;
-    await tester.pumpWidget(ShopLiteApp(authRepository: repository));
+    await tester.pumpWidget(
+      ShopLiteApp(
+        authRepository: repository,
+        productRepository: FakeProductRepository(),
+      ),
+    );
     await tester.pump();
     expect(find.byType(SplashPage), findsOneWidget);
     expect(find.byType(LoginPage), findsNothing);
-    expect(find.byType(PlaceholderHomeScreen), findsNothing);
+    expect(find.byType(ProductListPage), findsNothing);
     expect(
       _router(tester).routeInformationProvider.value.uri.path,
       AppRoutes.splash,
@@ -70,11 +88,25 @@ void main() {
     tester,
   ) async {
     final repository = FakeAuthRepository();
-    await _showApp(tester, repository);
+    final catalog = Completer<ProductPage>();
+    final products = FakeProductRepository(onGetProducts: () => catalog.future);
+    await _showApp(tester, repository, products: products);
     expect(find.byType(LoginPage), findsOneWidget);
+    expect(products.productCalls, 0);
     final router = _router(tester);
-    await _login(tester);
-    expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+    await _submitLogin(tester);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(LoadingView), findsOneWidget);
+    expect(products.productCalls, 1);
+
+    catalog.complete(catalogPage([catalogProduct()]));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoadingView), findsNothing);
+    expect(find.byType(ProductCard), findsOneWidget);
+    await tester.tap(find.byType(ProductCard));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductListPage), findsOneWidget);
     expect(find.byType(LoginPage, skipOffstage: false), findsNothing);
     expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
     expect(router.canPop(), false);
@@ -93,17 +125,14 @@ void main() {
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginPage), findsOneWidget);
-    expect(
-      find.byType(PlaceholderHomeScreen, skipOffstage: false),
-      findsNothing,
-    );
+    expect(find.byType(ProductListPage, skipOffstage: false), findsNothing);
     expect(router.routeInformationProvider.value.uri.path, AppRoutes.login);
     expect(router.canPop(), false);
     expect(repository.user, isNull);
     expect(repository.logoutCalls, 1);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.byType(PlaceholderHomeScreen), findsNothing);
+    expect(find.byType(ProductListPage), findsNothing);
   });
 
   testWidgets(
@@ -133,7 +162,7 @@ void main() {
         location: path,
       );
       final router = _router(tester);
-      expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+      expect(find.byType(ProductListPage), findsOneWidget);
       router.go(path);
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
@@ -150,7 +179,7 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
       await _showApp(tester, repository);
-      expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+      expect(find.byType(ProductListPage), findsOneWidget);
       expect(repository.restoreCalls, 2);
       expect(repository.loginCalls, 1);
       await tester.tap(find.text('Log out'));
@@ -184,7 +213,7 @@ void main() {
     await _showApp(tester, repository);
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
-    expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+    expect(find.byType(ProductListPage), findsOneWidget);
     expect(find.text(const UnknownFailure().message), findsOneWidget);
     expect(repository.user, same(authTestUser));
     expect(_router(tester).canPop(), false);
@@ -201,18 +230,15 @@ void main() {
   ) async {
     await _showApp(tester, FakeAuthRepository(user: authTestUser));
     final router = _router(tester);
-    await tester.tap(find.text('Open widget showcase'));
+    await tester.tap(find.byTooltip('Open widget showcase'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(WidgetShowcasePage), findsOneWidget);
-    expect(
-      find.byType(PlaceholderHomeScreen, skipOffstage: false),
-      findsOneWidget,
-    );
+    expect(find.byType(ProductListPage, skipOffstage: false), findsOneWidget);
     expect(router.canPop(), true);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+    expect(find.byType(ProductListPage), findsOneWidget);
     expect(router.canPop(), false);
   }, skip: !kDebugMode);
 
@@ -221,7 +247,7 @@ void main() {
     (tester) async {
       await _showApp(tester, FakeAuthRepository(user: authTestUser));
       final router = _router(tester);
-      await tester.tap(find.text('Open widget showcase'));
+      await tester.tap(find.byTooltip('Open widget showcase'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       tester
@@ -230,10 +256,7 @@ void main() {
           .add(const LogoutRequested());
       await tester.pumpAndSettle();
       expect(find.byType(LoginPage), findsOneWidget);
-      expect(
-        find.byType(PlaceholderHomeScreen, skipOffstage: false),
-        findsNothing,
-      );
+      expect(find.byType(ProductListPage, skipOffstage: false), findsNothing);
       expect(
         find.byType(WidgetShowcasePage, skipOffstage: false),
         findsNothing,
@@ -252,7 +275,7 @@ void main() {
     expect(find.byType(ErrorView), findsOneWidget);
     await tester.tap(find.text('Back to home'));
     await tester.pumpAndSettle();
-    expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+    expect(find.byType(ProductListPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -14,6 +14,7 @@ login/error/restart flow and prepares Sprint 1 review evidence. SHOP-7 Phase 1
 adds catalog domain types and DTO mapping. Phase 2 integrates catalog API calls
 through the products repository. Phase 3 adds concurrent catalog startup and
 final verification. SHOP-8 Phase 1 adds the product list Bloc and state.
+Phase 2 connects the authenticated home route to the product list screen.
 
 ## Setup and run
 
@@ -73,7 +74,6 @@ lib/
 │   │   ├── loading_view.dart
 │   │   ├── error_view.dart
 │   │   ├── empty_view.dart
-│   │   ├── placeholder_home_screen.dart
 │   │   ├── splash_page.dart
 │   │   └── widget_showcase_page.dart
 │   ├── router/
@@ -101,7 +101,9 @@ lib/
     │   ├── data/
     │   ├── domain/
     │   └── presentation/
-    │       └── bloc/ (event, Bloc, state, generated Freezed source)
+    │       ├── bloc/ (event, Bloc, state, generated Freezed source)
+    │       ├── pages/product_list_page.dart
+    │       └── widgets/product_card.dart
     ├── cart/
     │   ├── data/
     │   ├── domain/
@@ -145,8 +147,8 @@ Empty directories contain `.gitkeep` so they survive a clone. Remove a directory
   contracts/use cases; do not call data sources directly.
 - `core`: shared infrastructure and widgets. Keep it independent of features.
 - `main.dart` is the application entry point and composition root. It configures
-  `MaterialApp.router` and owns the router for the app lifetime; the temporary
-  home/login screens live in `core/widgets` until replaced by feature screens.
+  `MaterialApp.router`, injects the auth and catalog dependencies, and owns the
+  router for the app lifetime.
 - Define colors and app themes in `core/theme/app_theme.dart`. Read colors and
   typography through `Theme.of(context)` in UI code. Keep `ThemeMode.system` so
   changing the device appearance changes the app theme.
@@ -155,7 +157,7 @@ Empty directories contain `.gitkeep` so they survive a clone. Remove a directory
   `pubspec.yaml` with its resolved dependencies tracked in `pubspec.lock`.
   SHOP-4 adds `go_router` for navigation. SHOP-5 adds secure storage and
   Freezed/JSON code generation for auth. SHOP-6 adds auth state management,
-  login UI, and route protection. Shopping endpoints remain future work.
+  login UI, and route protection. SHOP-7 integrates the product catalog endpoints.
 
 ## Network setup (SHOP-3)
 
@@ -546,9 +548,9 @@ refresh notifier, and home/login page builders into `createAppRouter`.
 | No authenticated user (including login pending/failure) | Any path except `/login` goes to `/login` |
 | Authenticated | `/login` or `/splash` goes to `/`; other routes remain accessible |
 
-The splash uses `LoadingView`. Successful login and logout navigate **only**
-through the auth-driven redirect. The home placeholder's temporary **Log out**
-button dispatches `LogoutRequested`; it does not call `go`. Login/home are root
+The splash uses `LoadingView`. Successful login and logout navigate through the
+auth-driven redirect. The temporary **Log out** action in the home app bar
+dispatches `LogoutRequested`. Login/home are root
 routes, so Back cannot reveal login after success or a protected page after
 logout. Logout also clears a pushed showcase from navigation history.
 Authenticated users can open the debug-only showcase with `push` and return home
@@ -678,8 +680,8 @@ The repository trims inputs and applies the precedence/local filter above.
 
 `AppDependencies.productRepository` exposes the domain interface beside auth,
 sharing the existing configured Dio client and token provider. Construction makes
-no API request. Future presentation code should receive `ProductRepository`,
-rather than importing this composition root or data implementations.
+no API request. The composition root injects `GetCatalogStart` into the product
+list page using that repository.
 
 Run deterministic repository checks with:
 
@@ -744,7 +746,7 @@ approval, and merge remain delivery steps.
 emits `loading` and then `success`, `empty`, or `failure`. Success and empty
 states both retain the categories from the startup call. A retry clears the
 previous failure, and `droppable()` ignores repeat events while that load is
-pending. The product list route and widgets are planned for Phase 2.
+pending.
 
 ```sh
 flutter test test/features/products/presentation/bloc/product_bloc_test.dart
@@ -754,6 +756,25 @@ The tests use `flutter_test` and a fake domain repository to verify transitions,
 category loading, failure preservation, and a burst of retries producing only
 one additional startup call. They follow the direct Bloc test approach from
 SHOP-6.
+
+## Product list screen (SHOP-8 Phase 2)
+
+After sign-in, `/` opens `ProductListPage`. The page owns its `ProductBloc`
+through `BlocProvider` and renders loading, error, empty, and success in a
+status-filtered `BlocBuilder` in the scaffold body. Recoverable failures show
+**Try again**. The temporary logout action stays in the app bar.
+
+Success shows a lazy list of `ProductCard` widgets keyed by product ID. Cards
+show a thumbnail, a two-line title, category, price, and rating. The thumbnail
+has loading and broken-image placeholders. Cards expose an optional tap handler
+for future detail navigation. SHOP-8 specifies a dollar sign and two decimal
+places. The display uses that format on the raw SHOP-7 VND amount without
+currency conversion.
+
+Widget tests verify loading after login, a keyed and scrollable list, empty
+results, recovery after a simulated network failure, hidden retry on a
+non-recoverable failure, image fallback, and title truncation at 360 dp with
+1.3× text scaling.
 
 ## Shared widgets and navigation (SHOP-4)
 
@@ -809,14 +830,14 @@ The example page is illustrative; feature pages are implemented by later tickets
 
 ### Showcase and verification
 
-Run `flutter run` in debug mode, sign in, then select **Open widget showcase**
-on home.
+Run `flutter run` in debug mode, sign in, then use the **Open widget showcase**
+icon in the home app bar.
 The page demonstrates enabled/disabled/loading buttons, loading with/without a
 message, errors with/without retry, all five failure types (including 404/503),
 and empty states with/without an action. Its responsive cards fit narrow and
 wide layouts. Change the device/system appearance to check both themes.
 
-The route and home link are registered only when `kDebugMode` is true. Release
+The route and app bar action are available only when `kDebugMode` is true. Release
 and profile builds treat `/showcase` as an unknown path; there is no runtime
 switch enabling it. `flutter build web --release` and a local Chrome check
 confirmed the release route is unavailable. Debug Chrome navigation also verified
@@ -849,16 +870,14 @@ Analysis must report zero issues. `analysis_options.yaml` includes `flutter_lint
 and explicitly enables `prefer_const_constructors` and
 `prefer_const_literals_to_create_immutables`.
 
-The widget test verifies the placeholder and its response to device appearance
-changes in both directions. To verify on Android, launch the app, switch the
-device between light and dark mode in Android Settings, and check that the home
-screen updates. Attach screenshots or a short recording of both appearances to
-the SHOP-2 PR. Build an Android debug APK with `flutter build apk --debug`.
+The widget test verifies that the product list responds to device appearance
+changes in both directions. On Android, switch the device between light and
+dark mode in Android Settings to see the theme update. Build an Android debug
+APK with `flutter build apk --debug`.
 
-Verified locally with Flutter 3.35.7 on an Android 16 (API 36) emulator: debug APK
-build, installation, launch, and device light/dark switching. Captured evidence:
-[light mode](docs/screenshots/home-light.png) and
-[dark mode](docs/screenshots/home-dark.png).
+SHOP-2 verified the original home placeholder on an Android 16 (API 36)
+emulator with Flutter 3.35.7. [Light mode](docs/screenshots/home-light.png)
+and [dark mode](docs/screenshots/home-dark.png).
 
 ## Contribution workflow
 
@@ -877,14 +896,9 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- Products have domain types, DTO mapping, a wired API repository, concurrent
-  catalog startup, and a product list Bloc. The product list UI is planned for
-  SHOP-8 Phase 2. Cart, favorites, checkout, and settings remain
-  empty architecture folders. Auth has data/domain/Bloc/login implementations;
-  home is still a placeholder with a temporary logout action.
-- Loading, error, and empty UI states are shared widgets demonstrated in the
-  debug showcase; login implements its loading, success and error states. Other
-  feature-specific screens remain future work.
+- The product list shows the first catalog page. Search, category filters,
+  pagination, grid view, and product details remain future work.
+- Cart, favorites, checkout, and settings remain empty architecture folders.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
 - Jira backlog creation, repository branch protection, mentor approval, and PR
