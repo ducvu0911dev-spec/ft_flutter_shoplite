@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -57,14 +59,47 @@ class ProductListPage extends StatelessWidget {
                 icon: Icons.shopping_bag_outlined,
                 message: 'No products available.',
               ),
-              ProductStatus.success => ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: state.products.length,
-                itemBuilder: (context, index) {
-                  final product = state.products[index];
-                  return ProductCard(
-                    key: ValueKey(product.id),
-                    product: product,
+              ProductStatus.success => LayoutBuilder(
+                builder: (context, constraints) {
+                  const padding = 16.0;
+                  const spacing = 12.0;
+                  final textScaler = MediaQuery.textScalerOf(context);
+                  final textTheme = Theme.of(context).textTheme;
+                  final titleStyle = textTheme.titleMedium!;
+                  final titleSize = textScaler.scale(titleStyle.fontSize!);
+                  final minimumCardWidth = math.max(150.0, titleSize * 7);
+                  final gridWidth = constraints.maxWidth - 2 * padding;
+                  final columns =
+                      ((gridWidth + spacing) / (minimumCardWidth + spacing))
+                          .floor();
+
+                  // Android scales each font size differently.
+                  double lineHeight(TextStyle style) =>
+                      textScaler.scale(style.fontSize!) * (style.height ?? 1.5);
+                  final labelHeight = lineHeight(textTheme.bodySmall!);
+                  final detailsHeight =
+                      2 * lineHeight(titleStyle) +
+                      labelHeight +
+                      lineHeight(textTheme.titleSmall!) +
+                      math.max(18, labelHeight);
+
+                  return GridView.builder(
+                    padding: const EdgeInsets.all(padding),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: math.max(1, columns),
+                      crossAxisSpacing: spacing,
+                      mainAxisSpacing: spacing,
+                      mainAxisExtent:
+                          ProductCard.thumbnailHeight + 32 + detailsHeight,
+                    ),
+                    itemCount: state.products.length,
+                    itemBuilder: (context, index) {
+                      final product = state.products[index];
+                      return ProductCard(
+                        key: ValueKey(product.id),
+                        product: product,
+                      );
+                    },
                   );
                 },
               ),

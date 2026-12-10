@@ -6,7 +6,7 @@ import 'package:shoplite/features/products/presentation/widgets/product_card.dar
 import '../../../../support/fake_product_repository.dart';
 
 void main() {
-  testWidgets('card fits at 360 dp and 1.3× text scale with a long title', (
+  testWidgets('card fits a two-column grid tile at 1.3× text scale', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -24,9 +24,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [ProductCard(product: product, onTap: () => taps++)],
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 158,
+              height: 299,
+              child: ProductCard(product: product, onTap: () => taps++),
+            ),
           ),
         ),
       ),

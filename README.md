@@ -15,6 +15,7 @@ adds catalog domain types and DTO mapping. Phase 2 integrates catalog API calls
 through the products repository. Phase 3 adds concurrent catalog startup and
 final verification. SHOP-8 Phase 1 adds the product list Bloc and state.
 Phase 2 connects the authenticated home route to the product list screen.
+Phase 3 verifies the screen on Android and captures evidence for review.
 
 ## Setup and run
 
@@ -764,17 +765,34 @@ through `BlocProvider` and renders loading, error, empty, and success in a
 status-filtered `BlocBuilder` in the scaffold body. Recoverable failures show
 **Try again**. The temporary logout action stays in the app bar.
 
-Success shows a lazy list of `ProductCard` widgets keyed by product ID. Cards
-show a thumbnail, a two-line title, category, price, and rating. The thumbnail
-has loading and broken-image placeholders. Cards expose an optional tap handler
+Success shows a responsive `GridView.builder` of `ProductCard` widgets keyed by
+product ID. The grid fits two columns at 360 dp with 1.3× text scaling and adds
+columns as space allows. Each card stacks its thumbnail above the title,
+category, price, and rating. Titles use up to two lines. The thumbnail has
+loading and broken-image placeholders. Cards expose an optional tap handler
 for future detail navigation. SHOP-8 specifies a dollar sign and two decimal
-places. The display uses that format on the raw SHOP-7 VND amount without
-currency conversion.
+places. The display applies that format to the raw SHOP-7 VND amount.
 
-Widget tests verify loading after login, a keyed and scrollable list, empty
+Widget tests verify loading after login, a keyed and scrollable grid, empty
 results, recovery after a simulated network failure, hidden retry on a
 non-recoverable failure, image fallback, and title truncation at 360 dp with
-1.3× text scaling.
+1.3× text scaling. The grid test also verifies four columns at 800 dp.
+
+### Android verification (SHOP-8 Phase 3)
+
+Verified login-to-list, offline recovery, non-recoverable failure, and empty
+results on an Android 16 emulator at 360 dp with system text scaling set to
+1.3×. Three quick retry taps sent one product request and one category
+request. On the original list layout, Flutter's widget build timeline recorded
+one list build when the retry succeeded and zero rebuilds of the page or app
+bar during the retry. The updated success screenshot shows the grid at 360 dp
+and 1.3× text scaling.
+[Verification details](docs/evidence/SHOP-8-phase-3-verification.txt).
+
+- [Loading](docs/screenshots/shop-8-loading.png)
+- [Grid with a long title and a broken thumbnail](docs/screenshots/shop-8-success.png)
+- [Offline error with retry](docs/screenshots/shop-8-error.png)
+- [Empty catalog](docs/screenshots/shop-8-empty.png)
 
 ## Shared widgets and navigation (SHOP-4)
 
@@ -896,8 +914,8 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- The product list shows the first catalog page. Search, category filters,
-  pagination, grid view, and product details remain future work.
+- The product grid shows the first catalog page. Search, category filters,
+  pagination, and product details remain future work.
 - Cart, favorites, checkout, and settings remain empty architecture folders.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.

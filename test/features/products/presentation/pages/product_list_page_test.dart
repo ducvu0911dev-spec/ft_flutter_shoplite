@@ -13,15 +13,35 @@ import 'package:shoplite/features/products/presentation/widgets/product_card.dar
 
 import '../../../../support/fake_product_repository.dart';
 
-Future<void> _showPage(WidgetTester tester, FakeProductRepository repository) =>
-    tester.pumpWidget(
-      MaterialApp(
-        home: ProductListPage(
-          getCatalogStart: GetCatalogStart(repository),
-          onLogout: () {},
-        ),
-      ),
-    );
+Future<void> _showPage(
+  WidgetTester tester,
+  FakeProductRepository repository, {
+  TextScaler? textScaler,
+}) => tester.pumpWidget(
+  MaterialApp(
+    builder: textScaler == null
+        ? null
+        : (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+            child: child!,
+          ),
+    home: ProductListPage(
+      getCatalogStart: GetCatalogStart(repository),
+      onLogout: () {},
+    ),
+  ),
+);
+
+// Models Android's nonlinear scaling where large font sizes grow less.
+class _NonlinearTextScaler extends TextScaler {
+  const _NonlinearTextScaler();
+
+  @override
+  double scale(double fontSize) => fontSize <= 24 ? fontSize * 1.3 : fontSize;
+
+  @override
+  double get textScaleFactor => 1.3;
+}
 
 void main() {
   testWidgets('empty results render the shared empty state', (tester) async {
@@ -33,7 +53,7 @@ void main() {
     expect(find.text('Sports'), findsNothing);
   });
 
-  testWidgets('retry replaces an offline error with the product list', (
+  testWidgets('retry replaces an offline error with the product grid', (
     tester,
   ) async {
     var offline = true;
@@ -86,26 +106,51 @@ void main() {
     expect(find.text('Try again'), findsNothing);
   });
 
-  testWidgets('the list builds keyed cards as they scroll into view', (
+  testWidgets('the grid adapts its columns and lazily builds keyed cards', (
     tester,
   ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 720);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
     final products = List.generate(
       20,
-      (index) => catalogProduct(id: index + 1),
+      (index) => catalogProduct(
+        id: index + 1,
+        title: 'Product ${index + 1} with a title that takes multiple lines',
+      ),
     );
     await _showPage(
       tester,
       FakeProductRepository(onGetProducts: () async => catalogPage(products)),
+      textScaler: const _NonlinearTextScaler(),
     );
     await tester.pumpAndSettle();
 
-    final list = tester.widget<ListView>(find.byType(ListView));
-    expect(list.childrenDelegate, isA<SliverChildBuilderDelegate>());
-    expect(find.byKey(const ValueKey(1)), findsOneWidget);
+    final gridFinder = find.byType(GridView);
+    final grid = tester.widget<GridView>(gridFinder);
+    expect(grid.childrenDelegate, isA<SliverChildBuilderDelegate>());
+    final firstCard = find.byKey(const ValueKey(1));
+    final secondCard = find.byKey(const ValueKey(2));
+    final thirdCard = find.byKey(const ValueKey(3));
+    final firstRow = tester.getTopLeft(firstCard).dy;
+    expect(tester.getTopLeft(secondCard).dy, firstRow);
+    expect(tester.getTopLeft(thirdCard).dy, greaterThan(firstRow));
+    expect(tester.takeException(), isNull);
 
     final lastCard = find.byKey(const ValueKey(20));
     expect(lastCard, findsNothing);
     await tester.scrollUntilVisible(lastCard, 350);
     expect(tester.widget<ProductCard>(lastCard).product, same(products.last));
+
+    tester.view.physicalSize = const Size(800, 720);
+    tester.state<ScrollableState>(find.byType(Scrollable)).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    final widerGrid = tester.widget<GridView>(gridFinder);
+    final delegate =
+        widerGrid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+    expect(delegate.crossAxisCount, 4);
+    expect(tester.takeException(), isNull);
   });
 }
