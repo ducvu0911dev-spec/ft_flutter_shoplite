@@ -1,0 +1,87 @@
+SHOP-10 Android verification
+Date: 2026-12-11 (Asia/Ho_Chi_Minh)
+
+Environment
+
+- Flutter 3.35.7 debug APK built from the normal lib/main.dart entry point.
+- Android 16 (API 36) emulator at 360 × 800 dp in portrait and 800 × 360 dp in
+  landscape. The emulator reported font_scale=1.3.
+- Disposable SQLite database on ShopLite backend revision 055cc78. The demo
+  catalog contains five products and four categories. Screenshots use demo
+  thumbnails from DummyJSON. A temporary harness delayed specific responses
+  and returned one HTTP 503 to exercise retry.
+
+Live checks
+
+- Typed phone in one burst. The app showed a thin progress bar and kept the
+  previous catalog visible until the search completed. The backend received
+  one GET /api/v1/products/search for phone and returned only Atlas Phone.
+- Started phone, then typed laptop while the phone request was in flight.
+  Aurora Laptop stayed on screen after the older phone request returned.
+- With All selected, started a delayed phone search, then chose Laptops.
+  The second search completed first. The empty state for phone stayed on
+  screen after the older all-category response arrived.
+- All was selected initially. The Laptops chip showed its selected style
+  and checkmark. Searching a with Laptops selected showed only Aurora
+  Laptop. Tapping the selected chip again returned to All and expanded the
+  results for a.
+- Both the clear icon and deleting the text restored the category-only
+  catalog. The backend received GET /api/v1/products/category/laptops in
+  both cases. Clear filters from the empty state erased the query and
+  selection and sent a single GET /api/v1/products.
+- A temporary HTTP 503 showed the recoverable error. Try again sent another
+  search for a and restored the same Laptops result on HTTP 200.
+- The query survived list/grid switching and portrait-to-landscape rotation
+  and back. The backend logged zero requests during these layout changes.
+  No rendering overflow appeared in the Android log.
+
+Timestamped request evidence (Asia/Ho_Chi_Minh)
+
+Device log excerpts for two phone bursts. The device shell marks when the
+input command returns, shortly after the final keystroke is dispatched.
+
+  17:09:21.718  Shop10Check  debounce-last-input
+  17:09:22.059  flutter      HTTP request GET
+  17:09:23.869  flutter      HTTP response 200
+
+  17:10:40.355  Shop10Check  before-final-key
+  17:10:40.619  Shop10Check  after-final-key
+  17:10:40.984  flutter      HTTP request GET
+  17:10:40.989  flutter      HTTP response 200
+
+The requests started 341 ms and 365 ms after the respective post-input
+markers. Each burst generated one request for phone. The Bloc test times
+the debounce from the final SearchQueryChanged event and verifies a delay
+of at least 400 ms.
+
+Backend log excerpts (host clock)
+
+  Scenario       Request               Sent          HTTP 200
+  Search race    phone                 17:09:32.484  17:09:35.290
+  Search race    laptop                17:09:33.181  17:09:33.183
+  Category race  phone with All        17:09:44.319  17:09:47.123
+  Category race  phone with Laptops    17:09:44.488  17:09:44.508
+
+Both category-race requests used the search endpoint. The app filters the
+returned page by the selected category under the SHOP-7 rule.
+
+Automated checks
+
+- Dart format check passed for 86 files.
+- flutter analyze reported no issues.
+- flutter test passed with 180 tests and 8 opt-in skips.
+- flutter build apk --debug and git diff --check passed.
+- Bloc tests verify one request and one success for three quick edits, stale
+  responses across filter changes, retry, reset, and whitespace handling.
+  Widget tests verify the first full-screen loading view, progress with
+  retained results, chip selection, query clearing, and controller disposal.
+
+Screenshots
+
+- docs/screenshots/shop-10-search-progress.png
+- docs/screenshots/shop-10-category-filter.png
+- docs/screenshots/shop-10-filter-empty.png
+- docs/screenshots/shop-10-filter-error.png
+
+TODO(SHOP-10): Add a bloc_test helper case once the SDK and generator
+dependencies resolve it together. The debounce is covered by flutter_test.

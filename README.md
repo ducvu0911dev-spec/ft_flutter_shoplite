@@ -17,6 +17,7 @@ final verification. SHOP-8 Phase 1 adds the product list Bloc and state.
 Phase 2 connects the authenticated home route to the product list screen.
 Phase 3 verifies the screen on Android and captures evidence for review.
 SHOP-9 adds a list and responsive grid toggle to the product catalog.
+SHOP-10 adds debounced product search and category filters.
 
 ## Setup and run
 
@@ -105,8 +106,9 @@ lib/
     │   └── presentation/
     │       ├── bloc/ (ProductBloc, its state and events, ViewModeCubit)
     │       ├── pages/product_list_page.dart
-    │       └── widgets/ (product_card, product_grid_item,
-    │                     product_thumbnail, product_price_rating)
+    │       └── widgets/ (product_card, product_grid_item, product_thumbnail,
+    │                     product_price_rating, product_search_field,
+    │                     product_category_chips)
     ├── cart/
     │   ├── data/
     │   ├── domain/
@@ -683,8 +685,8 @@ The repository trims inputs and applies the precedence/local filter above.
 
 `AppDependencies.productRepository` exposes the domain interface beside auth,
 sharing the existing configured Dio client and token provider. Construction makes
-no API request. The composition root injects `GetCatalogStart` into the product
-list page using that repository.
+no API request. The composition root passes the repository to
+`ProductListPage`, and `ProductBloc` uses it for startup and filtering.
 
 Run deterministic repository checks with:
 
@@ -745,11 +747,11 @@ approval, and merge remain delivery steps.
 
 ## Product list state (SHOP-8 Phase 1)
 
-`ProductBloc` receives `GetCatalogStart`. Each accepted `ProductsStarted` event
-emits `loading` and then `success`, `empty`, or `failure`. Success and empty
-states both retain the categories from the startup call. A retry clears the
-previous failure, and `droppable()` ignores repeat events while that load is
-pending.
+`ProductBloc` uses `GetCatalogStart` to load the initial catalog. Each accepted
+`ProductsStarted` event emits `loading` and then `success`, `empty`, or `failure`.
+Success and empty states both retain the categories from the startup call.
+A startup retry clears the previous failure, and `droppable()` ignores repeat
+startup events while that load is pending.
 
 ```sh
 flutter test test/features/products/presentation/bloc/product_bloc_test.dart
@@ -824,6 +826,43 @@ because the existing `bloc_test` toolchain conflict also affects SHOP-9.
 - [Landscape list](docs/screenshots/shop-9-list-landscape.png)
 - [Landscape grid](docs/screenshots/shop-9-grid-landscape.png)
 - [Android verification and debug log](docs/evidence/SHOP-9-verification.txt)
+
+## Catalog search and category filters (SHOP-10)
+
+The search field owns its text controller. The category row displays **All**
+followed by the API categories. Tapping the selected category returns to
+**All**. The clear icon removes the query and keeps the category. **Clear
+filters** in the filtered empty state resets both in a single reload.
+
+`ProductBloc` stores the trimmed query and selected category. After startup,
+search, category changes, reset, and retry share one `restartable()` handler.
+Sharing the handler lets a category selection supersede a search and lets a
+search supersede a category request. A search waits 400 ms before calling the
+repository. Category changes, reset, and retry run immediately. Superseded
+handlers discard their responses and errors. An already-started HTTP request
+can still finish.
+
+Filtering loads the first page of 20 items through the existing repository.
+A nonempty query uses the search endpoint and filters the returned page by the
+selected category, if any. A blank query uses the category endpoint when a
+category is selected, or the general products endpoint for **All**. Retry
+uses the same query and category. Categories are fetched at catalog startup.
+
+The initial load shows the full-screen loading view. After startup, a thin
+progress bar appears above the previous results during filtering. The cards
+update when the status or products change and the chips update when the
+available categories or selection change.
+
+```sh
+flutter test test/features/products/presentation/bloc/product_bloc_test.dart \
+  test/features/products/presentation/pages/product_list_page_test.dart
+```
+
+- [Typing while previous results remain visible](docs/screenshots/shop-10-search-progress.png)
+- [Search with a selected category](docs/screenshots/shop-10-category-filter.png)
+- [Filtered empty state](docs/screenshots/shop-10-filter-empty.png)
+- [Recoverable filter error](docs/screenshots/shop-10-filter-error.png)
+- [Android verification and timestamped request log](docs/evidence/SHOP-10-verification.txt)
 
 ## Shared widgets and navigation (SHOP-4)
 
@@ -945,8 +984,8 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- The catalog shows the first product page. Search, category filters,
-  pagination, and product details remain future work.
+- The catalog shows the first product page. Pagination and product details
+  remain future work.
 - Cart, favorites, checkout, and settings remain empty architecture folders.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
