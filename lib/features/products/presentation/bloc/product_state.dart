@@ -8,8 +8,12 @@ part 'product_state.freezed.dart';
 
 enum ProductStatus { initial, loading, filtering, success, empty, failure }
 
+enum LoadMoreStatus { idle, loading, failure }
+
 @Freezed(toStringOverride: false)
 abstract class ProductState with _$ProductState {
+  const ProductState._();
+
   const factory ProductState({
     @Default(ProductStatus.initial) ProductStatus status,
     @Default(<Product>[]) List<Product> products,
@@ -18,5 +22,20 @@ abstract class ProductState with _$ProductState {
     @Default('') String query,
     String? selectedCategory,
     AppFailure? failure,
+    @Default(false) bool hasMore,
+    @Default(0) int nextSkip,
+    @Default(LoadMoreStatus.idle) LoadMoreStatus loadMoreStatus,
+    AppFailure? loadMoreFailure,
+    @Default(false) bool isRefreshing,
+    AppFailure? refreshFailure,
   }) = _ProductState;
+
+  bool get canRefresh =>
+      status == ProductStatus.success || status == ProductStatus.empty;
+
+  bool get canLoadMore =>
+      canRefresh &&
+      hasMore &&
+      !isRefreshing &&
+      loadMoreStatus != LoadMoreStatus.loading;
 }

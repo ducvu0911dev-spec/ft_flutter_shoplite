@@ -99,9 +99,13 @@ void main() {
     }
   });
 
-  test('locally filtered last search page retains hasMore limitation', () {
-    final page = ProductPage(items: [], total: 2, skip: 1, limit: 1);
-    expect(page.hasMore, isTrue);
+  test('locally empty search pages use the server offset and limit', () {
+    final first = ProductPage(items: [], total: 2, skip: 0, limit: 1);
+    final last = ProductPage(items: [], total: 2, skip: 1, limit: 1);
+    expect(first.nextSkip, 1);
+    expect(first.hasMore, isTrue);
+    expect(last.nextSkip, 2);
+    expect(last.hasMore, isFalse);
   });
 
   test('maps category object slugs and display names', () {

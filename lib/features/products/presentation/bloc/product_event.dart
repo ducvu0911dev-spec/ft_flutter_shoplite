@@ -1,3 +1,5 @@
+import 'dart:async';
+
 sealed class ProductEvent {
   const ProductEvent();
 }
@@ -32,4 +34,14 @@ final class ProductFiltersCleared extends ProductRefreshEvent {
 
 final class ProductsRetried extends ProductRefreshEvent {
   const ProductsRetried();
+}
+
+final class ProductsNextPageRequested extends ProductEvent {
+  const ProductsNextPageRequested();
+}
+
+final class ProductsRefreshed extends ProductEvent {
+  const ProductsRefreshed({this.completion});
+
+  final Completer<void>? completion;
 }

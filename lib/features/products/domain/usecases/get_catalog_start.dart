@@ -11,7 +11,7 @@ final class GetCatalogStart {
   /// Throws the original repository failure as soon as either request fails.
   /// The other request is not cancelled; Future.wait still observes its errors.
   Future<({ProductPage page, List<Category> categories})> call({
-    int limit = 20,
+    int limit = ProductPage.defaultLimit,
   }) async {
     final results = await Future.wait<Object>([
       _repository.getProducts(limit: limit, skip: 0),

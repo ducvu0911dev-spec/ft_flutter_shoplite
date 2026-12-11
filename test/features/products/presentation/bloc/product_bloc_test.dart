@@ -39,12 +39,21 @@ final class _RecordingRepository implements ProductRepository {
   }
 }
 
-ProductPage _page(List<Product> items) =>
-    ProductPage(items: items, total: items.length, skip: 0, limit: 20);
+ProductPage _page(
+  List<Product> items, {
+  int? total,
+  int skip = 0,
+  int limit = 20,
+}) => ProductPage(
+  items: items,
+  total: total ?? items.length,
+  skip: skip,
+  limit: limit,
+);
 
 void main() {
-  final product = Product(
-    id: 1,
+  Product productWithId(int id) => Product(
+    id: id,
     title: 'Football',
     description: 'Size 5',
     category: 'sports',
@@ -54,6 +63,7 @@ void main() {
     thumbnail: 'https://example.com/football.jpg',
     imageUrls: const [],
   );
+  final product = productWithId(1);
 
   ProductBloc createBloc(_RecordingRepository repository) {
     final bloc = ProductBloc(repository: repository);
@@ -79,6 +89,7 @@ void main() {
             products: [product],
             categories: _categories,
             hasLoadedCatalog: true,
+            nextSkip: 20,
           ),
         ]),
       );
@@ -103,6 +114,7 @@ void main() {
           status: ProductStatus.empty,
           categories: _categories,
           hasLoadedCatalog: true,
+          nextSkip: 20,
         ),
       ]),
     );
@@ -163,6 +175,7 @@ void main() {
             products: [product],
             categories: _categories,
             hasLoadedCatalog: true,
+            nextSkip: 20,
           ),
         ]),
       );
@@ -409,4 +422,265 @@ void main() {
     expect(repository.productCalls, 3);
     expect(repository.categoryCalls, 1);
   });
+
+  test(
+    'drops a scroll burst, appends unique ids, and stops at the end',
+    () async {
+      final nextPage = Completer<ProductPage>();
+      final repository = _RecordingRepository((call) {
+        if (call == 1) {
+          return Future.value(_page([product, product], total: 11, limit: 7));
+        }
+        return nextPage.future;
+      });
+      final bloc = createBloc(repository);
+      await startCatalog(bloc);
+      final original = bloc.state.products;
+      expect(original, [product]);
+
+      final loaded = bloc.stream.firstWhere((state) => !state.hasMore);
+      bloc
+        ..add(const ProductsNextPageRequested())
+        ..add(const ProductsNextPageRequested())
+        ..add(const ProductsNextPageRequested());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repository.requests.map((request) => request.skip), [0, 7]);
+      expect(repository.requests.last.limit, 20);
+      expect(bloc.state.loadMoreStatus, LoadMoreStatus.loading);
+      expect(bloc.state.products, original);
+
+      final second = productWithId(2);
+      final third = productWithId(3);
+      nextPage.complete(
+        _page([product, second, second, third], total: 11, skip: 7, limit: 4),
+      );
+      final result = await loaded;
+      expect(result.products, [product, second, third]);
+      expect(original, [product]);
+      expect(result.nextSkip, 11);
+      expect(result.loadMoreStatus, LoadMoreStatus.idle);
+
+      bloc.add(const ProductsNextPageRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(repository.productCalls, 2);
+    },
+  );
+
+  test('page failure keeps items and retry uses the same offset', () async {
+    const failure = NetworkFailure();
+    final second = productWithId(2);
+    final repository = _RecordingRepository(
+      (call) async => switch (call) {
+        1 => _page([product], total: 21),
+        2 => throw failure,
+        _ => _page([second], total: 21, skip: 20),
+      },
+    );
+    final bloc = createBloc(repository);
+    await startCatalog(bloc);
+
+    final failed = bloc.stream.firstWhere(
+      (state) => state.loadMoreStatus == LoadMoreStatus.failure,
+    );
+    bloc.add(const ProductsNextPageRequested());
+    final state = await failed;
+    expect(state.products, [product]);
+    expect(state.status, ProductStatus.success);
+    expect(state.failure, isNull);
+    expect(state.loadMoreFailure, same(failure));
+    expect(state.nextSkip, 20);
+
+    final retried = bloc.stream.firstWhere((state) => !state.hasMore);
+    bloc.add(const ProductsNextPageRequested());
+    expect((await retried).products, [product, second]);
+    expect(bloc.state.loadMoreFailure, isNull);
+    expect(repository.requests.map((request) => request.skip), [0, 20, 20]);
+  });
+
+  test('combined filters can page through empty search results', () async {
+    final repository = _RecordingRepository(
+      (call) async => switch (call) {
+        1 || 2 => _page([product]),
+        3 => _page([], total: 41),
+        4 => _page([product], total: 41, skip: 20),
+        _ => _page([], total: 41, skip: 40),
+      },
+    );
+    final bloc = createBloc(repository);
+    await startCatalog(bloc);
+    await dispatchAndWaitFor(
+      bloc,
+      const CategorySelected('sports'),
+      ProductStatus.success,
+    );
+    final empty = await dispatchAndWaitFor(
+      bloc,
+      const SearchQueryChanged('ball'),
+      ProductStatus.empty,
+    );
+    expect(empty.canLoadMore, isTrue);
+
+    final found = await dispatchAndWaitFor(
+      bloc,
+      const ProductsNextPageRequested(),
+      ProductStatus.success,
+    );
+    expect(found.products, [product]);
+    expect(found.nextSkip, 40);
+
+    final ended = bloc.stream.firstWhere((state) => !state.hasMore);
+    bloc.add(const ProductsNextPageRequested());
+    expect((await ended).products, [product]);
+    expect(repository.requests.skip(2), [
+      (limit: 20, skip: 0, query: 'ball', category: 'sports'),
+      (limit: 20, skip: 20, query: 'ball', category: 'sports'),
+      (limit: 20, skip: 40, query: 'ball', category: 'sports'),
+    ]);
+  });
+
+  test(
+    'filter changes let a new page load before the old request ends',
+    () async {
+      final outdated = Completer<ProductPage>();
+      final firstFiltered = productWithId(2);
+      final secondFiltered = productWithId(3);
+      final repository = _RecordingRepository(
+        (call) => switch (call) {
+          1 => Future.value(_page([product], total: 21)),
+          2 => outdated.future,
+          3 => Future.value(_page([firstFiltered], total: 21)),
+          _ => Future.value(_page([secondFiltered], total: 21, skip: 20)),
+        },
+      );
+      final bloc = createBloc(repository);
+      await startCatalog(bloc);
+      final loading = bloc.stream.firstWhere(
+        (state) => state.loadMoreStatus == LoadMoreStatus.loading,
+      );
+      bloc.add(const ProductsNextPageRequested());
+      await loading;
+
+      await dispatchAndWaitFor(
+        bloc,
+        const CategorySelected('sports'),
+        ProductStatus.success,
+      );
+      final ended = bloc.stream.firstWhere((state) => !state.hasMore);
+      bloc.add(const ProductsNextPageRequested());
+      final filtered = await ended;
+      expect(filtered.products, [firstFiltered, secondFiltered]);
+      expect(repository.requests.last.category, 'sports');
+
+      outdated.complete(_page([product], total: 21, skip: 20));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state, same(filtered));
+    },
+  );
+
+  test(
+    'refresh retains items and replaces the first page on success',
+    () async {
+      final outdated = Completer<ProductPage>();
+      final refresh = Completer<ProductPage>();
+      final repository = _RecordingRepository(
+        (call) => switch (call) {
+          1 || 2 => Future.value(_page([product])),
+          3 => Future.value(_page([product], total: 21)),
+          4 => outdated.future,
+          _ => refresh.future,
+        },
+      );
+      final bloc = createBloc(repository);
+      await startCatalog(bloc);
+      await dispatchAndWaitFor(
+        bloc,
+        const CategorySelected('sports'),
+        ProductStatus.success,
+      );
+      await dispatchAndWaitFor(
+        bloc,
+        const SearchQueryChanged('ball'),
+        ProductStatus.success,
+      );
+      final loading = bloc.stream.firstWhere(
+        (state) => state.loadMoreStatus == LoadMoreStatus.loading,
+      );
+      bloc.add(const ProductsNextPageRequested());
+      await loading;
+
+      final completion = Completer<void>();
+      final refreshing = bloc.stream.firstWhere((state) => state.isRefreshing);
+      bloc.add(ProductsRefreshed(completion: completion));
+      final retained = await refreshing;
+      expect(retained.products, [product]);
+      expect(retained.status, ProductStatus.success);
+      expect(retained.canLoadMore, isFalse);
+      expect(completion.isCompleted, isFalse);
+      expect(repository.requests.last, (
+        limit: 20,
+        skip: 0,
+        query: 'ball',
+        category: 'sports',
+      ));
+
+      final replacement = productWithId(2);
+      refresh.complete(_page([replacement, replacement], total: 30, limit: 10));
+      await completion.future;
+      expect(bloc.state.products, [replacement]);
+      expect(bloc.state.nextSkip, 10);
+      expect(bloc.state.hasMore, isTrue);
+      expect(bloc.state.isRefreshing, isFalse);
+      expect(repository.categoryCalls, 1);
+
+      final refreshed = bloc.state;
+      outdated.completeError(const NetworkFailure());
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state, same(refreshed));
+    },
+  );
+
+  test(
+    'new refresh supersedes the old one and reports failure separately',
+    () async {
+      final outdated = Completer<ProductPage>();
+      final refresh = Completer<ProductPage>();
+      final repository = _RecordingRepository(
+        (call) => switch (call) {
+          1 => Future.value(_page([product], total: 21)),
+          2 => outdated.future,
+          _ => refresh.future,
+        },
+      );
+      final bloc = createBloc(repository);
+      await startCatalog(bloc);
+
+      final oldCompletion = Completer<void>();
+      final refreshing = bloc.stream.firstWhere((state) => state.isRefreshing);
+      bloc.add(ProductsRefreshed(completion: oldCompletion));
+      await refreshing;
+      final completion = Completer<void>();
+      bloc.add(ProductsRefreshed(completion: completion));
+      await oldCompletion.future;
+      expect(repository.productCalls, 3);
+      expect(completion.isCompleted, isFalse);
+
+      const failure = NetworkFailure();
+      refresh.completeError(failure);
+      await completion.future;
+      final failed = bloc.state;
+      expect(failed.products, [product]);
+      expect(failed.nextSkip, 20);
+      expect(failed.hasMore, isTrue);
+      expect(failed.status, ProductStatus.success);
+      expect(failed.failure, isNull);
+      expect(failed.loadMoreFailure, isNull);
+      expect(failed.refreshFailure, same(failure));
+      expect(failed.isRefreshing, isFalse);
+
+      outdated.complete(_page([]));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state, same(failed));
+    },
+  );
 }

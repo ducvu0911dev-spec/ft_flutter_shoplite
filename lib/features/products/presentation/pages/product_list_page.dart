@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,7 +7,6 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
-import '../../domain/entities/product.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../bloc/product_bloc.dart';
 import '../bloc/product_event.dart';
@@ -134,39 +135,34 @@ class _CatalogContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProductBloc, ProductState>(
-      buildWhen: (previous, current) =>
-          previous.status != current.status ||
-          previous.products != current.products,
-      builder: (context, state) => switch (state.status) {
-        ProductStatus.initial || ProductStatus.loading => const LoadingView(
-          message: 'Loading products…',
-        ),
-        ProductStatus.failure => _CatalogMessage(
-          child: ErrorView.fromFailure(
-            state.failure!,
-            onRetry: () =>
-                context.read<ProductBloc>().add(const ProductsRetried()),
-          ),
-        ),
-        ProductStatus.empty => _CatalogMessage(
-          child: EmptyView(
-            icon: Icons.shopping_bag_outlined,
-            message: switch (state) {
-              ProductState(:final query) when query.isNotEmpty =>
-                'No products match “$query”.',
-              ProductState(selectedCategory: String()) =>
-                'No products in this category.',
-              _ => 'No products available.',
-            },
-            action: state.query.isNotEmpty || state.selectedCategory != null
-                ? AppButton(label: 'Clear filters', onPressed: onClearFilters)
-                : null,
-          ),
-        ),
-        ProductStatus.success ||
-        ProductStatus.filtering => _ProductResults(products: state.products),
+    return BlocListener<ProductBloc, ProductState>(
+      listenWhen: (previous, current) =>
+          previous.isRefreshing && current.refreshFailure != null,
+      listener: (context, state) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(state.refreshFailure!.message)));
       },
+      child: BlocBuilder<ProductBloc, ProductState>(
+        builder: (context, state) => switch (state.status) {
+          ProductStatus.initial || ProductStatus.loading => const LoadingView(
+            message: 'Loading products…',
+          ),
+          ProductStatus.failure => _CatalogMessage(
+            child: ErrorView.fromFailure(
+              state.failure!,
+              onRetry: () =>
+                  context.read<ProductBloc>().add(const ProductsRetried()),
+            ),
+          ),
+          ProductStatus.success ||
+          ProductStatus.empty ||
+          ProductStatus.filtering => _ProductResults(
+            state: state,
+            onClearFilters: onClearFilters,
+          ),
+        },
+      ),
     );
   }
 }
@@ -212,38 +208,191 @@ class _ViewModeToggle extends StatelessWidget {
   }
 }
 
-class _ProductResults extends StatelessWidget {
-  const _ProductResults({required this.products});
+class _ProductResults extends StatefulWidget {
+  const _ProductResults({required this.state, this.onClearFilters});
 
-  final List<Product> products;
+  final ProductState state;
+  final VoidCallback? onClearFilters;
 
+  @override
+  State<_ProductResults> createState() => _ProductResultsState();
+}
+
+class _ProductResultsState extends State<_ProductResults> {
   static const _spacing = 12.0;
+  static const _loadMoreThreshold = 300.0;
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController(keepScrollOffset: false)
+      ..addListener(_checkNextPage);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _checkNextPage() {
+    if (!mounted || !_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+    final bloc = context.read<ProductBloc>();
+    final state = bloc.state;
+    if (position.hasContentDimensions &&
+        position.extentAfter < _loadMoreThreshold &&
+        state.canLoadMore &&
+        state.loadMoreStatus == LoadMoreStatus.idle) {
+      bloc.add(const ProductsNextPageRequested());
+    }
+  }
+
+  Future<void> _refresh() {
+    final completion = Completer<void>();
+    context.read<ProductBloc>().add(ProductsRefreshed(completion: completion));
+    return completion.future;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return switch (context.watch<ViewModeCubit>().state) {
-      ViewMode.list => ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        itemCount: products.length,
-        itemBuilder: (context, index) {
-          final product = products[index];
-          return ProductCard(key: ValueKey(product.id), product: product);
-        },
-      ),
-      ViewMode.grid => GridView.builder(
-        padding: const EdgeInsets.all(16),
-        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 198,
-          crossAxisSpacing: _spacing,
-          mainAxisSpacing: _spacing,
-          mainAxisExtent: ProductGridItem.extentFor(context),
+    final mode = context.watch<ViewModeCubit>().state;
+    final state = widget.state;
+    final showEmpty = state.status == ProductStatus.empty && !state.hasMore;
+
+    // Recheck after a page finishes even when its items did not change the extent.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkNextPage());
+
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (notification) {
+        if (notification.depth == 0) _checkNextPage();
+        return false;
+      },
+      child: RefreshIndicator(
+        notificationPredicate: (notification) =>
+            state.canRefresh && notification.depth == 0,
+        onRefresh: _refresh,
+        child: CustomScrollView(
+          key: ValueKey(mode),
+          controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            if (showEmpty)
+              SliverFillRemaining(hasScrollBody: false, child: _emptyView())
+            else ...[
+              if (state.products.isNotEmpty) _productSliver(mode),
+              if (state.canRefresh)
+                SliverToBoxAdapter(
+                  child: _PaginationFooter(
+                    state: state,
+                    onRetry: () => context.read<ProductBloc>().add(
+                      const ProductsNextPageRequested(),
+                    ),
+                  ),
+                ),
+            ],
+          ],
         ),
-        itemCount: products.length,
-        itemBuilder: (context, index) {
-          final product = products[index];
-          return ProductGridItem(key: ValueKey(product.id), product: product);
-        },
       ),
+    );
+  }
+
+  Widget _emptyView() {
+    final state = widget.state;
+    return EmptyView(
+      icon: Icons.shopping_bag_outlined,
+      message: switch (state) {
+        ProductState(:final query) when query.isNotEmpty =>
+          'No products match “$query”.',
+        ProductState(selectedCategory: String()) =>
+          'No products in this category.',
+        _ => 'No products available.',
+      },
+      action: state.query.isNotEmpty || state.selectedCategory != null
+          ? AppButton(label: 'Clear filters', onPressed: widget.onClearFilters)
+          : null,
+    );
+  }
+
+  Widget _productSliver(ViewMode mode) {
+    final products = widget.state.products;
+    return SliverPadding(
+      padding: mode == ViewMode.list
+          ? const EdgeInsets.fromLTRB(16, 16, 16, 4)
+          : const EdgeInsets.all(16),
+      sliver: switch (mode) {
+        ViewMode.list => SliverList.builder(
+          itemCount: products.length,
+          itemBuilder: (context, index) {
+            final product = products[index];
+            return ProductCard(key: ValueKey(product.id), product: product);
+          },
+        ),
+        ViewMode.grid => SliverGrid.builder(
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 198,
+            crossAxisSpacing: _spacing,
+            mainAxisSpacing: _spacing,
+            mainAxisExtent: ProductGridItem.extentFor(context),
+          ),
+          itemCount: products.length,
+          itemBuilder: (context, index) {
+            final product = products[index];
+            return ProductGridItem(key: ValueKey(product.id), product: product);
+          },
+        ),
+      },
+    );
+  }
+}
+
+class _PaginationFooter extends StatelessWidget {
+  const _PaginationFooter({required this.state, required this.onRetry});
+
+  final ProductState state;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return switch (state.loadMoreStatus) {
+      LoadMoreStatus.loading => const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(
+          child: SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              semanticsLabel: 'Loading more products',
+            ),
+          ),
+        ),
+      ),
+      LoadMoreStatus.failure => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(state.loadMoreFailure!.message)),
+            TextButton(
+              onPressed: state.canLoadMore ? onRetry : null,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+      LoadMoreStatus.idle when !state.hasMore => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          "You've reached the end",
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+      LoadMoreStatus.idle => const SizedBox.shrink(),
     };
   }
 }

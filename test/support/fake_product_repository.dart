@@ -7,7 +7,7 @@ final class FakeProductRepository implements ProductRepository {
   FakeProductRepository({this.onGetProducts});
 
   final Future<ProductPage> Function()? onGetProducts;
-  final requests = <({String? query, String? category})>[];
+  final requests = <({int skip, String? query, String? category})>[];
   int get productCalls => requests.length;
   int categoryCalls = 0;
 
@@ -18,7 +18,7 @@ final class FakeProductRepository implements ProductRepository {
     String? query,
     String? category,
   }) async {
-    requests.add((query: query, category: category));
+    requests.add((skip: skip, query: query, category: category));
     return onGetProducts?.call() ?? catalogPage(const []);
   }
 
