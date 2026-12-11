@@ -1,0 +1,57 @@
+SHOP-9 catalog layout verification
+Date: 2026-12-11 (Asia/Ho_Chi_Minh)
+
+Native verification
+
+- Built the normal Flutter debug entry point with Flutter 3.35.7 and ran it
+  against a disposable ShopLite backend and SQLite database on Android 16
+  (API 36). The catalog fixture includes long product titles and demo
+  thumbnails from the DummyJSON home-decoration catalog.
+- The emulator reported font_scale=1.3. Captured portrait at 360 × 800 dp
+  and 430 × 800 dp and landscape at 800 × 360 dp. Observed two grid columns
+  at both portrait sizes and four in landscape. The landscape capture shows
+  the prices and ratings in the first grid row.
+- The catalog started in list view. Taps switched to grid, back to list, and
+  back to grid. Android's accessibility hierarchy reported “Switch to grid
+  view” in list mode and “Switch to list view” in grid mode. Both layouts
+  displayed the long title with ellipsis when it exceeded two lines.
+- The Flutter debug log recorded no additional catalog API requests or
+  rendering exceptions across the toggles and rotations.
+
+Catalog startup debug log after restoring the session
+
+HTTP request GET
+HTTP request GET
+HTTP response 200
+HTTP response 200
+
+The backend identified the requests as GET /api/v1/products and
+GET /api/v1/categories. These four lines were identical before the first
+toggle and after the final capture.
+
+Automated verification
+
+- The Cubit test verifies list as the default and both state transitions.
+- Widget tests verify the disabled toggle during loading, error, and empty,
+  retry recovery, the enabled toggle in success, and zero ProductBloc
+  emissions or catalog repository calls after initial loading. Flutter's
+  rebuild callback recorded no builds of the page, app bar, title or logout
+  during toggles.
+- Tested builder delegates, item keys, lazy scrolling, both layouts at 1.3×,
+  portraits at 360 and 430 dp, and three columns at 640 dp in landscape.
+- dart format --output=none --set-exit-if-changed lib test passed (84 files).
+- flutter analyze reported no issues.
+- flutter test passed with 169 tests and 8 opt-in skips.
+- flutter build apk --debug and git diff --check passed.
+
+Screenshots
+
+- docs/screenshots/shop-9-list-portrait.png
+- docs/screenshots/shop-9-grid-portrait.png
+- docs/screenshots/shop-9-grid-430dp.png
+- docs/screenshots/shop-9-list-landscape.png
+- docs/screenshots/shop-9-grid-landscape.png
+
+TODO(SHOP-9): Add a bloc_test helper case when the SDK and generator
+dependencies can resolve the package together. The Cubit is covered by a
+direct flutter_test case in the current suite.

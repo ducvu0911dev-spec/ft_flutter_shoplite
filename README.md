@@ -16,6 +16,7 @@ through the products repository. Phase 3 adds concurrent catalog startup and
 final verification. SHOP-8 Phase 1 adds the product list Bloc and state.
 Phase 2 connects the authenticated home route to the product list screen.
 Phase 3 verifies the screen on Android and captures evidence for review.
+SHOP-9 adds a list and responsive grid toggle to the product catalog.
 
 ## Setup and run
 
@@ -102,9 +103,10 @@ lib/
     │   ├── data/
     │   ├── domain/
     │   └── presentation/
-    │       ├── bloc/ (event, Bloc, state, generated Freezed source)
+    │       ├── bloc/ (ProductBloc, its state and events, ViewModeCubit)
     │       ├── pages/product_list_page.dart
-    │       └── widgets/product_card.dart
+    │       └── widgets/ (product_card, product_grid_item,
+    │                     product_thumbnail, product_price_rating)
     ├── cart/
     │   ├── data/
     │   ├── domain/
@@ -765,8 +767,8 @@ through `BlocProvider` and renders loading, error, empty, and success in a
 status-filtered `BlocBuilder` in the scaffold body. Recoverable failures show
 **Try again**. The temporary logout action stays in the app bar.
 
-Success shows a responsive `GridView.builder` of `ProductCard` widgets keyed by
-product ID. The grid fits two columns at 360 dp with 1.3× text scaling and adds
+The SHOP-8 success screen showed a responsive `GridView.builder` of
+`ProductCard` widgets keyed by product ID. The grid fits two columns at 360 dp with 1.3× text scaling and adds
 columns as space allows. Each card stacks its thumbnail above the title,
 category, price, and rating. Titles use up to two lines. The thumbnail has
 loading and broken-image placeholders. Cards expose an optional tap handler
@@ -793,6 +795,35 @@ and 1.3× text scaling.
 - [Grid with a long title and a broken thumbnail](docs/screenshots/shop-8-success.png)
 - [Offline error with retry](docs/screenshots/shop-8-error.png)
 - [Empty catalog](docs/screenshots/shop-8-empty.png)
+
+## Catalog view modes (SHOP-9)
+
+`ProductListPage` provides a page-scoped `ViewModeCubit` with two enum values.
+The catalog opens in list mode. The app bar action switches modes when products
+are available and updates its icon and tooltip to describe the next action.
+Only the toggle and the catalog results subscribe to the view mode. The Cubit
+has no Flutter UI imports and switching modes leaves `ProductBloc` and the
+catalog requests alone.
+
+Success uses `ListView.builder` for horizontal `ProductCard` rows and
+`GridView.builder` for vertical `ProductGridItem` cards. Both key items by product
+ID and use `ProductThumbnail` for the loading and error placeholders and
+`ProductPriceRating` for the shared display. The grid delegate adapts the column
+count to the viewport. The grid row height follows the current text scaling
+and both cards allow two title lines with ellipsis. On short screens, the grid
+uses shorter thumbnails to leave room for the product details.
+
+Tests cover the Cubit, the disabled toggle in loading, error, and empty states,
+request and state isolation, lazy construction, and 1.3× layout at 360 and
+430 dp in portrait and 640 dp in landscape. The Cubit test uses `flutter_test`
+because the existing `bloc_test` toolchain conflict also affects SHOP-9.
+
+- [Portrait list](docs/screenshots/shop-9-list-portrait.png)
+- [Portrait grid at 360 dp](docs/screenshots/shop-9-grid-portrait.png)
+- [Portrait grid at 430 dp](docs/screenshots/shop-9-grid-430dp.png)
+- [Landscape list](docs/screenshots/shop-9-list-landscape.png)
+- [Landscape grid](docs/screenshots/shop-9-grid-landscape.png)
+- [Android verification and debug log](docs/evidence/SHOP-9-verification.txt)
 
 ## Shared widgets and navigation (SHOP-4)
 
@@ -914,7 +945,7 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- The product grid shows the first catalog page. Search, category filters,
+- The catalog shows the first product page. Search, category filters,
   pagination, and product details remain future work.
 - Cart, favorites, checkout, and settings remain empty architecture folders.
 - Native platforms use the generated development identifiers and launcher assets;

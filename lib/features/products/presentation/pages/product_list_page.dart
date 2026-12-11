@@ -1,16 +1,17 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
+import '../../domain/entities/product.dart';
 import '../../domain/usecases/get_catalog_start.dart';
 import '../bloc/product_bloc.dart';
 import '../bloc/product_event.dart';
 import '../bloc/product_state.dart';
+import '../bloc/view_mode_cubit.dart';
 import '../widgets/product_card.dart';
+import '../widgets/product_grid_item.dart';
 
 class ProductListPage extends StatelessWidget {
   const ProductListPage({
@@ -26,14 +27,20 @@ class ProductListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          ProductBloc(getCatalogStart: getCatalogStart)
-            ..add(const ProductsStarted()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              ProductBloc(getCatalogStart: getCatalogStart)
+                ..add(const ProductsStarted()),
+        ),
+        BlocProvider(create: (_) => ViewModeCubit()),
+      ],
       child: Scaffold(
         appBar: AppBar(
           title: const Text('ShopLite'),
           actions: [
+            const _ViewModeToggle(),
             if (onOpenShowcase != null)
               IconButton(
                 tooltip: 'Open widget showcase',
@@ -59,54 +66,71 @@ class ProductListPage extends StatelessWidget {
                 icon: Icons.shopping_bag_outlined,
                 message: 'No products available.',
               ),
-              ProductStatus.success => LayoutBuilder(
-                builder: (context, constraints) {
-                  const padding = 16.0;
-                  const spacing = 12.0;
-                  final textScaler = MediaQuery.textScalerOf(context);
-                  final textTheme = Theme.of(context).textTheme;
-                  final titleStyle = textTheme.titleMedium!;
-                  final titleSize = textScaler.scale(titleStyle.fontSize!);
-                  final minimumCardWidth = math.max(150.0, titleSize * 7);
-                  final gridWidth = constraints.maxWidth - 2 * padding;
-                  final columns =
-                      ((gridWidth + spacing) / (minimumCardWidth + spacing))
-                          .floor();
-
-                  // Android scales each font size differently.
-                  double lineHeight(TextStyle style) =>
-                      textScaler.scale(style.fontSize!) * (style.height ?? 1.5);
-                  final labelHeight = lineHeight(textTheme.bodySmall!);
-                  final detailsHeight =
-                      2 * lineHeight(titleStyle) +
-                      labelHeight +
-                      lineHeight(textTheme.titleSmall!) +
-                      math.max(18, labelHeight);
-
-                  return GridView.builder(
-                    padding: const EdgeInsets.all(padding),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: math.max(1, columns),
-                      crossAxisSpacing: spacing,
-                      mainAxisSpacing: spacing,
-                      mainAxisExtent:
-                          ProductCard.thumbnailHeight + 32 + detailsHeight,
-                    ),
-                    itemCount: state.products.length,
-                    itemBuilder: (context, index) {
-                      final product = state.products[index];
-                      return ProductCard(
-                        key: ValueKey(product.id),
-                        product: product,
-                      );
-                    },
-                  );
-                },
+              ProductStatus.success => _ProductResults(
+                products: state.products,
               ),
             },
           ),
         ),
       ),
     );
+  }
+}
+
+class _ViewModeToggle extends StatelessWidget {
+  const _ViewModeToggle();
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = context.select(
+      (ProductBloc bloc) => bloc.state.status == ProductStatus.success,
+    );
+    final mode = context.watch<ViewModeCubit>().state;
+
+    return IconButton(
+      tooltip: mode == ViewMode.list
+          ? 'Switch to grid view'
+          : 'Switch to list view',
+      icon: mode == ViewMode.list
+          ? const Icon(Icons.grid_view)
+          : const Icon(Icons.view_list),
+      onPressed: enabled ? context.read<ViewModeCubit>().toggle : null,
+    );
+  }
+}
+
+class _ProductResults extends StatelessWidget {
+  const _ProductResults({required this.products});
+
+  final List<Product> products;
+
+  static const _spacing = 12.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (context.watch<ViewModeCubit>().state) {
+      ViewMode.list => ListView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        itemCount: products.length,
+        itemBuilder: (context, index) {
+          final product = products[index];
+          return ProductCard(key: ValueKey(product.id), product: product);
+        },
+      ),
+      ViewMode.grid => GridView.builder(
+        padding: const EdgeInsets.all(16),
+        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 198,
+          crossAxisSpacing: _spacing,
+          mainAxisSpacing: _spacing,
+          mainAxisExtent: ProductGridItem.extentFor(context),
+        ),
+        itemCount: products.length,
+        itemBuilder: (context, index) {
+          final product = products[index];
+          return ProductGridItem(key: ValueKey(product.id), product: product);
+        },
+      ),
+    };
   }
 }
