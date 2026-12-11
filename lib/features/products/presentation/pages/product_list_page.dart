@@ -5,7 +5,7 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../domain/entities/product.dart';
-import '../../domain/usecases/get_catalog_start.dart';
+import '../../domain/repositories/product_repository.dart';
 import '../bloc/product_bloc.dart';
 import '../bloc/product_event.dart';
 import '../bloc/product_state.dart';
@@ -16,12 +16,12 @@ import '../widgets/product_grid_item.dart';
 class ProductListPage extends StatelessWidget {
   const ProductListPage({
     super.key,
-    required this.getCatalogStart,
+    required this.repository,
     required this.onLogout,
     this.onOpenShowcase,
   });
 
-  final GetCatalogStart getCatalogStart;
+  final ProductRepository repository;
   final VoidCallback onLogout;
   final VoidCallback? onOpenShowcase;
 
@@ -31,8 +31,7 @@ class ProductListPage extends StatelessWidget {
       providers: [
         BlocProvider(
           create: (_) =>
-              ProductBloc(getCatalogStart: getCatalogStart)
-                ..add(const ProductsStarted()),
+              ProductBloc(repository: repository)..add(const ProductsStarted()),
         ),
         BlocProvider(create: (_) => ViewModeCubit()),
       ],
@@ -60,15 +59,14 @@ class ProductListPage extends StatelessWidget {
               ProductStatus.failure => ErrorView.fromFailure(
                 state.failure!,
                 onRetry: () =>
-                    context.read<ProductBloc>().add(const ProductsStarted()),
+                    context.read<ProductBloc>().add(const ProductsRetried()),
               ),
               ProductStatus.empty => const EmptyView(
                 icon: Icons.shopping_bag_outlined,
                 message: 'No products available.',
               ),
-              ProductStatus.success => _ProductResults(
-                products: state.products,
-              ),
+              ProductStatus.success || ProductStatus.filtering =>
+                _ProductResults(products: state.products),
             },
           ),
         ),

@@ -16,6 +16,9 @@ mixin _$ProductState {
   ProductStatus get status;
   List<Product> get products;
   List<Category> get categories;
+  bool get hasLoadedCatalog;
+  String get query;
+  String? get selectedCategory;
   AppFailure? get failure;
 
   /// Create a copy of ProductState
@@ -39,6 +42,11 @@ mixin _$ProductState {
               other.categories,
               categories,
             ) &&
+            (identical(other.hasLoadedCatalog, hasLoadedCatalog) ||
+                other.hasLoadedCatalog == hasLoadedCatalog) &&
+            (identical(other.query, query) || other.query == query) &&
+            (identical(other.selectedCategory, selectedCategory) ||
+                other.selectedCategory == selectedCategory) &&
             (identical(other.failure, failure) || other.failure == failure));
   }
 
@@ -48,6 +56,9 @@ mixin _$ProductState {
     status,
     const DeepCollectionEquality().hash(products),
     const DeepCollectionEquality().hash(categories),
+    hasLoadedCatalog,
+    query,
+    selectedCategory,
     failure,
   );
 }
@@ -63,6 +74,9 @@ abstract mixin class $ProductStateCopyWith<$Res> {
     ProductStatus status,
     List<Product> products,
     List<Category> categories,
+    bool hasLoadedCatalog,
+    String query,
+    String? selectedCategory,
     AppFailure? failure,
   });
 }
@@ -82,6 +96,9 @@ class _$ProductStateCopyWithImpl<$Res> implements $ProductStateCopyWith<$Res> {
     Object? status = null,
     Object? products = null,
     Object? categories = null,
+    Object? hasLoadedCatalog = null,
+    Object? query = null,
+    Object? selectedCategory = freezed,
     Object? failure = freezed,
   }) {
     return _then(
@@ -98,6 +115,18 @@ class _$ProductStateCopyWithImpl<$Res> implements $ProductStateCopyWith<$Res> {
             ? _self.categories
             : categories // ignore: cast_nullable_to_non_nullable
                   as List<Category>,
+        hasLoadedCatalog: null == hasLoadedCatalog
+            ? _self.hasLoadedCatalog
+            : hasLoadedCatalog // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        query: null == query
+            ? _self.query
+            : query // ignore: cast_nullable_to_non_nullable
+                  as String,
+        selectedCategory: freezed == selectedCategory
+            ? _self.selectedCategory
+            : selectedCategory // ignore: cast_nullable_to_non_nullable
+                  as String?,
         failure: freezed == failure
             ? _self.failure
             : failure // ignore: cast_nullable_to_non_nullable
@@ -204,6 +233,9 @@ extension ProductStatePatterns on ProductState {
       ProductStatus status,
       List<Product> products,
       List<Category> categories,
+      bool hasLoadedCatalog,
+      String query,
+      String? selectedCategory,
       AppFailure? failure,
     )?
     $default, {
@@ -216,6 +248,9 @@ extension ProductStatePatterns on ProductState {
           _that.status,
           _that.products,
           _that.categories,
+          _that.hasLoadedCatalog,
+          _that.query,
+          _that.selectedCategory,
           _that.failure,
         );
       case _:
@@ -242,6 +277,9 @@ extension ProductStatePatterns on ProductState {
       ProductStatus status,
       List<Product> products,
       List<Category> categories,
+      bool hasLoadedCatalog,
+      String query,
+      String? selectedCategory,
       AppFailure? failure,
     )
     $default,
@@ -253,6 +291,9 @@ extension ProductStatePatterns on ProductState {
           _that.status,
           _that.products,
           _that.categories,
+          _that.hasLoadedCatalog,
+          _that.query,
+          _that.selectedCategory,
           _that.failure,
         );
       case _:
@@ -278,6 +319,9 @@ extension ProductStatePatterns on ProductState {
       ProductStatus status,
       List<Product> products,
       List<Category> categories,
+      bool hasLoadedCatalog,
+      String query,
+      String? selectedCategory,
       AppFailure? failure,
     )?
     $default,
@@ -289,6 +333,9 @@ extension ProductStatePatterns on ProductState {
           _that.status,
           _that.products,
           _that.categories,
+          _that.hasLoadedCatalog,
+          _that.query,
+          _that.selectedCategory,
           _that.failure,
         );
       case _:
@@ -304,6 +351,9 @@ class _ProductState implements ProductState {
     this.status = ProductStatus.initial,
     final List<Product> products = const <Product>[],
     final List<Category> categories = const <Category>[],
+    this.hasLoadedCatalog = false,
+    this.query = '',
+    this.selectedCategory,
     this.failure,
   }) : _products = products,
        _categories = categories;
@@ -330,6 +380,14 @@ class _ProductState implements ProductState {
   }
 
   @override
+  @JsonKey()
+  final bool hasLoadedCatalog;
+  @override
+  @JsonKey()
+  final String query;
+  @override
+  final String? selectedCategory;
+  @override
   final AppFailure? failure;
 
   /// Create a copy of ProductState
@@ -351,6 +409,11 @@ class _ProductState implements ProductState {
               other._categories,
               _categories,
             ) &&
+            (identical(other.hasLoadedCatalog, hasLoadedCatalog) ||
+                other.hasLoadedCatalog == hasLoadedCatalog) &&
+            (identical(other.query, query) || other.query == query) &&
+            (identical(other.selectedCategory, selectedCategory) ||
+                other.selectedCategory == selectedCategory) &&
             (identical(other.failure, failure) || other.failure == failure));
   }
 
@@ -360,6 +423,9 @@ class _ProductState implements ProductState {
     status,
     const DeepCollectionEquality().hash(_products),
     const DeepCollectionEquality().hash(_categories),
+    hasLoadedCatalog,
+    query,
+    selectedCategory,
     failure,
   );
 }
@@ -377,6 +443,9 @@ abstract mixin class _$ProductStateCopyWith<$Res>
     ProductStatus status,
     List<Product> products,
     List<Category> categories,
+    bool hasLoadedCatalog,
+    String query,
+    String? selectedCategory,
     AppFailure? failure,
   });
 }
@@ -397,6 +466,9 @@ class __$ProductStateCopyWithImpl<$Res>
     Object? status = null,
     Object? products = null,
     Object? categories = null,
+    Object? hasLoadedCatalog = null,
+    Object? query = null,
+    Object? selectedCategory = freezed,
     Object? failure = freezed,
   }) {
     return _then(
@@ -413,6 +485,18 @@ class __$ProductStateCopyWithImpl<$Res>
             ? _self._categories
             : categories // ignore: cast_nullable_to_non_nullable
                   as List<Category>,
+        hasLoadedCatalog: null == hasLoadedCatalog
+            ? _self.hasLoadedCatalog
+            : hasLoadedCatalog // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        query: null == query
+            ? _self.query
+            : query // ignore: cast_nullable_to_non_nullable
+                  as String,
+        selectedCategory: freezed == selectedCategory
+            ? _self.selectedCategory
+            : selectedCategory // ignore: cast_nullable_to_non_nullable
+                  as String?,
         failure: freezed == failure
             ? _self.failure
             : failure // ignore: cast_nullable_to_non_nullable

@@ -9,7 +9,6 @@ import 'package:shoplite/core/widgets/empty_view.dart';
 import 'package:shoplite/core/widgets/error_view.dart';
 import 'package:shoplite/core/widgets/loading_view.dart';
 import 'package:shoplite/features/products/domain/entities/product_page.dart';
-import 'package:shoplite/features/products/domain/usecases/get_catalog_start.dart';
 import 'package:shoplite/features/products/presentation/bloc/product_bloc.dart';
 import 'package:shoplite/features/products/presentation/bloc/product_state.dart';
 import 'package:shoplite/features/products/presentation/pages/product_list_page.dart';
@@ -30,10 +29,7 @@ Future<void> _showPage(
             data: MediaQuery.of(context).copyWith(textScaler: textScaler),
             child: child!,
           ),
-    home: ProductListPage(
-      getCatalogStart: GetCatalogStart(repository),
-      onLogout: () {},
-    ),
+    home: ProductListPage(repository: repository, onLogout: () {}),
   ),
 );
 

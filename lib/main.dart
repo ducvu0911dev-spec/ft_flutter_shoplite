@@ -17,7 +17,6 @@ import 'features/auth/presentation/bloc/auth_event.dart';
 import 'features/auth/presentation/bloc/auth_state.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/products/domain/repositories/product_repository.dart';
-import 'features/products/domain/usecases/get_catalog_start.dart';
 import 'features/products/presentation/pages/product_list_page.dart';
 
 void main() {
@@ -58,7 +57,6 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
     super.initState();
     _authBloc = AuthBloc(repository: widget.authRepository);
     _routerRefresh = RouterRefreshNotifier(_authBloc.stream);
-    final getCatalogStart = GetCatalogStart(widget.productRepository);
     _router = createAppRouter(
       authStatus: () {
         final state = _authBloc.state;
@@ -69,7 +67,7 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
       },
       refreshListenable: _routerRefresh,
       homeBuilder: (context, state) => ProductListPage(
-        getCatalogStart: getCatalogStart,
+        repository: widget.productRepository,
         onLogout: () => context.read<AuthBloc>().add(const LogoutRequested()),
         onOpenShowcase: kDebugMode
             ? () => context.push(AppRoutes.showcase)

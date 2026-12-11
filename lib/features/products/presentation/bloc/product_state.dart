@@ -6,7 +6,7 @@ import '../../domain/entities/product.dart';
 
 part 'product_state.freezed.dart';
 
-enum ProductStatus { initial, loading, success, empty, failure }
+enum ProductStatus { initial, loading, filtering, success, empty, failure }
 
 @Freezed(toStringOverride: false)
 abstract class ProductState with _$ProductState {
@@ -14,6 +14,9 @@ abstract class ProductState with _$ProductState {
     @Default(ProductStatus.initial) ProductStatus status,
     @Default(<Product>[]) List<Product> products,
     @Default(<Category>[]) List<Category> categories,
+    @Default(false) bool hasLoadedCatalog,
+    @Default('') String query,
+    String? selectedCategory,
     AppFailure? failure,
   }) = _ProductState;
 }
