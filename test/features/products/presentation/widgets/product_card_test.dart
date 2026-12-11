@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_card.dart';
+import 'package:shoplite/features/products/presentation/widgets/product_grid_item.dart';
+import 'package:shoplite/features/products/presentation/widgets/product_price_rating.dart';
+import 'package:shoplite/features/products/presentation/widgets/product_thumbnail.dart';
 
 import '../../../../support/fake_product_repository.dart';
 
 void main() {
-  testWidgets('card fits a two-column grid tile at 1.3× text scale', (
+  testWidgets('both cards truncate long titles at 1.3× text scale', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -18,18 +21,23 @@ void main() {
 
     const title =
         'An extra long football product title with enough words to spill '
-        'onto more than two lines at this width and text scale';
+        'onto more than two lines at this width and text scale, with even more words '
+        'for a list card with a wider text area';
     final product = catalogProduct(title: title);
     var taps = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: 158,
-              height: 299,
-              child: ProductCard(product: product, onTap: () => taps++),
+          body: Builder(
+            builder: (context) => Column(
+              children: [
+                ProductCard(product: product, onTap: () => taps++),
+                SizedBox(
+                  width: 158,
+                  height: ProductGridItem.extentFor(context),
+                  child: ProductGridItem(product: product),
+                ),
+              ],
             ),
           ),
         ),
@@ -37,20 +45,23 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final titleFinder = find.text(title);
-    final titleWidget = tester.widget<Text>(titleFinder);
-    expect(titleWidget.maxLines, 2);
-    expect(titleWidget.overflow, TextOverflow.ellipsis);
-    expect(
-      tester.renderObject<RenderParagraph>(titleFinder).didExceedMaxLines,
-      isTrue,
-    );
-    expect(find.text('sports'), findsOneWidget);
-    expect(find.text(r'$250000.00'), findsOneWidget);
-    expect(find.text('4.5'), findsOneWidget);
+    final titles = find.text(title);
+    expect(titles, findsNWidgets(2));
+    for (final titleWidget in tester.widgetList<Text>(titles)) {
+      expect(titleWidget.maxLines, 2);
+      expect(titleWidget.overflow, TextOverflow.ellipsis);
+    }
+    for (final paragraph in tester.renderObjectList<RenderParagraph>(titles)) {
+      expect(paragraph.didExceedMaxLines, isTrue);
+    }
+    expect(find.byType(ProductThumbnail), findsNWidgets(2));
+    expect(find.byType(ProductPriceRating), findsNWidgets(2));
+    expect(find.text('sports'), findsNWidgets(2));
+    expect(find.text(r'$250000.00'), findsNWidgets(2));
+    expect(find.text('4.5'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
 
-    await tester.tap(titleFinder);
+    await tester.tap(titles.first);
     expect(taps, 1);
   });
 
