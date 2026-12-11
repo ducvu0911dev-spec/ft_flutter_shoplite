@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -10,27 +11,36 @@ import 'core/router/app_routes.dart';
 import 'core/router/auth_route_guard.dart';
 import 'core/router/router_refresh_notifier.dart';
 import 'core/theme/app_theme.dart';
-import 'core/widgets/placeholder_home_screen.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event.dart';
 import 'features/auth/presentation/bloc/auth_state.dart';
 import 'features/auth/presentation/pages/login_page.dart';
+import 'features/products/domain/repositories/product_repository.dart';
+import 'features/products/domain/usecases/get_catalog_start.dart';
+import 'features/products/presentation/pages/product_list_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final dependencies = AppDependencies.create();
-  runApp(ShopLiteApp(authRepository: dependencies.authRepository));
+  runApp(
+    ShopLiteApp(
+      authRepository: dependencies.authRepository,
+      productRepository: dependencies.productRepository,
+    ),
+  );
 }
 
 class ShopLiteApp extends StatefulWidget {
   const ShopLiteApp({
     super.key,
     required this.authRepository,
+    required this.productRepository,
     this.initialLocation = AppRoutes.home,
   });
 
   final AuthRepository authRepository;
+  final ProductRepository productRepository;
   final String initialLocation;
 
   @override
@@ -48,6 +58,7 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
     super.initState();
     _authBloc = AuthBloc(repository: widget.authRepository);
     _routerRefresh = RouterRefreshNotifier(_authBloc.stream);
+    final getCatalogStart = GetCatalogStart(widget.productRepository);
     _router = createAppRouter(
       authStatus: () {
         final state = _authBloc.state;
@@ -57,8 +68,12 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
             : RouteAuthStatus.authenticated;
       },
       refreshListenable: _routerRefresh,
-      homeBuilder: (context, state) => PlaceholderHomeScreen(
+      homeBuilder: (context, state) => ProductListPage(
+        getCatalogStart: getCatalogStart,
         onLogout: () => context.read<AuthBloc>().add(const LogoutRequested()),
+        onOpenShowcase: kDebugMode
+            ? () => context.push(AppRoutes.showcase)
+            : null,
       ),
       loginBuilder: (context, state) => const LoginPage(),
       initialLocation: widget.initialLocation,

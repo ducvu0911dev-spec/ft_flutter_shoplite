@@ -1,0 +1,110 @@
+SHOP-8 Phase 3 — product list verification
+Date: 2026-12-10 (Asia/Ho_Chi_Minh)
+App revision: 3676308 on feature/SHOP-8-product-list
+Backend revision: 055cc78 from the local upstream/main ref
+
+Environment
+
+- Flutter 3.35.7, Dart 3.9.2, and a disposable Android 16 (API 36) emulator.
+  The device was set to 720 × 1600 pixels at 320 dpi for a 360 dp viewport.
+  Android reported font_scale=1.3.
+- Debug APK built from lib/main.dart with API_BASE_URL set to
+  http://10.0.2.2:8008/api/v1/. A disposable SQLite database was migrated and
+  seeded with the backend's demo catalog. The app used a demo account in that
+  database.
+- The verification server delayed catalog replies by 3.5 seconds for the
+  loading capture and retry. It served three copies of the demo thumbnails
+  locally and used a missing thumbnail for one product. A long title and extra
+  rows were added to the disposable catalog for the layout and scroll checks.
+  No runtime app changes or project dependencies were required for Phase 3.
+
+Acceptance checks
+
+- After successful sign-in, / showed LoadingView and then four products from
+  the live catalog. The login and both startup requests returned HTTP 200.
+  With a 12-item fixture, swiping reached the final product. Tapping a card
+  left the list visible.
+- The success state shows a thumbnail, title, category, price, and
+  rating. The long title truncates on the second line, and the fourth card
+  shows the broken-image placeholder. The widget test also exercises the
+  loading placeholder and checks title truncation at 360 dp and 1.3× scale.
+  No RenderFlex overflow was observed in the emulator log or layout test.
+- With Wi-Fi and mobile data disabled, restarting into the restored session
+  showed the network error and Try again. The app logged connection errors
+  and the backend received zero catalog requests during the offline check.
+- After reconnecting, three rapid taps sent one GET /api/v1/products and one
+  GET /api/v1/categories. Both returned HTTP 200 and the list recovered. The
+  native UI replaces the retry button with loading. A controlled Bloc test
+  additionally queues three events before the active load completes and
+  verifies that droppable() admits one startup call.
+- A temporary HTTP 404 from the products endpoint showed the safe error
+  message with no retry button. The category request returned HTTP 200.
+- With zero products and three categories in the database, the API returned
+  HTTP 200 for both endpoints and the app showed EmptyView. Bloc tests
+  confirm categories are stored on success and on empty results. The category
+  controls are scheduled for a later ticket.
+- Source and widget tests confirm ListView.builder, ValueKey(product.id),
+  status-based BlocBuilder.buildWhen, separate ProductCard, and the unchanged
+  domain dependency boundary in ProductBloc.
+
+Retry debug log (metadata only)
+
+HTTP request GET
+HTTP request GET
+HTTP response 200
+HTTP response 200
+
+The server identified the requests as /api/v1/products and /api/v1/categories.
+The log pair represents one catalog startup, which fetches both resources.
+
+Widget build trace
+
+Enabled Flutter's profileWidgetBuilds service extension in the running debug
+app and recorded the retry in the Dart VM timeline. From the settled error
+screen through retry completion, the trace contained two ProductBloc
+BlocBuilder build events. The first built LoadingView and the second built
+ListView once and its four visible cards. It contained zero ProductListPage
+or AppBar builds. The success state updated the body without rebuilding the
+whole page.
+
+Final checks
+
+PASS flutter build apk --debug with the temporary API_BASE_URL
+PASS dart format --output=none --set-exit-if-changed lib test (79 files)
+PASS flutter analyze --no-pub (no issues)
+PASS flutter test --no-pub (167 passed, 8 opt-in skips)
+PASS git diff --check
+
+Screenshots for the SHOP-8 PR
+
+- docs/screenshots/shop-8-loading.png
+- docs/screenshots/shop-8-success.png (updated grid layout)
+- docs/screenshots/shop-8-error.png
+- docs/screenshots/shop-8-empty.png
+
+Grid follow-up (2026-12-10)
+
+- The product screen now uses GridView.builder with two columns at 360 dp
+  and 1.3× text scaling. The thumbnail sits above the title and details.
+- The first emulator pass exposed a long-title overflow with Android's
+  nonlinear font scaling. The grid now computes row height from the
+  individually scaled text styles. The widget test models nonlinear scaling.
+- The debug APK was rebuilt from the grid changes. The Android emulator
+  showed four catalog items across two rows after sign-in. A long title
+  truncated on the second line and a broken thumbnail showed its placeholder.
+  The success screenshot was replaced with this capture.
+- The widget test verifies lazy scrolling, product ID keys, two columns at
+  360 dp, and four columns at 800 dp. Format, analysis, and all 167 regular
+  tests passed. The 8 opt-in cases were skipped.
+- The retry timeline above was recorded on revision 3676308 with the original
+  list layout.
+
+PR notes
+
+- The card applies the specified dollar sign and two decimal places to the raw
+  API amount. The backend supplies VND and the app performs no conversion.
+- The six direct ProductBloc tests use flutter_test. TODO(SHOP-8): reconsider
+  the bloc_test helper when the Flutter SDK and generator dependencies can
+  resolve it together. SHOP-6 records the existing dependency conflict.
+- Device evidence comes from an Android emulator. Mentor demonstration,
+  PR submission, approval, and merge remain pending.
