@@ -14,6 +14,7 @@ import 'package:shoplite/features/products/presentation/bloc/product_state.dart'
 import 'package:shoplite/features/products/presentation/pages/product_list_page.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_card.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_grid_item.dart';
+import 'package:shoplite/features/products/presentation/widgets/product_search_field.dart';
 
 import '../../../../support/fake_product_repository.dart';
 
@@ -47,6 +48,30 @@ class _NonlinearTextScaler extends TextScaler {
 IconButton _toggle(WidgetTester tester) =>
     tester.widget(find.widgetWithIcon(IconButton, Icons.grid_view));
 
+final _resultsList = find.byWidgetPredicate(
+  (widget) => widget is ListView && widget.scrollDirection == Axis.vertical,
+);
+
+Finder _resultsScrollable(Finder results) =>
+    find.descendant(of: results, matching: find.byType(Scrollable));
+
+final _searchField = find.descendant(
+  of: find.byType(ProductSearchField),
+  matching: find.byType(TextField),
+);
+
+TextEditingController _searchController(WidgetTester tester) =>
+    tester.widget<TextField>(_searchField).controller!;
+
+ChoiceChip _chip(WidgetTester tester, String label) =>
+    tester.widget(find.widgetWithText(ChoiceChip, label));
+
+Future<void> _search(WidgetTester tester, String query) async {
+  await tester.enterText(_searchField, query);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 void main() {
   testWidgets('empty results render the shared empty state', (tester) async {
     await _showPage(tester, FakeProductRepository());
@@ -54,7 +79,8 @@ void main() {
 
     expect(find.byType(EmptyView), findsOneWidget);
     expect(find.byType(ProductCard), findsNothing);
-    expect(find.text('Sports'), findsNothing);
+    expect(_chip(tester, 'All').selected, isTrue);
+    expect(_chip(tester, 'Sports').selected, isFalse);
     expect(_toggle(tester).onPressed, isNull);
   });
 
@@ -86,6 +112,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(LoadingView), findsOneWidget);
+    expect(_searchField, findsNothing);
     expect(_toggle(tester).onPressed, isNull);
     expect(repository.productCalls, 2);
     expect(repository.categoryCalls, 2);
@@ -145,13 +172,13 @@ void main() {
     };
     addTearDown(() => debugOnRebuildDirtyWidget = previousCallback);
 
-    expect(find.byType(ListView), findsOneWidget);
+    expect(_resultsList, findsOneWidget);
     expect(find.byKey(const ValueKey(1)), findsOneWidget);
     expect(_toggle(tester).tooltip, 'Switch to grid view');
 
     await tester.tap(find.byIcon(Icons.grid_view));
     await tester.pump();
-    expect(find.byType(ListView), findsNothing);
+    expect(_resultsList, findsNothing);
     expect(find.byType(GridView), findsOneWidget);
     expect(find.byKey(const ValueKey(1)), findsOneWidget);
     expect(
@@ -163,7 +190,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.view_list));
     await tester.pumpAndSettle();
-    expect(find.byType(ListView), findsOneWidget);
+    expect(_resultsList, findsOneWidget);
     expect(find.byType(GridView), findsNothing);
     expect(_toggle(tester).tooltip, 'Switch to grid view');
     expect(tester.widget<AppBar>(appBarFinder), same(appBar));
@@ -198,17 +225,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final list = tester.widget<ListView>(find.byType(ListView));
+    final list = tester.widget<ListView>(_resultsList);
     expect(list.childrenDelegate, isA<SliverChildBuilderDelegate>());
     final lastCard = find.byKey(const ValueKey(20));
     expect(lastCard, findsNothing);
-    await tester.scrollUntilVisible(lastCard, 350);
+    await tester.scrollUntilVisible(
+      lastCard,
+      350,
+      scrollable: _resultsScrollable(_resultsList),
+    );
     expect(tester.widget<ProductCard>(lastCard).product, same(products.last));
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byIcon(Icons.grid_view));
     await tester.pumpAndSettle();
-    final grid = tester.widget<GridView>(find.byType(GridView));
+    final gridFinder = find.byType(GridView);
+    final grid = tester.widget<GridView>(gridFinder);
     expect(grid.childrenDelegate, isA<SliverChildBuilderDelegate>());
     expect(grid.gridDelegate, isA<SliverGridDelegateWithMaxCrossAxisExtent>());
 
@@ -225,13 +257,20 @@ void main() {
 
     expectColumns(2);
     expect(lastCard, findsNothing);
-    await tester.scrollUntilVisible(lastCard, 350);
+    await tester.scrollUntilVisible(
+      lastCard,
+      350,
+      scrollable: _resultsScrollable(gridFinder),
+    );
     expect(
       tester.widget<ProductGridItem>(lastCard).product,
       same(products.last),
     );
 
-    tester.state<ScrollableState>(find.byType(Scrollable)).position.jumpTo(0);
+    tester
+        .state<ScrollableState>(_resultsScrollable(gridFinder))
+        .position
+        .jumpTo(0);
     tester.view.physicalSize = const Size(430, 800);
     await tester.pumpAndSettle();
     expectColumns(2);
@@ -240,4 +279,229 @@ void main() {
     await tester.pumpAndSettle();
     expectColumns(3);
   });
+
+  testWidgets(
+    'category chips are keyed and tapping the selection selects All',
+    (tester) async {
+      final repository = FakeProductRepository(
+        onGetProducts: () async => catalogPage([catalogProduct()]),
+      );
+      await _showPage(tester, repository);
+      await tester.pumpAndSettle();
+
+      final row = tester.widget<ListView>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is ListView && widget.scrollDirection == Axis.horizontal,
+        ),
+      );
+      expect(row.childrenDelegate, isA<SliverChildBuilderDelegate>());
+      expect(find.byKey(const ValueKey('sports')), findsOneWidget);
+      expect(_chip(tester, 'All').selected, isTrue);
+
+      await tester.tap(find.text('Sports'));
+      await tester.pumpAndSettle();
+      expect(_chip(tester, 'All').selected, isFalse);
+      expect(_chip(tester, 'Sports').selected, isTrue);
+      expect(repository.requests.last, (query: null, category: 'sports'));
+
+      await tester.tap(find.text('Sports'));
+      await tester.pumpAndSettle();
+      expect(_chip(tester, 'All').selected, isTrue);
+      expect(_chip(tester, 'Sports').selected, isFalse);
+      expect(repository.requests.last, (query: null, category: null));
+      expect(repository.productCalls, 3);
+    },
+  );
+
+  testWidgets(
+    'combined search retains results until the filtered page arrives',
+    (tester) async {
+      final pending = Completer<ProductPage>();
+      final original = catalogProduct();
+      final match = catalogProduct(id: 2, title: 'Basketball');
+      late final FakeProductRepository repository;
+      repository = FakeProductRepository(
+        onGetProducts: () async => repository.requests.last.query == null
+            ? catalogPage([original])
+            : pending.future,
+      );
+      await _showPage(tester, repository);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sports'));
+      await tester.pumpAndSettle();
+      final sportsChip = _chip(tester, 'Sports');
+      final results = tester.element(_resultsList);
+
+      await tester.enterText(_searchField, 'ball');
+      await tester.pump();
+      expect(repository.productCalls, 2);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(LoadingView), findsNothing);
+      expect(find.text(original.title), findsOneWidget);
+      expect(_chip(tester, 'Sports'), same(sportsChip));
+      expect(tester.element(_resultsList), same(results));
+
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(repository.requests.last, (query: 'ball', category: 'sports'));
+      expect(find.text(original.title), findsOneWidget);
+      pending.complete(catalogPage([match]));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.text(original.title), findsNothing);
+      expect(find.text(match.title), findsOneWidget);
+      expect(tester.element(_resultsList), same(results));
+    },
+  );
+
+  testWidgets('clearing the search or deleting its text keeps the category', (
+    tester,
+  ) async {
+    final repository = FakeProductRepository(
+      onGetProducts: () async => catalogPage([catalogProduct()]),
+    );
+    await _showPage(tester, repository);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sports'));
+    await tester.pumpAndSettle();
+
+    await _search(tester, 'ball');
+    await tester.pumpAndSettle();
+    expect(repository.requests.last, (query: 'ball', category: 'sports'));
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(_searchController(tester).text, isEmpty);
+    expect(find.byTooltip('Clear search'), findsNothing);
+    expect(_chip(tester, 'Sports').selected, isTrue);
+    expect(repository.requests.last, (query: null, category: 'sports'));
+
+    await _search(tester, 'foot');
+    await tester.pumpAndSettle();
+    expect(repository.requests.last, (query: 'foot', category: 'sports'));
+    await _search(tester, '');
+    await tester.pumpAndSettle();
+    expect(_searchController(tester).text, isEmpty);
+    expect(_chip(tester, 'Sports').selected, isTrue);
+    expect(repository.requests.last, (query: null, category: 'sports'));
+    expect(repository.productCalls, 6);
+  });
+
+  testWidgets(
+    'empty results show the query and clear both filters with one load',
+    (tester) async {
+      late final FakeProductRepository repository;
+      repository = FakeProductRepository(
+        onGetProducts: () async => catalogPage(
+          repository.requests.last.query == null ? [catalogProduct()] : [],
+        ),
+      );
+      await _showPage(tester, repository);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sports'));
+      await tester.pumpAndSettle();
+      await _search(tester, 'missing');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EmptyView), findsOneWidget);
+      expect(find.text('No products match “missing”.'), findsOneWidget);
+      expect(_chip(tester, 'Sports').selected, isTrue);
+
+      await tester.tap(find.text('Clear filters'));
+      await tester.pumpAndSettle();
+      expect(_searchController(tester).text, isEmpty);
+      expect(_chip(tester, 'All').selected, isTrue);
+      expect(repository.requests.last, (query: null, category: null));
+      expect(repository.productCalls, 4);
+      expect(find.byType(ProductCard), findsOneWidget);
+      expect(find.byType(EmptyView), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'filter failure keeps the controls and retry sends both filters',
+    (tester) async {
+      var failSearch = true;
+      late final FakeProductRepository repository;
+      repository = FakeProductRepository(
+        onGetProducts: () async {
+          if (failSearch && repository.requests.last.query != null) {
+            throw const NetworkFailure();
+          }
+          return catalogPage([catalogProduct()]);
+        },
+      );
+      await _showPage(tester, repository);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sports'));
+      await tester.pumpAndSettle();
+      await _search(tester, 'ball');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ErrorView), findsOneWidget);
+      expect(find.byType(LoadingView), findsNothing);
+      expect(_searchController(tester).text, 'ball');
+      expect(_chip(tester, 'Sports').selected, isTrue);
+
+      failSearch = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ErrorView), findsNothing);
+      expect(find.byType(ProductCard), findsOneWidget);
+      expect(repository.requests.last, (query: 'ball', category: 'sports'));
+      expect(repository.productCalls, 4);
+      expect(repository.categoryCalls, 1);
+    },
+  );
+
+  testWidgets(
+    'search text survives layout changes and is disposed with the page',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 720);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetViewInsets);
+
+      await _showPage(
+        tester,
+        FakeProductRepository(
+          onGetProducts: () async => catalogPage([catalogProduct()]),
+        ),
+        textScaler: const _NonlinearTextScaler(),
+      );
+      await tester.pumpAndSettle();
+      await _search(tester, 'ball');
+      await tester.pumpAndSettle();
+      final controller = _searchController(tester);
+      expect(
+        tester.widget<TextField>(_searchField).textInputAction,
+        TextInputAction.search,
+      );
+
+      await tester.tap(find.byIcon(Icons.grid_view));
+      await tester.pumpAndSettle();
+      expect(find.byType(GridView), findsOneWidget);
+      expect(_searchController(tester), same(controller));
+      expect(controller.text, 'ball');
+
+      tester.view.physicalSize = const Size(640, 360);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 220);
+      await tester.pumpAndSettle();
+      expect(_searchController(tester), same(controller));
+      expect(controller.text, 'ball');
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byIcon(Icons.view_list));
+      await tester.pumpAndSettle();
+      expect(_resultsList, findsOneWidget);
+      expect(controller.text, 'ball');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(() => controller.addListener(() {}), throwsFlutterError);
+    },
+  );
 }

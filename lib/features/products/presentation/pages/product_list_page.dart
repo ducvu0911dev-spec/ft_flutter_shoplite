@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
@@ -11,7 +12,9 @@ import '../bloc/product_event.dart';
 import '../bloc/product_state.dart';
 import '../bloc/view_mode_cubit.dart';
 import '../widgets/product_card.dart';
+import '../widgets/product_category_chips.dart';
 import '../widgets/product_grid_item.dart';
+import '../widgets/product_search_field.dart';
 
 class ProductListPage extends StatelessWidget {
   const ProductListPage({
@@ -49,26 +52,138 @@ class ProductListPage extends StatelessWidget {
             TextButton(onPressed: onLogout, child: const Text('Log out')),
           ],
         ),
-        body: SafeArea(
-          top: false,
-          child: BlocBuilder<ProductBloc, ProductState>(
-            buildWhen: (previous, current) => previous.status != current.status,
-            builder: (context, state) => switch (state.status) {
-              ProductStatus.initial || ProductStatus.loading =>
-                const LoadingView(message: 'Loading products…'),
-              ProductStatus.failure => ErrorView.fromFailure(
-                state.failure!,
-                onRetry: () =>
-                    context.read<ProductBloc>().add(const ProductsRetried()),
+        body: const SafeArea(top: false, child: _CatalogBody()),
+      ),
+    );
+  }
+}
+
+class _CatalogBody extends StatefulWidget {
+  const _CatalogBody();
+
+  @override
+  State<_CatalogBody> createState() => _CatalogBodyState();
+}
+
+class _CatalogBodyState extends State<_CatalogBody> {
+  final _searchFieldKey = GlobalKey<ProductSearchFieldState>();
+
+  void _clearFilters() {
+    _searchFieldKey.currentState?.clear();
+    FocusScope.of(context).unfocus();
+    context.read<ProductBloc>().add(const ProductFiltersCleared());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasLoaded = context.select(
+      (ProductBloc bloc) => bloc.state.hasLoadedCatalog,
+    );
+    if (!hasLoaded) return const _CatalogContent();
+
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        children: [
+          // Keep the controls scrollable when the keyboard reduces the viewport.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight * .8),
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                    child: ProductSearchField(
+                      key: _searchFieldKey,
+                      onChanged: (query) => context.read<ProductBloc>().add(
+                        SearchQueryChanged(query),
+                      ),
+                    ),
+                  ),
+                  const ProductCategoryChips(),
+                ],
               ),
-              ProductStatus.empty => const EmptyView(
-                icon: Icons.shopping_bag_outlined,
-                message: 'No products available.',
-              ),
-              ProductStatus.success || ProductStatus.filtering =>
-                _ProductResults(products: state.products),
-            },
+            ),
           ),
+          const SizedBox(height: 2, child: _FilterProgress()),
+          Expanded(child: _CatalogContent(onClearFilters: _clearFilters)),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterProgress extends StatelessWidget {
+  const _FilterProgress();
+
+  @override
+  Widget build(BuildContext context) {
+    final filtering = context.select(
+      (ProductBloc bloc) => bloc.state.status == ProductStatus.filtering,
+    );
+    return filtering
+        ? const LinearProgressIndicator(semanticsLabel: 'Filtering products')
+        : const SizedBox.shrink();
+  }
+}
+
+class _CatalogContent extends StatelessWidget {
+  const _CatalogContent({this.onClearFilters});
+
+  final VoidCallback? onClearFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ProductBloc, ProductState>(
+      buildWhen: (previous, current) =>
+          previous.status != current.status ||
+          previous.products != current.products,
+      builder: (context, state) => switch (state.status) {
+        ProductStatus.initial || ProductStatus.loading => const LoadingView(
+          message: 'Loading products…',
+        ),
+        ProductStatus.failure => _CatalogMessage(
+          child: ErrorView.fromFailure(
+            state.failure!,
+            onRetry: () =>
+                context.read<ProductBloc>().add(const ProductsRetried()),
+          ),
+        ),
+        ProductStatus.empty => _CatalogMessage(
+          child: EmptyView(
+            icon: Icons.shopping_bag_outlined,
+            message: switch (state) {
+              ProductState(:final query) when query.isNotEmpty =>
+                'No products match “$query”.',
+              ProductState(selectedCategory: String()) =>
+                'No products in this category.',
+              _ => 'No products available.',
+            },
+            action: state.query.isNotEmpty || state.selectedCategory != null
+                ? AppButton(label: 'Clear filters', onPressed: onClearFilters)
+                : null,
+          ),
+        ),
+        ProductStatus.success ||
+        ProductStatus.filtering => _ProductResults(products: state.products),
+      },
+    );
+  }
+}
+
+class _CatalogMessage extends StatelessWidget {
+  const _CatalogMessage({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        primary: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: child,
         ),
       ),
     );
