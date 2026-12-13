@@ -1,12 +1,20 @@
+import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/features/products/domain/entities/category.dart';
 import 'package:shoplite/features/products/domain/entities/product.dart';
 import 'package:shoplite/features/products/domain/entities/product_page.dart';
 import 'package:shoplite/features/products/domain/repositories/product_repository.dart';
 
 final class FakeProductRepository implements ProductRepository {
-  FakeProductRepository({this.onGetProducts});
+  FakeProductRepository({
+    this.onGetProducts,
+    this.onGetProductById,
+    this.onGetPage,
+  });
 
   final Future<ProductPage> Function()? onGetProducts;
+  final Future<Product> Function(int id)? onGetProductById;
+  final Future<ProductPage> Function(int skip)? onGetPage;
+  final detailRequests = <int>[];
   final requests = <({int skip, String? query, String? category})>[];
   int get productCalls => requests.length;
   int categoryCalls = 0;
@@ -19,7 +27,15 @@ final class FakeProductRepository implements ProductRepository {
     String? category,
   }) async {
     requests.add((skip: skip, query: query, category: category));
-    return onGetProducts?.call() ?? catalogPage(const []);
+    return onGetPage?.call(skip) ??
+        onGetProducts?.call() ??
+        catalogPage(const []);
+  }
+
+  @override
+  Future<Product> getProductById(int id) async {
+    detailRequests.add(id);
+    return onGetProductById?.call(id) ?? (throw const ServerFailure(404));
   }
 
   @override

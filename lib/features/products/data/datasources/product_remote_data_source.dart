@@ -2,8 +2,10 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/network/base_remote_data_source.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/entities/product.dart';
 import '../../domain/entities/product_page.dart';
 import '../models/category_dto.dart';
+import '../models/product_dto.dart';
 import '../models/product_page_dto.dart';
 
 final class ProductRemoteDataSource extends BaseRemoteDataSource {
@@ -60,6 +62,15 @@ final class ProductRemoteDataSource extends BaseRemoteDataSource {
     }
     // Keep decoding and DTO-to-domain validation in the guarded boundary.
     return ProductPageDto.fromJson(data).toEntity();
+  });
+
+  Future<Product> getProductById(int id) => guard(() async {
+    final response = await _dio.get<Object?>('$_productsPath/$id');
+    final data = response.data;
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Invalid product response.');
+    }
+    return ProductDto.fromJson(data).toEntity();
   });
 
   Future<List<Category>> getCategories() => guard(() async {

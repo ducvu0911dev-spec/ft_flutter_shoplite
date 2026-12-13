@@ -14,18 +14,57 @@ GoRouter createAppRouter({
   required Listenable refreshListenable,
   required GoRouterWidgetBuilder homeBuilder,
   required GoRouterWidgetBuilder loginBuilder,
+  required Widget Function(BuildContext context, int id) productDetailBuilder,
   String initialLocation = AppRoutes.home,
 }) {
+  // Product pages remain directly addressable when pushed from the catalog.
+  GoRouter.optionURLReflectsImperativeAPIs = true;
+  Uri? productLinkDuringRestore;
   return GoRouter(
     initialLocation: initialLocation,
     refreshListenable: refreshListenable,
-    redirect: (context, state) => authRedirect(authStatus(), state.uri.path),
+    redirect: (context, state) {
+      final status = authStatus();
+      final path = state.uri.path;
+      if (status == RouteAuthStatus.unknown &&
+          state.pathParameters.containsKey('id')) {
+        productLinkDuringRestore = state.uri;
+      }
+      if (status != RouteAuthStatus.unknown) {
+        final pendingLink = productLinkDuringRestore;
+        productLinkDuringRestore = null;
+        if (status == RouteAuthStatus.authenticated &&
+            path == AppRoutes.splash &&
+            pendingLink != null) {
+          return pendingLink.toString();
+        }
+      }
+      return authRedirect(status, path);
+    },
     routes: [
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => const SplashPage(),
       ),
-      GoRoute(path: AppRoutes.home, builder: homeBuilder),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: homeBuilder,
+        routes: [
+          GoRoute(
+            path: AppRoutes.productDetail,
+            builder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '');
+              if (id == null || id <= 0) {
+                return Scaffold(
+                  appBar: AppBar(title: const Text('Product details')),
+                  body: const ErrorView(message: 'Invalid product ID'),
+                );
+              }
+              return productDetailBuilder(context, id);
+            },
+          ),
+        ],
+      ),
       GoRoute(path: AppRoutes.login, builder: loginBuilder),
       if (kDebugMode)
         GoRoute(

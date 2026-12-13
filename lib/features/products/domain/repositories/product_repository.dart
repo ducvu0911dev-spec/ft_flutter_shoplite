@@ -1,4 +1,5 @@
 import '../entities/category.dart';
+import '../entities/product.dart';
 import '../entities/product_page.dart';
 
 abstract interface class ProductRepository {
@@ -13,6 +14,8 @@ abstract interface class ProductRepository {
     String? query,
     String? category,
   });
+
+  Future<Product> getProductById(int id);
 
   Future<List<Category>> getCategories();
 }

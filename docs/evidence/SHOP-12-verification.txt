@@ -1,0 +1,37 @@
+SHOP-12 product detail verification
+
+Environment
+- Shoplite Android debug APK on an API 36 emulator at system font scale 1.3.
+- Local Shoplite backend with a migrated temporary SQLite database.
+- Demo product 7001 used an extended description, stock of 10, a locally served
+  copy of the seeded lamp photograph, and a second URL returning HTTP 404.
+  A temporary request delay exposed loading for the screenshots.
+
+Automated checks
+- dart format reported no changes.
+- flutter analyze reported no issues.
+- flutter test passed 210 tests with 8 opt-in tests skipped.
+- The backend passed 123 pytest tests and Ruff lint and format checks.
+- Router tests cover list and grid push, path IDs without extra, direct go,
+  system and app-bar Back, authenticated session restoration, invalid IDs,
+  not-found and the logged-out redirect. The list test checks scroll offset,
+  search, category and already fetched product pages after Back.
+- Cubit tests cover initial loading, success, network failure, retry and late
+  completion after disposal. Widget tests check stock at 0, 10 and 11, the
+  temporary cart action, swipe dots, broken image fallback, controller
+  disposal and long-description scrolling in both orientations.
+
+Android evidence
+- docs/screenshots/shop-12/ contains success, loading, offline error, and
+  not-found states in portrait and landscape, plus the broken image fallback.
+- Disabling emulator Wi-Fi and mobile data produced a connection error.
+  Re-enabling connectivity and using Try again returned the detail in both
+  orientations. Product 99999 returned a real HTTP 404 without a retry action.
+- The long description scrolled on Android at 1.3 font scale. The image and
+  information stacked in portrait and displayed side by side in landscape.
+
+Photo credit
+- A desk lamp by AirbusA330772673, Wikimedia Commons, CC BY-SA 4.0.
+  The screenshots show the resized photo inside the Flutter interface.
+  https://commons.wikimedia.org/wiki/File:A_desk_lamp.jpg
+  https://creativecommons.org/licenses/by-sa/4.0/
