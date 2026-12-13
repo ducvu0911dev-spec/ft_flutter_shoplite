@@ -20,6 +20,12 @@ mixin _$ProductState {
   String get query;
   String? get selectedCategory;
   AppFailure? get failure;
+  bool get hasMore;
+  int get nextSkip;
+  LoadMoreStatus get loadMoreStatus;
+  AppFailure? get loadMoreFailure;
+  bool get isRefreshing;
+  AppFailure? get refreshFailure;
 
   /// Create a copy of ProductState
   /// with the given fields replaced by the non-null parameter values.
@@ -47,7 +53,18 @@ mixin _$ProductState {
             (identical(other.query, query) || other.query == query) &&
             (identical(other.selectedCategory, selectedCategory) ||
                 other.selectedCategory == selectedCategory) &&
-            (identical(other.failure, failure) || other.failure == failure));
+            (identical(other.failure, failure) || other.failure == failure) &&
+            (identical(other.hasMore, hasMore) || other.hasMore == hasMore) &&
+            (identical(other.nextSkip, nextSkip) ||
+                other.nextSkip == nextSkip) &&
+            (identical(other.loadMoreStatus, loadMoreStatus) ||
+                other.loadMoreStatus == loadMoreStatus) &&
+            (identical(other.loadMoreFailure, loadMoreFailure) ||
+                other.loadMoreFailure == loadMoreFailure) &&
+            (identical(other.isRefreshing, isRefreshing) ||
+                other.isRefreshing == isRefreshing) &&
+            (identical(other.refreshFailure, refreshFailure) ||
+                other.refreshFailure == refreshFailure));
   }
 
   @override
@@ -60,6 +77,12 @@ mixin _$ProductState {
     query,
     selectedCategory,
     failure,
+    hasMore,
+    nextSkip,
+    loadMoreStatus,
+    loadMoreFailure,
+    isRefreshing,
+    refreshFailure,
   );
 }
 
@@ -78,6 +101,12 @@ abstract mixin class $ProductStateCopyWith<$Res> {
     String query,
     String? selectedCategory,
     AppFailure? failure,
+    bool hasMore,
+    int nextSkip,
+    LoadMoreStatus loadMoreStatus,
+    AppFailure? loadMoreFailure,
+    bool isRefreshing,
+    AppFailure? refreshFailure,
   });
 }
 
@@ -100,6 +129,12 @@ class _$ProductStateCopyWithImpl<$Res> implements $ProductStateCopyWith<$Res> {
     Object? query = null,
     Object? selectedCategory = freezed,
     Object? failure = freezed,
+    Object? hasMore = null,
+    Object? nextSkip = null,
+    Object? loadMoreStatus = null,
+    Object? loadMoreFailure = freezed,
+    Object? isRefreshing = null,
+    Object? refreshFailure = freezed,
   }) {
     return _then(
       _self.copyWith(
@@ -130,6 +165,30 @@ class _$ProductStateCopyWithImpl<$Res> implements $ProductStateCopyWith<$Res> {
         failure: freezed == failure
             ? _self.failure
             : failure // ignore: cast_nullable_to_non_nullable
+                  as AppFailure?,
+        hasMore: null == hasMore
+            ? _self.hasMore
+            : hasMore // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        nextSkip: null == nextSkip
+            ? _self.nextSkip
+            : nextSkip // ignore: cast_nullable_to_non_nullable
+                  as int,
+        loadMoreStatus: null == loadMoreStatus
+            ? _self.loadMoreStatus
+            : loadMoreStatus // ignore: cast_nullable_to_non_nullable
+                  as LoadMoreStatus,
+        loadMoreFailure: freezed == loadMoreFailure
+            ? _self.loadMoreFailure
+            : loadMoreFailure // ignore: cast_nullable_to_non_nullable
+                  as AppFailure?,
+        isRefreshing: null == isRefreshing
+            ? _self.isRefreshing
+            : isRefreshing // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        refreshFailure: freezed == refreshFailure
+            ? _self.refreshFailure
+            : refreshFailure // ignore: cast_nullable_to_non_nullable
                   as AppFailure?,
       ),
     );
@@ -237,6 +296,12 @@ extension ProductStatePatterns on ProductState {
       String query,
       String? selectedCategory,
       AppFailure? failure,
+      bool hasMore,
+      int nextSkip,
+      LoadMoreStatus loadMoreStatus,
+      AppFailure? loadMoreFailure,
+      bool isRefreshing,
+      AppFailure? refreshFailure,
     )?
     $default, {
     required TResult orElse(),
@@ -252,6 +317,12 @@ extension ProductStatePatterns on ProductState {
           _that.query,
           _that.selectedCategory,
           _that.failure,
+          _that.hasMore,
+          _that.nextSkip,
+          _that.loadMoreStatus,
+          _that.loadMoreFailure,
+          _that.isRefreshing,
+          _that.refreshFailure,
         );
       case _:
         return orElse();
@@ -281,6 +352,12 @@ extension ProductStatePatterns on ProductState {
       String query,
       String? selectedCategory,
       AppFailure? failure,
+      bool hasMore,
+      int nextSkip,
+      LoadMoreStatus loadMoreStatus,
+      AppFailure? loadMoreFailure,
+      bool isRefreshing,
+      AppFailure? refreshFailure,
     )
     $default,
   ) {
@@ -295,6 +372,12 @@ extension ProductStatePatterns on ProductState {
           _that.query,
           _that.selectedCategory,
           _that.failure,
+          _that.hasMore,
+          _that.nextSkip,
+          _that.loadMoreStatus,
+          _that.loadMoreFailure,
+          _that.isRefreshing,
+          _that.refreshFailure,
         );
       case _:
         throw StateError('Unexpected subclass');
@@ -323,6 +406,12 @@ extension ProductStatePatterns on ProductState {
       String query,
       String? selectedCategory,
       AppFailure? failure,
+      bool hasMore,
+      int nextSkip,
+      LoadMoreStatus loadMoreStatus,
+      AppFailure? loadMoreFailure,
+      bool isRefreshing,
+      AppFailure? refreshFailure,
     )?
     $default,
   ) {
@@ -337,6 +426,12 @@ extension ProductStatePatterns on ProductState {
           _that.query,
           _that.selectedCategory,
           _that.failure,
+          _that.hasMore,
+          _that.nextSkip,
+          _that.loadMoreStatus,
+          _that.loadMoreFailure,
+          _that.isRefreshing,
+          _that.refreshFailure,
         );
       case _:
         return null;
@@ -346,7 +441,7 @@ extension ProductStatePatterns on ProductState {
 
 /// @nodoc
 
-class _ProductState implements ProductState {
+class _ProductState extends ProductState {
   const _ProductState({
     this.status = ProductStatus.initial,
     final List<Product> products = const <Product>[],
@@ -355,8 +450,15 @@ class _ProductState implements ProductState {
     this.query = '',
     this.selectedCategory,
     this.failure,
+    this.hasMore = false,
+    this.nextSkip = 0,
+    this.loadMoreStatus = LoadMoreStatus.idle,
+    this.loadMoreFailure,
+    this.isRefreshing = false,
+    this.refreshFailure,
   }) : _products = products,
-       _categories = categories;
+       _categories = categories,
+       super._();
 
   @override
   @JsonKey()
@@ -389,6 +491,22 @@ class _ProductState implements ProductState {
   final String? selectedCategory;
   @override
   final AppFailure? failure;
+  @override
+  @JsonKey()
+  final bool hasMore;
+  @override
+  @JsonKey()
+  final int nextSkip;
+  @override
+  @JsonKey()
+  final LoadMoreStatus loadMoreStatus;
+  @override
+  final AppFailure? loadMoreFailure;
+  @override
+  @JsonKey()
+  final bool isRefreshing;
+  @override
+  final AppFailure? refreshFailure;
 
   /// Create a copy of ProductState
   /// with the given fields replaced by the non-null parameter values.
@@ -414,7 +532,18 @@ class _ProductState implements ProductState {
             (identical(other.query, query) || other.query == query) &&
             (identical(other.selectedCategory, selectedCategory) ||
                 other.selectedCategory == selectedCategory) &&
-            (identical(other.failure, failure) || other.failure == failure));
+            (identical(other.failure, failure) || other.failure == failure) &&
+            (identical(other.hasMore, hasMore) || other.hasMore == hasMore) &&
+            (identical(other.nextSkip, nextSkip) ||
+                other.nextSkip == nextSkip) &&
+            (identical(other.loadMoreStatus, loadMoreStatus) ||
+                other.loadMoreStatus == loadMoreStatus) &&
+            (identical(other.loadMoreFailure, loadMoreFailure) ||
+                other.loadMoreFailure == loadMoreFailure) &&
+            (identical(other.isRefreshing, isRefreshing) ||
+                other.isRefreshing == isRefreshing) &&
+            (identical(other.refreshFailure, refreshFailure) ||
+                other.refreshFailure == refreshFailure));
   }
 
   @override
@@ -427,6 +556,12 @@ class _ProductState implements ProductState {
     query,
     selectedCategory,
     failure,
+    hasMore,
+    nextSkip,
+    loadMoreStatus,
+    loadMoreFailure,
+    isRefreshing,
+    refreshFailure,
   );
 }
 
@@ -447,6 +582,12 @@ abstract mixin class _$ProductStateCopyWith<$Res>
     String query,
     String? selectedCategory,
     AppFailure? failure,
+    bool hasMore,
+    int nextSkip,
+    LoadMoreStatus loadMoreStatus,
+    AppFailure? loadMoreFailure,
+    bool isRefreshing,
+    AppFailure? refreshFailure,
   });
 }
 
@@ -470,6 +611,12 @@ class __$ProductStateCopyWithImpl<$Res>
     Object? query = null,
     Object? selectedCategory = freezed,
     Object? failure = freezed,
+    Object? hasMore = null,
+    Object? nextSkip = null,
+    Object? loadMoreStatus = null,
+    Object? loadMoreFailure = freezed,
+    Object? isRefreshing = null,
+    Object? refreshFailure = freezed,
   }) {
     return _then(
       _ProductState(
@@ -500,6 +647,30 @@ class __$ProductStateCopyWithImpl<$Res>
         failure: freezed == failure
             ? _self.failure
             : failure // ignore: cast_nullable_to_non_nullable
+                  as AppFailure?,
+        hasMore: null == hasMore
+            ? _self.hasMore
+            : hasMore // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        nextSkip: null == nextSkip
+            ? _self.nextSkip
+            : nextSkip // ignore: cast_nullable_to_non_nullable
+                  as int,
+        loadMoreStatus: null == loadMoreStatus
+            ? _self.loadMoreStatus
+            : loadMoreStatus // ignore: cast_nullable_to_non_nullable
+                  as LoadMoreStatus,
+        loadMoreFailure: freezed == loadMoreFailure
+            ? _self.loadMoreFailure
+            : loadMoreFailure // ignore: cast_nullable_to_non_nullable
+                  as AppFailure?,
+        isRefreshing: null == isRefreshing
+            ? _self.isRefreshing
+            : isRefreshing // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        refreshFailure: freezed == refreshFailure
+            ? _self.refreshFailure
+            : refreshFailure // ignore: cast_nullable_to_non_nullable
                   as AppFailure?,
       ),
     );

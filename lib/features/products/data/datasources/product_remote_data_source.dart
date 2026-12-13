@@ -19,18 +19,20 @@ final class ProductRemoteDataSource extends BaseRemoteDataSource {
 
   final Dio _dio;
 
-  Future<ProductPage> getProducts({int limit = 20, int skip = 0}) =>
-      _getPage(_productsPath, limit: limit, skip: skip);
+  Future<ProductPage> getProducts({
+    int limit = ProductPage.defaultLimit,
+    int skip = 0,
+  }) => _getPage(_productsPath, limit: limit, skip: skip);
 
   Future<ProductPage> searchProducts({
     required String query,
-    int limit = 20,
+    int limit = ProductPage.defaultLimit,
     int skip = 0,
   }) => _getPage(_searchPath, limit: limit, skip: skip, query: query);
 
   Future<ProductPage> getProductsByCategory({
     required String category,
-    int limit = 20,
+    int limit = ProductPage.defaultLimit,
     int skip = 0,
   }) => _getPage(
     '$_categoryPath${Uri.encodeComponent(category)}',

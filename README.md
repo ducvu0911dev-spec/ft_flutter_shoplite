@@ -18,6 +18,7 @@ Phase 2 connects the authenticated home route to the product list screen.
 Phase 3 verifies the screen on Android and captures evidence for review.
 SHOP-9 adds a list and responsive grid toggle to the product catalog.
 SHOP-10 adds debounced product search and category filters.
+SHOP-11 adds infinite scrolling and pull-to-refresh to the catalog.
 
 ## Setup and run
 
@@ -659,14 +660,14 @@ Fixtures reproduce the supplied API examples. Phase 2 additionally verifies live
 responses from the local backend. Categories consume objects with `slug`/`name`,
 not strings.
 
-`ProductPage.hasMore` uses `skip + items.length < total`. First, last, empty and
-beyond-total pages are tested. The repository contract specifies trimmed inputs:
+`ProductPage.hasMore` uses `skip + limit < total` as of SHOP-11. First, last,
+empty and beyond-total pages are tested. The repository contract specifies trimmed inputs:
 a nonempty query selects search, optionally filtering its returned page locally
 by category; otherwise category selects its endpoint; otherwise use the list.
 Phase 2 implements and verifies these four paths. Local filtering preserves
-server total/offset/limit, so pages may contain fewer than `limit` items, and
-`hasMore` may remain true on a filtered last search page. Advance by server
-`limit`, rather than retained item count; total is not a category-match count.
+server total, offset, and limit. Advance by the server's `skip + limit` because
+the retained item count can be smaller than the server limit, including zero.
+For combined search and category filtering, the total counts server search hits.
 
 Run mapping checks with:
 
@@ -807,9 +808,9 @@ Only the toggle and the catalog results subscribe to the view mode. The Cubit
 has no Flutter UI imports and switching modes leaves `ProductBloc` and the
 catalog requests alone.
 
-Success uses `ListView.builder` for horizontal `ProductCard` rows and
-`GridView.builder` for vertical `ProductGridItem` cards. Both key items by product
-ID and use `ProductThumbnail` for the loading and error placeholders and
+The list uses horizontal `ProductCard` rows and the grid uses vertical
+`ProductGridItem` cards. Both key items by product ID and use
+`ProductThumbnail` for the loading and error placeholders and
 `ProductPriceRating` for the shared display. The grid delegate adapts the column
 count to the viewport. The grid row height follows the current text scaling
 and both cards allow two title lines with ellipsis. On short screens, the grid
@@ -863,6 +864,43 @@ flutter test test/features/products/presentation/bloc/product_bloc_test.dart \
 - [Filtered empty state](docs/screenshots/shop-10-filter-empty.png)
 - [Recoverable filter error](docs/screenshots/shop-10-filter-error.png)
 - [Android verification and timestamped request log](docs/evidence/SHOP-10-verification.txt)
+
+## Catalog pagination and refresh (SHOP-11)
+
+`ProductBloc` requests 20 items at a time. It uses the server's `skip + limit`
+as the next offset and stops when that offset reaches the server total. A
+locally filtered page can contain zero matches while later pages still contain
+results. The Bloc appends products in order, keeps the first occurrence of each
+product ID, and retries a failed page at the same offset.
+
+`ProductsNextPageRequested` drops duplicate events during an active page load.
+A filter change or refresh supersedes the pending page and discards its result.
+`ProductsRefreshed` reloads offset zero with the active query and category,
+keeping the current products visible until the new page succeeds. On failure,
+the Bloc keeps the current products and a `BlocListener` presents the refresh
+failure in a SnackBar.
+
+List and grid share one `CustomScrollView` with a lazy product sliver and a
+full-width footer for loading, retry, and end-of-list states. The page requests
+more results within 300 dp of the end, including when results are too short
+to fill the viewport. Pull-to-refresh works on short and empty results. Its
+indicator waits for the Bloc to complete the reload.
+
+```sh
+flutter test test/features/products/presentation/bloc/product_bloc_test.dart \
+  test/features/products/presentation/pages/product_list_page_test.dart
+```
+
+### Android verification and Sprint 2 demo
+
+- [Sprint 2 catalog demo](docs/demos/shop-11-sprint-2-demo.mp4)
+- [Android verification, request log, and Sprint 2 review notes](docs/evidence/SHOP-11-verification.txt)
+- [Initial loading](docs/screenshots/shop-11-first-load.png)
+- [List paging](docs/screenshots/shop-11-list-loading.png) and [grid paging](docs/screenshots/shop-11-grid-loading.png)
+- [Offline footer](docs/screenshots/shop-11-offline-footer.png) and [successful retry](docs/screenshots/shop-11-retry-success.png)
+- [Refresh in progress](docs/screenshots/shop-11-refresh-loading.png), [updated results](docs/screenshots/shop-11-refresh-success.png), and [refresh failure](docs/screenshots/shop-11-refresh-offline.png)
+- [Combined search and category](docs/screenshots/shop-11-combined-search.png) and [filtered empty state](docs/screenshots/shop-11-empty.png)
+- [Laptops after the older All response](docs/screenshots/shop-11-filter-race.png)
 
 ## Shared widgets and navigation (SHOP-4)
 
@@ -984,8 +1022,7 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- The catalog shows the first product page. Pagination and product details
-  remain future work.
+- Product details are future work.
 - Cart, favorites, checkout, and settings remain empty architecture folders.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.

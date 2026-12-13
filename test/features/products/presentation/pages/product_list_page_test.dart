@@ -48,12 +48,18 @@ class _NonlinearTextScaler extends TextScaler {
 IconButton _toggle(WidgetTester tester) =>
     tester.widget(find.widgetWithIcon(IconButton, Icons.grid_view));
 
-final _resultsList = find.byWidgetPredicate(
-  (widget) => widget is ListView && widget.scrollDirection == Axis.vertical,
+final _resultsView = find.byType(CustomScrollView);
+final _resultsList = find.descendant(
+  of: _resultsView,
+  matching: find.byType(SliverList),
+);
+final _resultsScrollable = find.descendant(
+  of: _resultsView,
+  matching: find.byType(Scrollable),
 );
 
-Finder _resultsScrollable(Finder results) =>
-    find.descendant(of: results, matching: find.byType(Scrollable));
+ScrollPosition _resultsPosition(WidgetTester tester) =>
+    tester.state<ScrollableState>(_resultsScrollable).position;
 
 final _searchField = find.descendant(
   of: find.byType(ProductSearchField),
@@ -179,7 +185,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.grid_view));
     await tester.pump();
     expect(_resultsList, findsNothing);
-    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byType(SliverGrid), findsOneWidget);
     expect(find.byKey(const ValueKey(1)), findsOneWidget);
     expect(
       tester
@@ -191,7 +197,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.view_list));
     await tester.pumpAndSettle();
     expect(_resultsList, findsOneWidget);
-    expect(find.byType(GridView), findsNothing);
+    expect(find.byType(SliverGrid), findsNothing);
     expect(_toggle(tester).tooltip, 'Switch to grid view');
     expect(tester.widget<AppBar>(appBarFinder), same(appBar));
     expect(rebuiltOutsideResults, isEmpty);
@@ -225,23 +231,23 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final list = tester.widget<ListView>(_resultsList);
-    expect(list.childrenDelegate, isA<SliverChildBuilderDelegate>());
+    final list = tester.widget<SliverList>(_resultsList);
+    expect(list.delegate, isA<SliverChildBuilderDelegate>());
     final lastCard = find.byKey(const ValueKey(20));
     expect(lastCard, findsNothing);
     await tester.scrollUntilVisible(
       lastCard,
       350,
-      scrollable: _resultsScrollable(_resultsList),
+      scrollable: _resultsScrollable,
     );
     expect(tester.widget<ProductCard>(lastCard).product, same(products.last));
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byIcon(Icons.grid_view));
     await tester.pumpAndSettle();
-    final gridFinder = find.byType(GridView);
-    final grid = tester.widget<GridView>(gridFinder);
-    expect(grid.childrenDelegate, isA<SliverChildBuilderDelegate>());
+    final gridFinder = find.byType(SliverGrid);
+    final grid = tester.widget<SliverGrid>(gridFinder);
+    expect(grid.delegate, isA<SliverChildBuilderDelegate>());
     expect(grid.gridDelegate, isA<SliverGridDelegateWithMaxCrossAxisExtent>());
 
     void expectColumns(int columns) {
@@ -260,17 +266,14 @@ void main() {
     await tester.scrollUntilVisible(
       lastCard,
       350,
-      scrollable: _resultsScrollable(gridFinder),
+      scrollable: _resultsScrollable,
     );
     expect(
       tester.widget<ProductGridItem>(lastCard).product,
       same(products.last),
     );
 
-    tester
-        .state<ScrollableState>(_resultsScrollable(gridFinder))
-        .position
-        .jumpTo(0);
+    _resultsPosition(tester).jumpTo(0);
     tester.view.physicalSize = const Size(430, 800);
     await tester.pumpAndSettle();
     expectColumns(2);
@@ -303,13 +306,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(_chip(tester, 'All').selected, isFalse);
       expect(_chip(tester, 'Sports').selected, isTrue);
-      expect(repository.requests.last, (query: null, category: 'sports'));
+      expect(repository.requests.last, (
+        skip: 0,
+        query: null,
+        category: 'sports',
+      ));
 
       await tester.tap(find.text('Sports'));
       await tester.pumpAndSettle();
       expect(_chip(tester, 'All').selected, isTrue);
       expect(_chip(tester, 'Sports').selected, isFalse);
-      expect(repository.requests.last, (query: null, category: null));
+      expect(repository.requests.last, (skip: 0, query: null, category: null));
       expect(repository.productCalls, 3);
     },
   );
@@ -343,7 +350,11 @@ void main() {
       expect(tester.element(_resultsList), same(results));
 
       await tester.pump(const Duration(milliseconds: 400));
-      expect(repository.requests.last, (query: 'ball', category: 'sports'));
+      expect(repository.requests.last, (
+        skip: 0,
+        query: 'ball',
+        category: 'sports',
+      ));
       expect(find.text(original.title), findsOneWidget);
       pending.complete(catalogPage([match]));
       await tester.pumpAndSettle();
@@ -368,7 +379,11 @@ void main() {
 
     await _search(tester, 'ball');
     await tester.pumpAndSettle();
-    expect(repository.requests.last, (query: 'ball', category: 'sports'));
+    expect(repository.requests.last, (
+      skip: 0,
+      query: 'ball',
+      category: 'sports',
+    ));
 
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pump();
@@ -377,16 +392,28 @@ void main() {
     expect(_searchController(tester).text, isEmpty);
     expect(find.byTooltip('Clear search'), findsNothing);
     expect(_chip(tester, 'Sports').selected, isTrue);
-    expect(repository.requests.last, (query: null, category: 'sports'));
+    expect(repository.requests.last, (
+      skip: 0,
+      query: null,
+      category: 'sports',
+    ));
 
     await _search(tester, 'foot');
     await tester.pumpAndSettle();
-    expect(repository.requests.last, (query: 'foot', category: 'sports'));
+    expect(repository.requests.last, (
+      skip: 0,
+      query: 'foot',
+      category: 'sports',
+    ));
     await _search(tester, '');
     await tester.pumpAndSettle();
     expect(_searchController(tester).text, isEmpty);
     expect(_chip(tester, 'Sports').selected, isTrue);
-    expect(repository.requests.last, (query: null, category: 'sports'));
+    expect(repository.requests.last, (
+      skip: 0,
+      query: null,
+      category: 'sports',
+    ));
     expect(repository.productCalls, 6);
   });
 
@@ -414,7 +441,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_searchController(tester).text, isEmpty);
       expect(_chip(tester, 'All').selected, isTrue);
-      expect(repository.requests.last, (query: null, category: null));
+      expect(repository.requests.last, (skip: 0, query: null, category: null));
       expect(repository.productCalls, 4);
       expect(find.byType(ProductCard), findsOneWidget);
       expect(find.byType(EmptyView), findsNothing);
@@ -451,7 +478,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ErrorView), findsNothing);
       expect(find.byType(ProductCard), findsOneWidget);
-      expect(repository.requests.last, (query: 'ball', category: 'sports'));
+      expect(repository.requests.last, (
+        skip: 0,
+        query: 'ball',
+        category: 'sports',
+      ));
       expect(repository.productCalls, 4);
       expect(repository.categoryCalls, 1);
     },
@@ -477,6 +508,9 @@ void main() {
       await _search(tester, 'ball');
       await tester.pumpAndSettle();
       final controller = _searchController(tester);
+      final scrollController = tester
+          .widget<CustomScrollView>(_resultsView)
+          .controller!;
       expect(
         tester.widget<TextField>(_searchField).textInputAction,
         TextInputAction.search,
@@ -484,7 +518,7 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.grid_view));
       await tester.pumpAndSettle();
-      expect(find.byType(GridView), findsOneWidget);
+      expect(find.byType(SliverGrid), findsOneWidget);
       expect(_searchController(tester), same(controller));
       expect(controller.text, 'ball');
 
@@ -502,6 +536,206 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
       expect(() => controller.addListener(() {}), throwsFlutterError);
+      expect(() => scrollController.addListener(() {}), throwsFlutterError);
     },
   );
+
+  for (final grid in [false, true]) {
+    testWidgets(
+      'paginates with a full-width footer and retries in ${grid ? 'grid' : 'list'}',
+      (tester) async {
+        final products = List.generate(
+          20,
+          (index) => catalogProduct(id: index + 1),
+        );
+        final nextPage = Completer<ProductPage>();
+        var calls = 0;
+        // The first attempt is held open so a scroll burst overlaps it.
+        final repository = FakeProductRepository(
+          onGetProducts: () async => switch (calls++) {
+            0 => ProductPage(items: products, total: 21, skip: 0, limit: 20),
+            1 => nextPage.future,
+            _ => ProductPage(
+              items: [catalogProduct(id: 21)],
+              total: 21,
+              skip: 20,
+              limit: 20,
+            ),
+          },
+        );
+        await _showPage(tester, repository);
+        await tester.pumpAndSettle();
+        if (grid) {
+          await tester.tap(find.byIcon(Icons.grid_view));
+          await tester.pumpAndSettle();
+        }
+        expect(repository.productCalls, 1);
+        expect(_resultsView, findsOneWidget);
+
+        final lastOriginal = find.byKey(const ValueKey(20));
+        await tester.scrollUntilVisible(
+          lastOriginal,
+          240,
+          scrollable: _resultsScrollable,
+        );
+        final position = _resultsPosition(tester);
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pump();
+        position.jumpTo(position.maxScrollExtent - 10);
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pump();
+
+        final progress = find.byWidgetPredicate(
+          (widget) =>
+              widget is CircularProgressIndicator &&
+              widget.semanticsLabel == 'Loading more products',
+        );
+        expect(progress, findsOneWidget);
+        final footer = tester.renderObject<RenderSliverToBoxAdapter>(
+          find.ancestor(
+            of: progress,
+            matching: find.byType(SliverToBoxAdapter),
+          ),
+        );
+        expect(footer.child!.size.width, tester.getSize(_resultsView).width);
+        expect(lastOriginal, findsOneWidget);
+        expect(repository.requests.map((request) => request.skip), [0, 20]);
+
+        nextPage.completeError(const NetworkFailure());
+        await tester.pumpAndSettle();
+        expect(lastOriginal, findsOneWidget);
+        expect(find.text(const NetworkFailure().message), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pumpAndSettle();
+        expect(repository.productCalls, 2);
+
+        await tester.tap(find.widgetWithText(TextButton, 'Retry'));
+        await tester.pumpAndSettle();
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pumpAndSettle();
+        expect(lastOriginal, findsOneWidget);
+        expect(find.byKey(const ValueKey(21)), findsOneWidget);
+        expect(find.text("You've reached the end"), findsOneWidget);
+        expect(repository.requests.map((request) => request.skip), [0, 20, 20]);
+      },
+    );
+  }
+
+  testWidgets('a short landscape grid loads again after an empty page', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1000, 360);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    var calls = 0;
+    final products = List.generate(5, (index) => catalogProduct(id: index + 1));
+    final repository = FakeProductRepository(
+      onGetProducts: () async => switch (calls++) {
+        0 => ProductPage(items: products, total: 41, skip: 0, limit: 20),
+        1 => ProductPage(items: [], total: 41, skip: 20, limit: 20),
+        _ => ProductPage(
+          items: [catalogProduct(id: 6)],
+          total: 41,
+          skip: 40,
+          limit: 20,
+        ),
+      },
+    );
+    await _showPage(tester, repository);
+    await tester.pumpAndSettle();
+    expect(repository.productCalls, 1);
+
+    await tester.tap(find.byIcon(Icons.grid_view));
+    await tester.pumpAndSettle();
+    expect(repository.requests.map((request) => request.skip), [0, 20, 40]);
+    expect(find.byType(SliverGrid), findsOneWidget);
+    final finalProduct = find.byKey(const ValueKey(6));
+    await tester.scrollUntilVisible(
+      finalProduct,
+      100,
+      scrollable: _resultsScrollable,
+    );
+    expect(finalProduct, findsOneWidget);
+  });
+
+  testWidgets(
+    'pull-to-refresh waits, reports failure, and replaces on success',
+    (tester) async {
+      final failedRefresh = Completer<ProductPage>();
+      final successfulRefresh = Completer<ProductPage>();
+      var calls = 0;
+      final repository = FakeProductRepository(
+        onGetProducts: () async => switch (calls++) {
+          0 || 1 || 2 => catalogPage([catalogProduct()]),
+          3 => failedRefresh.future,
+          _ => successfulRefresh.future,
+        },
+      );
+      await _showPage(tester, repository);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sports'));
+      await tester.pumpAndSettle();
+      await _search(tester, 'ball');
+      await tester.pumpAndSettle();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+
+      Future<void> pullToRefresh() async {
+        await tester.drag(_resultsView, const Offset(0, 350));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.byType(RefreshProgressIndicator), findsOneWidget);
+        expect(find.byKey(const ValueKey(1)), findsOneWidget);
+        expect(repository.requests.last, (
+          skip: 0,
+          query: 'ball',
+          category: 'sports',
+        ));
+      }
+
+      await pullToRefresh();
+      expect(repository.productCalls, 4);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(RefreshProgressIndicator), findsOneWidget);
+      failedRefresh.completeError(const NetworkFailure());
+      await tester.pumpAndSettle();
+      expect(find.byType(RefreshProgressIndicator), findsNothing);
+      expect(find.byKey(const ValueKey(1)), findsOneWidget);
+      expect(
+        find.widgetWithText(SnackBar, const NetworkFailure().message),
+        findsOneWidget,
+      );
+
+      await pullToRefresh();
+      expect(repository.productCalls, 5);
+      successfulRefresh.complete(catalogPage([catalogProduct(id: 2)]));
+      await tester.pumpAndSettle();
+      expect(find.byType(RefreshProgressIndicator), findsNothing);
+      expect(find.byKey(const ValueKey(1)), findsNothing);
+      expect(find.byKey(const ValueKey(2)), findsOneWidget);
+    },
+  );
+
+  testWidgets('an empty catalog can be pulled to refresh', (tester) async {
+    var firstLoad = true;
+    final repository = FakeProductRepository(
+      onGetProducts: () async {
+        if (!firstLoad) return catalogPage([catalogProduct()]);
+        firstLoad = false;
+        return catalogPage([]);
+      },
+    );
+    await _showPage(tester, repository);
+    await tester.pumpAndSettle();
+    expect(find.byType(EmptyView), findsOneWidget);
+
+    await tester.drag(_resultsView, const Offset(0, 350));
+    await tester.pumpAndSettle();
+    expect(repository.requests.map((request) => request.skip), [0, 0]);
+    expect(find.byType(EmptyView), findsNothing);
+    expect(find.byType(ProductCard), findsOneWidget);
+  });
 }

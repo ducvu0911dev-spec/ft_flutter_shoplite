@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 
 import '../../../../core/error/app_failure.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_page.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../../domain/usecases/get_catalog_start.dart';
 import 'product_event.dart';
@@ -15,11 +18,15 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       super(const ProductState()) {
     on<ProductsStarted>(_onStarted, transformer: droppable());
     // Search, category, reset, and retry share the same cancellation scope.
-    on<ProductRefreshEvent>(_onRefresh, transformer: restartable());
+    on<ProductRefreshEvent>(_onFilter, transformer: restartable());
+    on<ProductsNextPageRequested>(_onNextPage, transformer: droppable());
+    on<ProductsRefreshed>(_onRefresh, transformer: restartable());
   }
 
   final ProductRepository _repository;
   final GetCatalogStart _getCatalogStart;
+  Completer<ProductPage?>? _pendingPage;
+  Completer<ProductPage?>? _pendingRefresh;
 
   Future<void> _onStarted(
     ProductsStarted event,
@@ -40,14 +47,10 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       final result = await _getCatalogStart();
       if (emit.isDone) return;
 
-      final products = result.page.items;
       emit(
-        state.copyWith(
-          status: _resultStatus(products),
-          products: products,
-          categories: result.categories,
-          hasLoadedCatalog: true,
-        ),
+        _withFirstPage(
+          result.page,
+        ).copyWith(categories: result.categories, hasLoadedCatalog: true),
       );
     } catch (error) {
       if (emit.isDone) return;
@@ -56,7 +59,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     }
   }
 
-  Future<void> _onRefresh(
+  Future<void> _onFilter(
     ProductRefreshEvent event,
     Emitter<ProductState> emit,
   ) async {
@@ -75,12 +78,19 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       ProductsRetried() => (state.query, state.selectedCategory),
     };
 
+    _invalidatePageRequests();
     emit(
       state.copyWith(
         status: ProductStatus.filtering,
         query: query,
         selectedCategory: category,
         failure: null,
+        hasMore: false,
+        nextSkip: 0,
+        loadMoreStatus: LoadMoreStatus.idle,
+        loadMoreFailure: null,
+        isRefreshing: false,
+        refreshFailure: null,
       ),
     );
 
@@ -90,21 +100,161 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     }
 
     try {
-      final page = await _repository.getProducts(
-        limit: 20,
-        skip: 0,
-        query: query.isEmpty ? null : query,
-        category: category,
-      );
+      final page = await _loadPage(query, category);
       if (emit.isDone) return;
 
-      emit(
-        state.copyWith(status: _resultStatus(page.items), products: page.items),
-      );
+      emit(_withFirstPage(page));
     } catch (error) {
       if (emit.isDone) return;
       _emitFailure(error, emit);
     }
+  }
+
+  Future<void> _onNextPage(
+    ProductsNextPageRequested event,
+    Emitter<ProductState> emit,
+  ) async {
+    if (isClosed || !state.canLoadMore) return;
+
+    final ProductState(:query, :selectedCategory, :nextSkip) = state;
+    final request = _pendingPage = Completer<ProductPage?>();
+    bool isCurrent() =>
+        !emit.isDone &&
+        identical(_pendingPage, request) &&
+        state.query == query &&
+        state.selectedCategory == selectedCategory;
+
+    emit(
+      state.copyWith(
+        loadMoreStatus: LoadMoreStatus.loading,
+        loadMoreFailure: null,
+        refreshFailure: null,
+      ),
+    );
+
+    try {
+      final page = await Future.any<ProductPage?>([
+        _loadPage(query, selectedCategory, skip: nextSkip),
+        request.future,
+      ]);
+      if (page == null || !isCurrent()) return;
+
+      final seenIds = {for (final product in state.products) product.id};
+      final products = [
+        ...state.products,
+        ...page.items.where((product) => seenIds.add(product.id)),
+      ];
+      emit(
+        state.copyWith(
+          products: products,
+          status: _resultStatus(products),
+          hasMore: page.hasMore,
+          nextSkip: page.nextSkip,
+          loadMoreStatus: LoadMoreStatus.idle,
+        ),
+      );
+    } catch (error) {
+      if (!isCurrent()) return;
+      emit(
+        state.copyWith(
+          loadMoreStatus: LoadMoreStatus.failure,
+          loadMoreFailure: _failureFor(error),
+        ),
+      );
+    } finally {
+      if (identical(_pendingPage, request)) _pendingPage = null;
+    }
+  }
+
+  Future<void> _onRefresh(
+    ProductsRefreshed event,
+    Emitter<ProductState> emit,
+  ) async {
+    final completion = event.completion;
+    try {
+      if (isClosed || !state.canRefresh) return;
+
+      _invalidatePageRequests();
+      final request = _pendingRefresh = Completer<ProductPage?>();
+      final ProductState(:query, :selectedCategory, :loadMoreStatus) = state;
+      emit(
+        state.copyWith(
+          isRefreshing: true,
+          refreshFailure: null,
+          loadMoreStatus: loadMoreStatus == LoadMoreStatus.loading
+              ? LoadMoreStatus.idle
+              : loadMoreStatus,
+        ),
+      );
+
+      try {
+        final page = await Future.any<ProductPage?>([
+          _loadPage(query, selectedCategory),
+          request.future,
+        ]);
+        if (page == null ||
+            emit.isDone ||
+            !identical(_pendingRefresh, request)) {
+          return;
+        }
+
+        emit(_withFirstPage(page));
+      } catch (error) {
+        if (emit.isDone || !identical(_pendingRefresh, request)) return;
+        emit(
+          state.copyWith(
+            isRefreshing: false,
+            refreshFailure: _failureFor(error),
+          ),
+        );
+      } finally {
+        if (identical(_pendingRefresh, request)) _pendingRefresh = null;
+      }
+    } finally {
+      if (completion != null && !completion.isCompleted) completion.complete();
+    }
+  }
+
+  Future<ProductPage> _loadPage(
+    String query,
+    String? category, {
+    int skip = 0,
+  }) => _repository.getProducts(
+    limit: ProductPage.defaultLimit,
+    skip: skip,
+    query: query.isEmpty ? null : query,
+    category: category,
+  );
+
+  ProductState _withFirstPage(ProductPage page) {
+    final seenIds = <int>{};
+    final products = page.items
+        .where((product) => seenIds.add(product.id))
+        .toList();
+    return state.copyWith(
+      status: _resultStatus(products),
+      products: products,
+      hasMore: page.hasMore,
+      nextSkip: page.nextSkip,
+      loadMoreStatus: LoadMoreStatus.idle,
+      loadMoreFailure: null,
+      isRefreshing: false,
+      refreshFailure: null,
+    );
+  }
+
+  void _invalidatePageRequests() {
+    // Release the page handler immediately even if the HTTP call is still running.
+    _pendingPage?.complete(null);
+    _pendingPage = null;
+    _pendingRefresh?.complete(null);
+    _pendingRefresh = null;
+  }
+
+  @override
+  Future<void> close() {
+    _invalidatePageRequests();
+    return super.close();
   }
 
   ProductStatus _resultStatus(List<Product> products) =>
@@ -114,8 +264,11 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     emit(
       state.copyWith(
         status: ProductStatus.failure,
-        failure: error is AppFailure ? error : const UnknownFailure(),
+        failure: _failureFor(error),
       ),
     );
   }
+
+  AppFailure _failureFor(Object error) =>
+      error is AppFailure ? error : const UnknownFailure();
 }

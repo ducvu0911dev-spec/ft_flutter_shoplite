@@ -12,7 +12,7 @@ final class ProductRepositoryImpl implements ProductRepository {
 
   @override
   Future<ProductPage> getProducts({
-    int limit = 20,
+    int limit = ProductPage.defaultLimit,
     int skip = 0,
     String? query,
     String? category,

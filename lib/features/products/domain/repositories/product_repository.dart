@@ -8,7 +8,7 @@ abstract interface class ProductRepository {
   /// category filters only the returned search page; total remains the server
   /// search total. Inputs are trimmed and empty strings treated as absent.
   Future<ProductPage> getProducts({
-    int limit = 20,
+    int limit = ProductPage.defaultLimit,
     int skip = 0,
     String? query,
     String? category,

@@ -157,7 +157,7 @@ void main() {
   );
 
   test(
-    'local filtering can empty last search page with hasMore still true',
+    'local filtering can empty the final search page and pagination still ends',
     () async {
       final repo = repository((_) => _json(_page()..['offset'] = 1));
       final page = await repo.getProducts(
@@ -170,7 +170,7 @@ void main() {
       expect(page.total, 2);
       expect(page.skip, 1);
       expect(page.limit, 1);
-      expect(page.hasMore, isTrue);
+      expect(page.hasMore, isFalse);
     },
   );
 

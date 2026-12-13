@@ -8,12 +8,15 @@ final class ProductPage {
     required this.limit,
   }) : items = List.unmodifiable(items);
 
+  static const defaultLimit = 20;
+
   final List<Product> items;
   final int total;
   final int skip;
   final int limit;
 
-  /// Local filtering can make this true even on the last server search page.
-  /// Advance subsequent requests by limit, not by the retained item count.
-  bool get hasMore => skip + items.length < total;
+  int get nextSkip => skip + limit;
+
+  /// Local category filtering can leave fewer items than the server limit.
+  bool get hasMore => nextSkip < total;
 }
