@@ -1,0 +1,107 @@
+SHOP-11 Android verification and Sprint 2 review
+Date: 2026-12-13 (Asia/Ho_Chi_Minh)
+
+Environment
+
+- Flutter 3.35.7 debug APK from lib/main.dart. The live build used
+  API_BASE_URL=http://10.0.2.2:8011/api/v1/.
+- Android 16 (API 36) emulator, portrait at 360 × 800 dp, font scale 1.3.
+- ShopLite backend revision 1b0df59 with a disposable SQLite catalog of
+  45 products. Products are numbered in catalog order so page boundaries
+  are visible. A temporary test harness held selected responses to make
+  loading and a filter race visible. Airplane mode with Wi-Fi and mobile
+  data disabled provided actual offline conditions for page load and refresh.
+
+Live acceptance checks
+
+- Sign-in showed the initial loading state. Both catalog layouts reached
+  product 45 and displayed the end text. Repeated swipes during an active
+  request produced one request at offset 20 and one at offset 40 per
+  layout, both with limit 20. The loading footer spanned both grid columns.
+- Offline paging kept the first page visible and showed Retry in the footer.
+  A tap before connectivity recovered left the footer in place. Once the
+  connection returned, Retry fetched offset 20 and paging continued to
+  offset 40 in the same grid.
+- Pull-to-refresh showed its indicator over the existing grid while the
+  first page was held. The released response replaced 01 Desk Lamp with
+  01 Desk Lamp Updated. A second pull while offline kept the updated card
+  and displayed an error SnackBar.
+- With Sports selected, the Studio search requested offsets 0, 20, and
+  40 and displayed only products 05, 43, and 45. The middle server page
+  contained zero Sports products. Pagination reached the server total
+  and stopped. The nonmatching search displayed the filtered empty state.
+- With the All catalog's offset-20 request held, selecting Laptops loaded
+  that category first. The late All response left only laptops visible.
+
+Automated verification
+
+- Dart format passed for 86 files. flutter analyze reported no issues.
+- flutter test passed with 191 tests and 8 opt-in skips.
+- flutter build apk --debug passed with default settings and with the
+  temporary backend URL. git diff --check passed.
+- Bloc tests check append order, duplicate IDs, repeat scroll events,
+  retry at the same offset, search termination, stale responses, and
+  refresh success and failure. Widget tests check the footer width in
+  both layouts, loading when a landscape grid falls short of the
+  viewport, refresh on an empty catalog, and scroll controller disposal.
+
+Sprint 2 review notes
+
+- What went well. Search and category selection used the same paginated
+  list and grid. Server offsets made a sparse combined search predictable
+  and let the demo confirm where pagination stopped.
+- What slipped. The planned bloc_test helper remains deferred because of
+  the existing SDK and dependency constraint. The Bloc cases use the
+  existing flutter_test setup.
+- Sprint 3 scope. Keep product details separate from SHOP-11. Carry forward
+  the 45-product scenario for regression checks, and leave prefetching,
+  caching, and offline catalog access for the planned later work.
+- The recorded demo is ready for mentor review. PR approval and merge
+  remain pending.
+
+Sprint 2 demo
+
+- docs/demos/shop-11-sprint-2-demo.mp4
+- 77 seconds, 720 × 1600 pixels. The screen recording joins three
+  segments and cuts the wait for network reconnection. The README links
+  individual screenshots for the key states.
+
+Backend request log (Asia/Ho_Chi_Minh)
+
+All product requests below used limit 20. Timestamps show when the
+backend received each GET and when it returned the response.
+Android text input paused after S during the demo. S and Studio are two
+separate searches, each of which traversed offsets 0, 20, and 40 once.
+
+  Scenario         Request                            Offset  Received      HTTP 200
+  Initial load     products                             0    13:59:14.756  13:59:14.762
+  List paging      products                            20    13:59:18.500  13:59:19.266
+  List paging      products                            40    13:59:20.230  13:59:20.231
+  Grid paging      products                            20    13:59:36.589  13:59:37.251
+  Grid paging      products                            40    13:59:38.252  13:59:38.254
+  Online retry     products                            20    14:00:22.143  14:00:22.144
+  Online retry     products                            40    14:00:23.183  14:00:23.184
+  Refresh          products                             0    14:00:31.638  14:00:32.303
+  Combined search  products/search?q=S                  0    14:00:45.049  14:00:45.052
+  Combined search  products/search?q=S                 20    14:00:45.101  14:00:45.103
+  Combined search  products/search?q=S                 40    14:00:45.132  14:00:45.133
+  Combined search  products/search?q=Studio             0    14:00:46.070  14:00:46.071
+  Combined search  products/search?q=Studio            20    14:00:46.194  14:00:46.195
+  Combined search  products/search?q=Studio            40    14:00:46.324  14:00:46.325
+  Empty search     products/search?q=nomatch            0    14:01:08.499  14:01:08.500
+  Filter race      products                            20    14:01:15.995  14:01:16.200
+  Filter race      products/category/laptops            0    14:01:16.085  14:01:16.087
+
+Android Flutter debug log (emulator clock)
+
+The backend saw no requests during the offline page-load and refresh
+gestures. The device sent the following log entries before Wi-Fi was
+available. The premature retry happened while connectivity was still
+recovering. The backend recorded the successful retry above.
+
+  13:59:49.082  HTTP request GET
+  13:59:49.117  HTTP error connectionError status=null
+  13:59:52.973  HTTP request GET
+  13:59:52.977  HTTP error connectionError status=null
+  14:00:35.443  HTTP request GET
+  14:00:35.470  HTTP error connectionError status=null

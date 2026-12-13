@@ -891,6 +891,17 @@ flutter test test/features/products/presentation/bloc/product_bloc_test.dart \
   test/features/products/presentation/pages/product_list_page_test.dart
 ```
 
+### Android verification and Sprint 2 demo
+
+- [Sprint 2 catalog demo](docs/demos/shop-11-sprint-2-demo.mp4)
+- [Android verification, request log, and Sprint 2 review notes](docs/evidence/SHOP-11-verification.txt)
+- [Initial loading](docs/screenshots/shop-11-first-load.png)
+- [List paging](docs/screenshots/shop-11-list-loading.png) and [grid paging](docs/screenshots/shop-11-grid-loading.png)
+- [Offline footer](docs/screenshots/shop-11-offline-footer.png) and [successful retry](docs/screenshots/shop-11-retry-success.png)
+- [Refresh in progress](docs/screenshots/shop-11-refresh-loading.png), [updated results](docs/screenshots/shop-11-refresh-success.png), and [refresh failure](docs/screenshots/shop-11-refresh-offline.png)
+- [Combined search and category](docs/screenshots/shop-11-combined-search.png) and [filtered empty state](docs/screenshots/shop-11-empty.png)
+- [Laptops after the older All response](docs/screenshots/shop-11-filter-race.png)
+
 ## Shared widgets and navigation (SHOP-4)
 
 All shared widget constructors accept `key` and are `const`. Colors and text
