@@ -19,6 +19,7 @@ SHOP-9 adds a list and responsive grid toggle to the product catalog.
 SHOP-10 adds debounced product search and category filters.
 SHOP-11 adds infinite scrolling and pull-to-refresh to the catalog. SHOP-12 adds
 product detail with deep links, an image carousel, and stock feedback.
+SHOP-13 Phase 1 adds the in-memory cart model and quantity rules.
 
 ## Setup and run
 
@@ -112,8 +113,8 @@ lib/
     │                     product_category_chips)
     ├── cart/
     │   ├── data/
-    │   ├── domain/
-    │   └── presentation/
+    │   ├── domain/entities/cart_item.dart
+    │   └── presentation/bloc/ (CartBloc, events, and Freezed state)
     ├── favorites/
     │   ├── data/
     │   ├── domain/
@@ -979,6 +980,27 @@ The image and details appear side by side from 600 dp. Zero stock disables
 See the [Android captures](docs/screenshots/shop-12/) and
 [verification notes](docs/evidence/SHOP-12-verification.txt).
 
+### Cart rules (SHOP-13 Phase 1)
+
+The cart uses immutable in-memory state and existing catalog product data.
+Adding the same product increases its quantity by one up to the stock limit.
+Decrementing from one removes the line. The cart can also remove a line
+directly or clear all lines. The item count sums quantities across lines.
+Prices are rounded once to hundredths of a currency unit. Line totals and the
+grand total are calculated in integer hundredths, so three units at 9.99 total
+29.97.
+
+The shared cart will retain its contents on logout and reset when the app
+restarts. The cart screen and shared provider are part of Phase 2. The product
+detail action and badge are part of Phase 3.
+
+```sh
+flutter test test/features/cart/presentation/bloc/cart_bloc_test.dart
+```
+
+The tests assert the Bloc's emitted states directly with `flutter_test` because
+of the `bloc_test` dependency conflict documented in SHOP-6.
+
 ### Showcase and verification
 
 Run `flutter run` in debug mode, sign in, then use the **Open widget showcase**
@@ -1047,7 +1069,8 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- Cart, favorites, checkout, and settings remain empty architecture folders.
+- The cart screen is planned for SHOP-13 Phase 2. Favorites, checkout, and
+  settings remain empty architecture folders.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
 - Jira backlog creation, repository branch protection, mentor approval, and PR
