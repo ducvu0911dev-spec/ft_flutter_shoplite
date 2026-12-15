@@ -114,7 +114,7 @@ lib/
     │                     product_category_chips)
     ├── cart/
     │   ├── data/
-    │   ├── domain/entities/cart_item.dart
+    │   ├── domain/ (CartItem and CartRepository)
     │   └── presentation/
     │       ├── bloc/ (CartBloc, events, and Freezed state)
     │       ├── pages/cart_page.dart
@@ -1020,6 +1020,25 @@ of the `bloc_test` dependency conflict documented in SHOP-6.
 
 - [Android cart walkthrough](docs/screenshots/shop-13/)
 - [Verification notes](docs/evidence/SHOP-13-verification.txt)
+
+### Local cart storage (SHOP-14 Phase 1)
+
+`CartRepository` exposes `loadCart()` and `saveCart(items)` as pure Dart
+operations. The Hive data source receives an opened `cart` box. It stores the
+whole cart under one key, `snapshot`, as a JSON string with `schemaVersion: 1`
+and an `items` array. Prices use integer hundredths so the restored line totals
+use the same arithmetic as the in-memory cart.
+
+A missing snapshot loads as an empty cart. Invalid JSON, invalid item fields,
+or an unsupported schema version cause the data source to delete the snapshot
+and return an empty cart. The app connects this storage to startup and cart
+events in Phase 2.
+
+The project pins `hive` 2.2.3 and `hive_flutter` 1.1.0. Both are their
+packages' latest stable releases on pub.dev and were published several years
+ago. Mentor discussion of Hive's maintenance status is pending.
+[Hive release history](https://pub.dev/packages/hive/versions) ·
+[Hive Flutter release history](https://pub.dev/packages/hive_flutter/versions)
 
 ### Showcase and verification
 

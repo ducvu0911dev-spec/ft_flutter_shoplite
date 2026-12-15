@@ -1,16 +1,16 @@
 import '../../../products/domain/entities/product.dart';
 
 final class CartItem {
-  const CartItem._({
+  const CartItem({
     required this.productId,
     required this.title,
     required this.thumbnail,
-    required int unitPriceInHundredths,
+    required this.unitPriceInHundredths,
     required this.quantity,
     required this.stockLimit,
-  }) : _unitPriceInHundredths = unitPriceInHundredths;
+  });
 
-  factory CartItem.fromProduct(Product product) => CartItem._(
+  factory CartItem.fromProduct(Product product) => CartItem(
     productId: product.id,
     title: product.title,
     thumbnail: product.thumbnail,
@@ -23,19 +23,19 @@ final class CartItem {
   final int productId;
   final String title;
   final String thumbnail;
-  final int _unitPriceInHundredths;
+  final int unitPriceInHundredths;
   final int quantity;
   final int stockLimit;
 
-  double get unitPrice => _unitPriceInHundredths / 100;
-  int get lineTotalInHundredths => _unitPriceInHundredths * quantity;
+  double get unitPrice => unitPriceInHundredths / 100;
+  int get lineTotalInHundredths => unitPriceInHundredths * quantity;
   double get lineTotal => lineTotalInHundredths / 100;
 
-  CartItem withQuantity(int quantity) => CartItem._(
+  CartItem withQuantity(int quantity) => CartItem(
     productId: productId,
     title: title,
     thumbnail: thumbnail,
-    unitPriceInHundredths: _unitPriceInHundredths,
+    unitPriceInHundredths: unitPriceInHundredths,
     quantity: quantity,
     stockLimit: stockLimit,
   );
