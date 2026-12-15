@@ -13,6 +13,7 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CartState {
+  CartStatus get status;
   List<CartItem> get items;
 
   @override
@@ -20,15 +21,19 @@ mixin _$CartState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CartState &&
+            (identical(other.status, status) || other.status == status) &&
             const DeepCollectionEquality().equals(other.items, items));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(items));
+  int get hashCode => Object.hash(
+    runtimeType,
+    status,
+    const DeepCollectionEquality().hash(items),
+  );
 
   @override
   String toString() {
-    return 'CartState(items: $items)';
+    return 'CartState(status: $status, items: $items)';
   }
 }

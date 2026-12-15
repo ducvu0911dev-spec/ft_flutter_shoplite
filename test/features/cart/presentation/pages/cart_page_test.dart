@@ -9,6 +9,7 @@ import 'package:shoplite/features/cart/presentation/pages/cart_page.dart';
 import 'package:shoplite/features/cart/presentation/widgets/cart_item_tile.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_thumbnail.dart';
 
+import '../../../../support/fake_cart_repository.dart';
 import '../../../../support/fake_product_repository.dart';
 
 void main() {
@@ -17,7 +18,8 @@ void main() {
   ) async {
     await tester.binding.setSurfaceSize(const Size(320, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final cart = CartBloc()
+    final cart = CartBloc(repository: FakeCartRepository())
+      ..add(const CartStarted())
       ..add(CartItemAdded(catalogProduct(price: 250000)))
       ..add(
         CartItemAdded(

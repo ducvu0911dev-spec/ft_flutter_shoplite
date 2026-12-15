@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 import 'app_dependencies.dart';
 import 'core/router/app_router.dart';
@@ -16,19 +17,27 @@ import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event.dart';
 import 'features/auth/presentation/bloc/auth_state.dart';
 import 'features/auth/presentation/pages/login_page.dart';
+import 'features/cart/data/datasources/cart_local_data_source.dart';
+import 'features/cart/data/repositories/cart_repository_impl.dart';
+import 'features/cart/domain/repositories/cart_repository.dart';
 import 'features/cart/presentation/bloc/cart_bloc.dart';
+import 'features/cart/presentation/bloc/cart_event.dart';
 import 'features/cart/presentation/pages/cart_page.dart';
 import 'features/products/domain/repositories/product_repository.dart';
 import 'features/products/presentation/pages/product_detail_page.dart';
 import 'features/products/presentation/pages/product_list_page.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  final cartBox = await Hive.openBox<String>(CartLocalDataSource.boxName);
+  final cartRepository = CartRepositoryImpl(CartLocalDataSource(cartBox));
   final dependencies = AppDependencies.create();
   runApp(
     ShopLiteApp(
       authRepository: dependencies.authRepository,
       productRepository: dependencies.productRepository,
+      cartRepository: cartRepository,
     ),
   );
 }
@@ -38,11 +47,13 @@ class ShopLiteApp extends StatefulWidget {
     super.key,
     required this.authRepository,
     required this.productRepository,
+    required this.cartRepository,
     this.initialLocation = AppRoutes.home,
   });
 
   final AuthRepository authRepository;
   final ProductRepository productRepository;
+  final CartRepository cartRepository;
   final String initialLocation;
 
   @override
@@ -52,6 +63,7 @@ class ShopLiteApp extends StatefulWidget {
 class _ShopLiteAppState extends State<ShopLiteApp> {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   late final AuthBloc _authBloc;
+  late final CartBloc _cartBloc;
   late final RouterRefreshNotifier _routerRefresh;
   late final GoRouter _router;
 
@@ -59,6 +71,7 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
   void initState() {
     super.initState();
     _authBloc = AuthBloc(repository: widget.authRepository);
+    _cartBloc = CartBloc(repository: widget.cartRepository);
     _routerRefresh = RouterRefreshNotifier(_authBloc.stream);
     _router = createAppRouter(
       authStatus: () {
@@ -89,6 +102,7 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
       initialLocation: widget.initialLocation,
     );
     _authBloc.add(const AuthStarted());
+    _cartBloc.add(const CartStarted());
   }
 
   @override
@@ -96,6 +110,7 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
     _router.dispose();
     _routerRefresh.dispose();
     unawaited(_authBloc.close());
+    unawaited(_cartBloc.close());
     super.dispose();
   }
 
@@ -104,7 +119,7 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _authBloc),
-        BlocProvider(create: (_) => CartBloc()),
+        BlocProvider.value(value: _cartBloc),
       ],
       child: BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>

@@ -20,7 +20,8 @@ SHOP-10 adds debounced product search and category filters.
 SHOP-11 adds infinite scrolling and pull-to-refresh to the catalog. SHOP-12 adds
 product detail with deep links, an image carousel, and stock feedback.
 SHOP-13 adds the in-memory cart, an authenticated cart screen, and a live
-cart badge on the product list and detail screens.
+cart badge on the product list and detail screens. SHOP-14 adds local cart
+storage and restores the cart at launch.
 
 ## Setup and run
 
@@ -993,8 +994,8 @@ Prices are rounded once to hundredths of a currency unit. Line totals and the
 grand total are calculated in integer hundredths, so three units at 9.99 total
 29.97.
 
-One `CartBloc` above `MaterialApp.router` shares the cart across screens. Its
-contents survive logout and reset when the app restarts.
+One `CartBloc` above `MaterialApp.router` shares the cart across screens.
+Its contents survive logout and login.
 
 The `/cart` route is nested under `/` and redirects to `/login` when logged out.
 Opening the cart with `context.push(AppRoutes.cart)` keeps the previous screen
@@ -1021,7 +1022,7 @@ of the `bloc_test` dependency conflict documented in SHOP-6.
 - [Android cart walkthrough](docs/screenshots/shop-13/)
 - [Verification notes](docs/evidence/SHOP-13-verification.txt)
 
-### Local cart storage (SHOP-14 Phase 1)
+### Local cart storage (SHOP-14)
 
 `CartRepository` exposes `loadCart()` and `saveCart(items)` as pure Dart
 operations. The Hive data source receives an opened `cart` box. It stores the
@@ -1031,8 +1032,20 @@ use the same arithmetic as the in-memory cart.
 
 A missing snapshot loads as an empty cart. Invalid JSON, invalid item fields,
 or an unsupported schema version cause the data source to delete the snapshot
-and return an empty cart. The app connects this storage to startup and cart
-events in Phase 2.
+and return an empty cart.
+
+`main()` initializes Hive and opens the cart box once before `runApp()`.
+The app dispatches `CartStarted` alongside `AuthStarted` and restores the
+cart locally for every session. The cart shows a loading view until restore
+finishes. The Bloc handles restore and mutations in one sequential queue.
+Each change appears after its save succeeds. If a save fails, the previous
+cart stays visible and the failure is logged in debug builds.
+
+Storage tests reopen a real Hive box after each mutation and after ten queued
+increments. Bloc and widget tests cover pending restore, failed saves, badge
+updates, and cart retention across logout and login. The Bloc tests use
+`flutter_test` stream assertions because of the `bloc_test` dependency
+conflict documented in SHOP-6.
 
 The project pins `hive` 2.2.3 and `hive_flutter` 1.1.0. Both are their
 packages' latest stable releases on pub.dev and were published several years

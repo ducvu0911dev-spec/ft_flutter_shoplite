@@ -6,6 +6,7 @@ import '../../../../core/formatting/vnd_price.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_view.dart';
+import '../../../../core/widgets/loading_view.dart';
 import '../bloc/cart_bloc.dart';
 import '../bloc/cart_state.dart';
 import '../widgets/cart_item_tile.dart';
@@ -24,6 +25,9 @@ class CartPage extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 720),
             child: BlocBuilder<CartBloc, CartState>(
               builder: (context, state) {
+                if (state.status == CartStatus.loading) {
+                  return const LoadingView(message: 'Loading cart…');
+                }
                 if (state.items.isEmpty) {
                   return EmptyView(
                     icon: Icons.shopping_cart_outlined,

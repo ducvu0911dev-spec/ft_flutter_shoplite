@@ -148,8 +148,9 @@ class _AddToCartButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<CartBloc, CartState>(
       listenWhen: (previous, current) =>
+          previous.status == CartStatus.ready &&
           (current.itemForProduct(product.id)?.quantity ?? 0) >
-          (previous.itemForProduct(product.id)?.quantity ?? 0),
+              (previous.itemForProduct(product.id)?.quantity ?? 0),
       listener: (context, state) {
         if (ModalRoute.isCurrentOf(context) != true) return;
         final messenger = ScaffoldMessenger.of(context);
@@ -171,12 +172,14 @@ class _AddToCartButton extends StatelessWidget {
           );
       },
       buildWhen: (previous, current) =>
+          previous.status != current.status ||
           previous.itemForProduct(product.id) !=
-          current.itemForProduct(product.id),
+              current.itemForProduct(product.id),
       builder: (context, state) {
         final item = state.itemForProduct(product.id);
         final quantity = item?.quantity ?? 0;
         final canAdd =
+            state.status == CartStatus.ready &&
             quantity < product.stock &&
             quantity < (item?.stockLimit ?? product.stock);
         return AppButton(

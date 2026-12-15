@@ -5,6 +5,7 @@ import 'package:shoplite/features/products/presentation/pages/product_list_page.
 import 'package:shoplite/main.dart';
 
 import 'support/fake_auth_repository.dart';
+import 'support/fake_cart_repository.dart';
 import 'support/fake_product_repository.dart';
 
 void main() {
@@ -18,7 +19,11 @@ void main() {
     final repository = FakeAuthRepository(user: authTestUser);
     final products = FakeProductRepository();
     await tester.pumpWidget(
-      ShopLiteApp(authRepository: repository, productRepository: products),
+      ShopLiteApp(
+        authRepository: repository,
+        productRepository: products,
+        cartRepository: FakeCartRepository(),
+      ),
     );
     await tester.pumpAndSettle();
 
