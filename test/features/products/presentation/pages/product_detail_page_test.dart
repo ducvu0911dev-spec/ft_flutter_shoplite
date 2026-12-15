@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/core/widgets/app_button.dart';
 import 'package:shoplite/core/widgets/loading_view.dart';
+import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:shoplite/features/products/domain/entities/product.dart';
 import 'package:shoplite/features/products/presentation/pages/product_detail_page.dart';
 import 'package:shoplite/features/products/presentation/widgets/image_carousel.dart';
@@ -30,14 +32,17 @@ Product _product(int stock) => Product(
 
 Future<void> _show(WidgetTester tester, FakeProductRepository repository) =>
     tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(1.3)),
-          child: child!,
+      BlocProvider(
+        create: (_) => CartBloc(),
+        child: MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(1.3)),
+            child: child!,
+          ),
+          home: ProductDetailPage(id: 1, repository: repository),
         ),
-        home: ProductDetailPage(id: 1, repository: repository),
       ),
     );
 
@@ -82,11 +87,6 @@ void main() {
         find.widgetWithText(AppButton, 'Add to cart'),
       );
       expect(button.onPressed, stock == 0 ? isNull : isNotNull);
-      if (stock > 0) {
-        await tester.tap(find.widgetWithText(AppButton, 'Add to cart'));
-        await tester.pumpAndSettle();
-        expect(find.text('Cart is coming soon'), findsOneWidget);
-      }
     });
   }
 

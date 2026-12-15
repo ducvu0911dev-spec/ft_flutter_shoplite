@@ -4,6 +4,8 @@ abstract final class AppRoutes {
   static const splash = '/splash';
   static const _productSegment = 'product';
   static const productDetail = '$_productSegment/:id';
+  static const cartSegment = 'cart';
+  static const cart = '/$cartSegment';
 
   static String productPath(int id) => '/$_productSegment/$id';
 

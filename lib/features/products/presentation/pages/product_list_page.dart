@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
+import '../../../cart/presentation/widgets/cart_badge_button.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../bloc/product_bloc.dart';
 import '../bloc/product_event.dart';
@@ -48,6 +49,7 @@ class ProductListPage extends StatelessWidget {
           title: const Text('ShopLite'),
           actions: [
             const _ViewModeToggle(),
+            const CartBadgeButton(),
             if (onOpenShowcase != null)
               IconButton(
                 tooltip: 'Open widget showcase',

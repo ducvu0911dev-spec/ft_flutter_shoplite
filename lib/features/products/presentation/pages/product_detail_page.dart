@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/error/app_failure.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
+import '../../../cart/presentation/bloc/cart_bloc.dart';
+import '../../../cart/presentation/bloc/cart_event.dart';
+import '../../../cart/presentation/bloc/cart_state.dart';
+import '../../../cart/presentation/widgets/cart_badge_button.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../cubit/product_detail_cubit.dart';
@@ -23,7 +29,10 @@ class ProductDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Product details')),
+      appBar: AppBar(
+        title: const Text('Product details'),
+        actions: const [CartBadgeButton()],
+      ),
       body: SafeArea(
         top: false,
         child: BlocProvider(
@@ -124,17 +133,61 @@ class _ProductInfo extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        AppButton(
-          label: 'Add to cart',
-          onPressed: product.stock == 0
-              ? null
-              : () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Cart is coming soon')),
-                ),
-        ),
+        _AddToCartButton(product: product),
         const SizedBox(height: 20),
         Text(product.description, style: theme.textTheme.bodyLarge),
       ],
+    );
+  }
+}
+
+class _AddToCartButton extends StatelessWidget {
+  const _AddToCartButton({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<CartBloc, CartState>(
+      listenWhen: (previous, current) =>
+          (current.itemForProduct(product.id)?.quantity ?? 0) >
+          (previous.itemForProduct(product.id)?.quantity ?? 0),
+      listener: (context, state) {
+        if (ModalRoute.isCurrentOf(context) != true) return;
+        final messenger = ScaffoldMessenger.of(context);
+        final router = GoRouter.of(context);
+        messenger
+          ..removeCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: const Text('Added to cart'),
+              action: SnackBarAction(
+                label: 'View cart',
+                onPressed: () {
+                  if (router.state.uri.path != AppRoutes.cart) {
+                    router.push(AppRoutes.cart);
+                  }
+                },
+              ),
+            ),
+          );
+      },
+      buildWhen: (previous, current) =>
+          previous.itemForProduct(product.id) !=
+          current.itemForProduct(product.id),
+      builder: (context, state) {
+        final item = state.itemForProduct(product.id);
+        final quantity = item?.quantity ?? 0;
+        final canAdd =
+            quantity < product.stock &&
+            quantity < (item?.stockLimit ?? product.stock);
+        return AppButton(
+          label: quantity == 0 ? 'Add to cart' : 'In cart ($quantity)',
+          onPressed: canAdd
+              ? () => context.read<CartBloc>().add(CartItemAdded(product))
+              : null,
+        );
+      },
     );
   }
 }

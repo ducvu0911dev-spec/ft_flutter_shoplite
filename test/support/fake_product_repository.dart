@@ -48,14 +48,19 @@ final class FakeProductRepository implements ProductRepository {
 ProductPage catalogPage(List<Product> items) =>
     ProductPage(items: items, total: items.length, skip: 0, limit: 20);
 
-Product catalogProduct({int id = 1, String title = 'Football'}) => Product(
+Product catalogProduct({
+  int id = 1,
+  String title = 'Football',
+  double price = 250000,
+  int stock = 3,
+}) => Product(
   id: id,
   title: title,
   description: 'Size 5',
   category: 'sports',
-  price: 250000,
+  price: price,
   rating: 4.5,
-  stock: 3,
+  stock: stock,
   thumbnail: 'https://example.invalid/catalog/$id.jpg',
   imageUrls: const [],
 );

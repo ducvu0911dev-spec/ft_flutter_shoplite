@@ -16,6 +16,8 @@ import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event.dart';
 import 'features/auth/presentation/bloc/auth_state.dart';
 import 'features/auth/presentation/pages/login_page.dart';
+import 'features/cart/presentation/bloc/cart_bloc.dart';
+import 'features/cart/presentation/pages/cart_page.dart';
 import 'features/products/domain/repositories/product_repository.dart';
 import 'features/products/presentation/pages/product_detail_page.dart';
 import 'features/products/presentation/pages/product_list_page.dart';
@@ -82,6 +84,7 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
         id: id,
         repository: widget.productRepository,
       ),
+      cartBuilder: (context, state) => const CartPage(),
       loginBuilder: (context, state) => const LoginPage(),
       initialLocation: widget.initialLocation,
     );
@@ -98,8 +101,11 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _authBloc,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _authBloc),
+        BlocProvider(create: (_) => CartBloc()),
+      ],
       child: BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>
             (current.failure != null &&

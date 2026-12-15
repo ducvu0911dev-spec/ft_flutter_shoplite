@@ -1,0 +1,36 @@
+SHOP-13 cart verification
+
+Automated checks
+- Updated Dart files passed the format check and flutter analyze was clean.
+- flutter test passed 224 tests with 8 opt-in tests skipped.
+- Direct Bloc tests cover repeated adds, stock limits, decrement to removal,
+  explicit removal, clearing, summed quantities, and immutable snapshots.
+- Cart widget tests verify disabled Checkout, stock controls, removal and
+  two-decimal totals. The fractional test fixture verifies 3 × 9.99 = 29.97.
+- App tests cover the logged-out /cart redirect, cart retention after logout,
+  badge and SnackBar navigation, Back to detail without a reload, and Browse
+  products returning to the catalog.
+- The catalog widget test moves from 99 units to 100 across two product IDs.
+  Flutter's debugOnRebuildDirtyWidget callback observes two badge-selector
+  rebuilds and zero rebuilds of ProductListPage, AppBar, its title, product
+  cards, or the catalog scroll view. It also checks the badge hides at zero.
+
+Android walkthrough
+- Android 16 (API 36) emulator at 1.3× font scale, debug APK, and a local
+  ShopLite backend with a disposable database. Demo product 7001 used stock
+  of three and a unit price of 9990 VND.
+- 01-added-from-detail.png shows the confirmation, In cart (1), and badge 1.
+- The View cart action opened the cart. Increasing twice reached stock 3,
+  disabled the plus button, and showed a total of 29970.00 VND in
+  02-cart-at-stock-limit.png.
+- Back showed the disabled In cart (3) button and badge 3 without reopening
+  the product, captured in 03-detail-at-stock-limit.png.
+- Reopening the cart and decrementing showed one remaining unit and then the
+  empty state in 04-before-removal.png and 05-empty-after-removal.png. Browse
+  products returned to the catalog with the cart icon available.
+- All five screenshots are in docs/screenshots/shop-13/.
+
+Photo credit
+- A desk lamp by AirbusA330772673, Wikimedia Commons, CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:A_desk_lamp.jpg
+  https://creativecommons.org/licenses/by-sa/4.0/

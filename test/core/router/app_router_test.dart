@@ -9,6 +9,7 @@ import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/core/router/app_router.dart';
 import 'package:shoplite/core/router/app_routes.dart';
 import 'package:shoplite/core/router/auth_route_guard.dart';
+import 'package:shoplite/core/widgets/app_button.dart';
 import 'package:shoplite/core/widgets/error_view.dart';
 import 'package:shoplite/core/widgets/loading_view.dart';
 import 'package:shoplite/core/widgets/splash_page.dart';
@@ -17,6 +18,9 @@ import 'package:shoplite/features/auth/domain/entities/auth_user.dart';
 import 'package:shoplite/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:shoplite/features/auth/presentation/bloc/auth_event.dart';
 import 'package:shoplite/features/auth/presentation/pages/login_page.dart';
+import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:shoplite/features/cart/presentation/bloc/cart_event.dart';
+import 'package:shoplite/features/cart/presentation/pages/cart_page.dart';
 import 'package:shoplite/features/products/domain/entities/product_page.dart';
 import 'package:shoplite/features/products/presentation/pages/product_detail_page.dart';
 import 'package:shoplite/features/products/presentation/pages/product_list_page.dart';
@@ -451,6 +455,156 @@ void main() {
     expect(pages.detailRequests, [1]);
   });
 
+  testWidgets('cart deep link requires an authenticated session', (
+    tester,
+  ) async {
+    await _showApp(tester, FakeAuthRepository(), location: AppRoutes.cart);
+
+    final router = _router(tester);
+    expect(router.state.uri.path, AppRoutes.login);
+    expect(find.byType(CartPage), findsNothing);
+    expect(router.canPop(), isFalse);
+  });
+
+  testWidgets('cart deep link survives authenticated startup and can go back', (
+    tester,
+  ) async {
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      location: AppRoutes.cart,
+    );
+
+    final router = _router(tester);
+    expect(router.state.uri.path, AppRoutes.cart);
+    expect(find.byType(CartPage), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductListPage), findsOneWidget);
+    expect(router.state.uri.path, AppRoutes.home);
+  });
+
+  testWidgets('cart push pops to detail and Browse products goes to the list', (
+    tester,
+  ) async {
+    final products = FakeProductRepository(
+      onGetProductById: (id) async => catalogProduct(id: id),
+    );
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      location: AppRoutes.productPath(1),
+      products: products,
+    );
+
+    final router = _router(tester);
+    unawaited(router.push<void>(AppRoutes.cart));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductDetailPage), findsOneWidget);
+    expect(router.state.uri.path, AppRoutes.productPath(1));
+    expect(products.detailRequests, [1]);
+
+    unawaited(router.push<void>(AppRoutes.cart));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Browse products'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductListPage), findsOneWidget);
+    expect(router.state.uri.path, AppRoutes.home);
+  });
+
+  testWidgets('the app shares a cart across routes and keeps it on logout', (
+    tester,
+  ) async {
+    await _showApp(tester, FakeAuthRepository(user: authTestUser));
+    final router = _router(tester);
+    final cart = tester.element(find.byType(ProductListPage)).read<CartBloc>();
+    cart.add(CartItemAdded(catalogProduct()));
+
+    unawaited(router.push<void>(AppRoutes.cart));
+    await tester.pumpAndSettle();
+    expect(tester.element(find.byType(CartPage)).read<CartBloc>(), same(cart));
+    expect(find.text('1 item'), findsOneWidget);
+    await tester.tap(find.byTooltip('Increase quantity'));
+    await tester.pumpAndSettle();
+    expect(cart.state.totalQuantity, 2);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AppRoutes.home);
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+    await _login(tester);
+    unawaited(router.push<void>(AppRoutes.cart));
+    await tester.pumpAndSettle();
+    expect(find.text('2 items'), findsOneWidget);
+  });
+
+  testWidgets('catalog and detail share the live badge and cart quantities', (
+    tester,
+  ) async {
+    final product = catalogProduct(stock: 3, price: 9.99);
+    final products = FakeProductRepository(
+      onGetProducts: () async => catalogPage([product]),
+      onGetProductById: (_) async => product,
+    );
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      products: products,
+    );
+
+    final badge = find.byType(Badge);
+    Finder badgeCount(String count) =>
+        find.descendant(of: badge, matching: find.text(count));
+    expect(tester.widget<Badge>(badge).isLabelVisible, isFalse);
+    await tester.tap(find.byType(ProductCard));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add to cart'));
+    await tester.pumpAndSettle();
+    expect(find.text('In cart (1)'), findsOneWidget);
+    expect(badgeCount('1'), findsOneWidget);
+    expect(find.text('Added to cart'), findsOneWidget);
+
+    await tester.tap(find.text('In cart (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('In cart (2)'), findsOneWidget);
+    expect(badgeCount('2'), findsOneWidget);
+    expect(find.text('Added to cart'), findsOneWidget);
+    await tester.tap(find.text('View cart'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CartPage), findsOneWidget);
+    expect(find.text('Total 19.98 ₫'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Increase quantity'));
+    await tester.pumpAndSettle();
+    expect(find.text('Total 29.97 ₫'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    final cappedButton = find.widgetWithText(AppButton, 'In cart (3)');
+    expect(tester.widget<AppButton>(cappedButton).onPressed, isNull);
+    expect(badgeCount('3'), findsOneWidget);
+    expect(find.text('Added to cart'), findsNothing);
+    expect(products.detailRequests, [product.id]);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(badgeCount('3'), findsOneWidget);
+    await tester.tap(find.byTooltip('Open cart'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CartPage), findsOneWidget);
+    await tester.tap(find.byTooltip('Remove item'));
+    await tester.pumpAndSettle();
+    expect(find.text('Browse products'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Badge>(badge).isLabelVisible, isFalse);
+    expect(products.productCalls, 1);
+  });
+
   test('showcase route is registered only in debug mode', () {
     final notifier = ChangeNotifier();
     final router = createAppRouter(
@@ -458,6 +612,7 @@ void main() {
       refreshListenable: notifier,
       homeBuilder: (context, state) => const SizedBox(),
       loginBuilder: (context, state) => const SizedBox(),
+      cartBuilder: (context, state) => const SizedBox(),
       productDetailBuilder: (context, id) => const SizedBox(),
     );
     addTearDown(router.dispose);
