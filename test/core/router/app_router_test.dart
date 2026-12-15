@@ -545,7 +545,7 @@ void main() {
   testWidgets('catalog and detail share the live badge and cart quantities', (
     tester,
   ) async {
-    final product = catalogProduct(stock: 3, price: 9.99);
+    final product = catalogProduct(stock: 3);
     final products = FakeProductRepository(
       onGetProducts: () async => catalogPage([product]),
       onGetProductById: (_) async => product,
@@ -577,11 +577,11 @@ void main() {
     await tester.tap(find.text('View cart'));
     await tester.pumpAndSettle();
     expect(find.byType(CartPage), findsOneWidget);
-    expect(find.text('Total 19.98 ₫'), findsOneWidget);
+    expect(find.text('Total 500.000 ₫'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Increase quantity'));
     await tester.pumpAndSettle();
-    expect(find.text('Total 29.97 ₫'), findsOneWidget);
+    expect(find.text('Total 750.000 ₫'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     final cappedButton = find.widgetWithText(AppButton, 'In cart (3)');

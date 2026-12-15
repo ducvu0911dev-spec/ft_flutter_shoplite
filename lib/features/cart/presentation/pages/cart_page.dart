@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/formatting/vnd_price.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_view.dart';
@@ -87,7 +88,7 @@ class _CartSummary extends StatelessWidget {
             children: [
               Text(totalQuantity == 1 ? '1 item' : '$totalQuantity items'),
               Text(
-                'Total ${grandTotal.toStringAsFixed(2)} ₫',
+                'Total ${formatVnd(grandTotal)}',
                 style: textTheme.titleMedium,
               ),
             ],

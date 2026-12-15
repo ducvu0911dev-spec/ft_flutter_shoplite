@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/formatting/vnd_price.dart';
+
 class ProductPriceRating extends StatelessWidget {
   const ProductPriceRating({
     super.key,
@@ -21,7 +23,7 @@ class ProductPriceRating extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '\$${price.toStringAsFixed(2)}',
+          formatVnd(price),
           style: theme.textTheme.titleSmall,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

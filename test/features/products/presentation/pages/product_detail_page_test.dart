@@ -63,6 +63,7 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('Adjustable desk lamp'), findsOneWidget);
+    expect(find.text('250.000 ₫'), findsOneWidget);
     expect(repository.detailRequests, [1, 1]);
   });
 

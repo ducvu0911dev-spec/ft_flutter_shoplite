@@ -18,9 +18,11 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(320, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final cart = CartBloc()
-      ..add(CartItemAdded(catalogProduct(price: 9.99)))
+      ..add(CartItemAdded(catalogProduct(price: 250000)))
       ..add(
-        CartItemAdded(catalogProduct(id: 2, title: 'Tennis ball', price: 5)),
+        CartItemAdded(
+          catalogProduct(id: 2, title: 'Tennis ball', price: 50000),
+        ),
       );
     addTearDown(cart.close);
     await tester.pumpWidget(
@@ -53,9 +55,9 @@ void main() {
 
     expect(tester.widget(football), isA<CartItemTile>());
     expect(find.byType(ProductThumbnail), findsNWidgets(2));
-    expect(find.text('9.99 ₫ each'), findsOneWidget);
+    expect(find.text('250.000 ₫ each'), findsOneWidget);
     expect(find.text('2 items'), findsOneWidget);
-    expect(find.text('Total 14.99 ₫'), findsOneWidget);
+    expect(find.text('Total 300.000 ₫'), findsOneWidget);
     expect(
       tester
           .widget<FilledButton>(find.widgetWithText(FilledButton, 'Checkout'))
@@ -68,25 +70,25 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(tester.widget<IconButton>(increase).onPressed, isNull);
-    expect(find.text('29.97 ₫'), findsOneWidget);
-    expect(find.text('Total 34.97 ₫'), findsOneWidget);
+    expect(find.text('750.000 ₫'), findsOneWidget);
+    expect(find.text('Total 800.000 ₫'), findsOneWidget);
     expect(find.text('4 items'), findsOneWidget);
 
     await tester.tap(decrease);
     await tester.pumpAndSettle();
     expect(tester.widget<IconButton>(increase).onPressed, isNotNull);
-    expect(find.text('19.98 ₫'), findsOneWidget);
-    expect(find.text('Total 24.98 ₫'), findsOneWidget);
+    expect(find.text('500.000 ₫'), findsOneWidget);
+    expect(find.text('Total 550.000 ₫'), findsOneWidget);
 
     await tester.tap(button(tennisBall, 'Remove item'));
     await tester.pumpAndSettle();
     expect(tennisBall, findsNothing);
-    expect(find.text('Total 19.98 ₫'), findsOneWidget);
+    expect(find.text('Total 500.000 ₫'), findsOneWidget);
 
     await tester.tap(decrease);
     await tester.pumpAndSettle();
     expect(find.text('1 item'), findsOneWidget);
-    expect(find.text('Total 9.99 ₫'), findsOneWidget);
+    expect(find.text('Total 250.000 ₫'), findsOneWidget);
     await tester.tap(decrease);
     await tester.pumpAndSettle();
     expect(football, findsNothing);

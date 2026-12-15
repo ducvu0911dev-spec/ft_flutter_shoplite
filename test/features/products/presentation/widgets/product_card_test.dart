@@ -57,7 +57,7 @@ void main() {
     expect(find.byType(ProductThumbnail), findsNWidgets(2));
     expect(find.byType(ProductPriceRating), findsNWidgets(2));
     expect(find.text('sports'), findsNWidgets(2));
-    expect(find.text(r'$250000.00'), findsNWidgets(2));
+    expect(find.text('250.000 ₫'), findsNWidgets(2));
     expect(find.text('4.5'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
 
