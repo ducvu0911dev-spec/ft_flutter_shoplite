@@ -1053,6 +1053,12 @@ ago. Mentor discussion of Hive's maintenance status is pending.
 [Hive release history](https://pub.dev/packages/hive/versions) ·
 [Hive Flutter release history](https://pub.dev/packages/hive_flutter/versions)
 
+The Android 16 walkthrough shows the cart and badge restored after a full
+process stop in airplane mode. It also shows a quantity increase, a removal,
+and the result after another offline restart.
+[42-second walkthrough](docs/demos/shop-14-cart-persistence.mp4) ·
+[Verification notes](docs/evidence/SHOP-14-verification.txt)
+
 ### Showcase and verification
 
 Run `flutter run` in debug mode, sign in, then use the **Open widget showcase**

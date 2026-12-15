@@ -1,0 +1,47 @@
+SHOP-14 cart persistence verification
+
+Automated checks
+
+- Dart formatting reported no changes. Flutter analysis reported no issues.
+- The full Flutter suite passed 237 tests with 8 opt-in tests skipped.
+- A real Hive box was closed and reopened after adding, incrementing,
+  decrementing, removing, and clearing cart items. Ten queued increments
+  advanced the visible quantity from 1 to 11 and restored 11 on reopen.
+- The DTO round trip preserved exact integer prices. Corruption tests
+  injected invalid JSON, a wrong snapshot shape, invalid item fields, and
+  an unsupported schema version. Each case returned an empty cart, deleted
+  the snapshot from disk, and preserved another key in the same box.
+- A fake repository threw on save. The previous cart stayed visible and
+  the following edit succeeded. A delayed restore showed LoadingView
+  before the populated cart, with no empty-state flash. Widget tests also
+  verified the empty cart, restored badge, startup while logged out, and
+  retention through logout and login.
+- The Android debug APK built successfully.
+
+Android 16 emulator walkthrough
+
+- Used a fresh API 36 emulator, the debug APK, and the ShopLite backend
+  with a disposable SQLite database seeded with demo products.
+- Added one Desk lamp and one Demo phone. The app bar badge showed 2 and
+  the cart total was 3.250.000 VND.
+- Force-stopped the app and verified its process had exited. Enabled
+  airplane mode in Android Settings and verified Wi-Fi was disabled and
+  Android had no active default network.
+- Cold-started ShopLite. The app bar badge showed 2, and tapping the cart
+  icon opened the two saved lines with their original quantities and total.
+- Increased the Desk lamp quantity to make the total 3.500.000 VND, then
+  removed the lamp. The remaining Demo phone totaled 3.000.000 VND.
+- Force-stopped and reopened the app again in airplane mode. The badge
+  showed 1, and the cart restored just the Demo phone at the same price.
+- Reviewed the 42-second recording at docs/demos/shop-14-cart-persistence.mp4.
+- In a separate run, removed the final item in airplane mode and verified
+  the empty view after another offline restart.
+- Started with one Desk lamp and tapped the plus control ten times in
+  about 0.2 seconds. The UI showed 11 items and 2.750.000 VND. After
+  another process restart, the badge, quantity, and total matched.
+
+Mentor review
+
+- Hive's stable release history was checked on pub.dev and documented in
+  the README. Discussing the maintenance status with the mentor and
+  obtaining approval for the PR remain pending.
