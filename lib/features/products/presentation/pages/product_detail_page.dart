@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/error/app_failure.dart';
+import '../../../../core/formatting/vnd_price.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/error_view.dart';
@@ -119,10 +120,7 @@ class _ProductInfo extends StatelessWidget {
           Text(brand, style: theme.textTheme.titleMedium),
         Text(product.category, style: theme.textTheme.bodyMedium),
         const SizedBox(height: 12),
-        Text(
-          '${product.price.toStringAsFixed(0)} ₫',
-          style: theme.textTheme.titleLarge,
-        ),
+        Text(formatVnd(product.price), style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
         Wrap(
           spacing: 16,

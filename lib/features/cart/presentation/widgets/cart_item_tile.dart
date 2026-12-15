@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/formatting/vnd_price.dart';
 import '../../../products/presentation/widgets/product_thumbnail.dart';
 import '../../domain/entities/cart_item.dart';
 import '../bloc/cart_bloc.dart';
@@ -15,7 +16,7 @@ class CartItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final cart = context.read<CartBloc>();
-    final lineTotal = '${item.lineTotal.toStringAsFixed(2)} ₫';
+    final lineTotal = formatVnd(item.lineTotal);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -36,7 +37,7 @@ class CartItemTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(item.title, style: textTheme.titleMedium),
-                      Text('${item.unitPrice.toStringAsFixed(2)} ₫ each'),
+                      Text('${formatVnd(item.unitPrice)} each'),
                     ],
                   ),
                 ),

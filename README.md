@@ -780,8 +780,8 @@ The SHOP-8 success screen showed a responsive `GridView.builder` of
 columns as space allows. Each card stacks its thumbnail above the title,
 category, price, and rating. Titles use up to two lines. The thumbnail has
 loading and broken-image placeholders. Cards expose an optional tap handler
-for future detail navigation. SHOP-8 specifies a dollar sign and two decimal
-places. The display applies that format to the raw SHOP-7 VND amount.
+for future detail navigation. Catalog cards, product details, and cart prices
+use Vietnamese đồng formatting, for example `250.000 ₫`.
 
 Widget tests verify loading after login, a keyed and scrollable grid, empty
 results, recovery after a simulated network failure, hidden retry on a
