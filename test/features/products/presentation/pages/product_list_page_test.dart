@@ -8,6 +8,9 @@ import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/core/widgets/empty_view.dart';
 import 'package:shoplite/core/widgets/error_view.dart';
 import 'package:shoplite/core/widgets/loading_view.dart';
+import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:shoplite/features/cart/presentation/bloc/cart_event.dart';
+import 'package:shoplite/features/cart/presentation/bloc/cart_state.dart';
 import 'package:shoplite/features/products/domain/entities/product_page.dart';
 import 'package:shoplite/features/products/presentation/bloc/product_bloc.dart';
 import 'package:shoplite/features/products/presentation/bloc/product_state.dart';
@@ -23,14 +26,17 @@ Future<void> _showPage(
   FakeProductRepository repository, {
   TextScaler? textScaler,
 }) => tester.pumpWidget(
-  MaterialApp(
-    builder: textScaler == null
-        ? null
-        : (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-            child: child!,
-          ),
-    home: ProductListPage(repository: repository, onLogout: () {}),
+  BlocProvider(
+    create: (_) => CartBloc(),
+    child: MaterialApp(
+      builder: textScaler == null
+          ? null
+          : (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+              child: child!,
+            ),
+      home: ProductListPage(repository: repository, onLogout: () {}),
+    ),
   ),
 );
 
@@ -205,6 +211,66 @@ void main() {
     expect(emissions, isEmpty);
     expect(repository.productCalls, 1);
     expect(repository.categoryCalls, 1);
+  });
+
+  testWidgets('cart quantity updates only the badge and caps its label', (
+    tester,
+  ) async {
+    final product = catalogProduct(stock: 99);
+    final secondProduct = catalogProduct(id: 2);
+    final repository = FakeProductRepository(
+      onGetProducts: () async => catalogPage([product, secondProduct]),
+    );
+    await _showPage(tester, repository, textScaler: const TextScaler.linear(2));
+    await tester.pumpAndSettle();
+
+    final cart = tester.element(find.byType(ProductListPage)).read<CartBloc>();
+    final badge = find.byType(Badge);
+    expect(tester.widget<Badge>(badge).isLabelVisible, isFalse);
+
+    var badgeRebuilds = 0;
+    final rebuiltCatalogWidgets = <Widget>[];
+    final previousCallback = debugOnRebuildDirtyWidget;
+    debugOnRebuildDirtyWidget = (element, builtOnce) {
+      final widget = element.widget;
+      if (widget is BlocSelector<CartBloc, CartState, int>) badgeRebuilds++;
+      if (widget is ProductListPage ||
+          widget is AppBar ||
+          widget is ProductCard ||
+          widget is CustomScrollView ||
+          widget is Text && widget.data == 'ShopLite') {
+        rebuiltCatalogWidgets.add(widget);
+      }
+      previousCallback?.call(element, builtOnce);
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = previousCallback);
+
+    for (var i = 0; i < 99; i++) {
+      cart.add(CartItemAdded(product));
+    }
+    await tester.idle();
+    await tester.pump();
+    expect(
+      find.descendant(of: badge, matching: find.text('99')),
+      findsOneWidget,
+    );
+    cart.add(CartItemAdded(secondProduct));
+    await tester.idle();
+    await tester.pump();
+    final cappedLabel = find.descendant(of: badge, matching: find.text('99+'));
+    expect(cappedLabel, findsOneWidget);
+    final appBarBounds = tester.getRect(find.byType(AppBar));
+    final labelBounds = tester.getRect(cappedLabel);
+    expect(labelBounds.left, greaterThanOrEqualTo(appBarBounds.left));
+    expect(labelBounds.right, lessThanOrEqualTo(appBarBounds.right));
+    expect(badgeRebuilds, 2);
+    expect(rebuiltCatalogWidgets, isEmpty);
+    expect(repository.productCalls, 1);
+
+    cart.add(const CartCleared());
+    await tester.idle();
+    await tester.pump();
+    expect(tester.widget<Badge>(badge).isLabelVisible, isFalse);
   });
 
   testWidgets('both layouts lazily build keyed products and fit scaled text', (

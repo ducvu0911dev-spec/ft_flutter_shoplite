@@ -16,6 +16,13 @@ final class CartState with _$CartState {
   @override
   final List<CartItem> items;
 
+  CartItem? itemForProduct(int productId) {
+    for (final item in items) {
+      if (item.productId == productId) return item;
+    }
+    return null;
+  }
+
   int get totalQuantity =>
       items.fold(0, (total, item) => total + item.quantity);
 

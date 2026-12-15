@@ -19,8 +19,8 @@ SHOP-9 adds a list and responsive grid toggle to the product catalog.
 SHOP-10 adds debounced product search and category filters.
 SHOP-11 adds infinite scrolling and pull-to-refresh to the catalog. SHOP-12 adds
 product detail with deep links, an image carousel, and stock feedback.
-SHOP-13 adds the in-memory cart model and quantity rules in Phase 1, then
-the authenticated cart screen in Phase 2.
+SHOP-13 adds the in-memory cart, an authenticated cart screen, and a live
+cart badge on the product list and detail screens.
 
 ## Setup and run
 
@@ -118,7 +118,7 @@ lib/
     │   └── presentation/
     │       ├── bloc/ (CartBloc, events, and Freezed state)
     │       ├── pages/cart_page.dart
-    │       └── widgets/cart_item_tile.dart
+    │       └── widgets/ (cart_item_tile, cart_badge_button)
     ├── favorites/
     │   ├── data/
     │   ├── domain/
@@ -979,12 +979,11 @@ A 404 shows **Product not found**, and recoverable failures offer **Try again**.
 A direct link is retained while an existing session restores. A user who must
 sign in goes to the catalog after login.
 
-The image and details appear side by side from 600 dp. Zero stock disables
-**Add to cart**. The enabled button shows a temporary message until SHOP-13.
+The image and details appear side by side from 600 dp.
 See the [Android captures](docs/screenshots/shop-12/) and
 [verification notes](docs/evidence/SHOP-12-verification.txt).
 
-### Cart rules and screen (SHOP-13 Phases 1 and 2)
+### Cart and product integration (SHOP-13)
 
 The cart uses immutable in-memory state and existing catalog product data.
 Adding the same product increases its quantity by one up to the stock limit.
@@ -1002,14 +1001,25 @@ Opening the cart with `context.push(AppRoutes.cart)` keeps the previous screen
 on the navigation stack. An empty cart offers **Browse products** to return
 to the catalog. Each line shows its unit price, quantity controls, total, and
 remove button. The footer shows the total item count and price, with
-**Checkout** disabled. The product detail action and badge arrive in Phase 3.
+**Checkout** disabled.
+
+On the detail page, **Add to cart** adds one unit. The label changes to
+**In cart (n)**, and the button disables when stock is exhausted or the cart
+quantity reaches the limit. The confirmation SnackBar offers **View cart**.
+The cart icon opens `/cart` from both product app bars. Its badge shows the
+sum of quantities, hides at zero, and displays `99+` above 99. Only the badge
+subscribes to the total quantity in the catalog app bar.
 
 ```sh
-flutter test test/features/cart test/core/router/app_router_test.dart
+flutter test test/features/cart test/core/router/app_router_test.dart \
+  test/features/products/presentation/pages
 ```
 
 The tests assert the Bloc's emitted states directly with `flutter_test` because
 of the `bloc_test` dependency conflict documented in SHOP-6.
+
+- [Android cart walkthrough](docs/screenshots/shop-13/)
+- [Verification notes](docs/evidence/SHOP-13-verification.txt)
 
 ### Showcase and verification
 

@@ -9,6 +9,7 @@ import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/core/router/app_router.dart';
 import 'package:shoplite/core/router/app_routes.dart';
 import 'package:shoplite/core/router/auth_route_guard.dart';
+import 'package:shoplite/core/widgets/app_button.dart';
 import 'package:shoplite/core/widgets/error_view.dart';
 import 'package:shoplite/core/widgets/loading_view.dart';
 import 'package:shoplite/core/widgets/splash_page.dart';
@@ -539,6 +540,69 @@ void main() {
     unawaited(router.push<void>(AppRoutes.cart));
     await tester.pumpAndSettle();
     expect(find.text('2 items'), findsOneWidget);
+  });
+
+  testWidgets('catalog and detail share the live badge and cart quantities', (
+    tester,
+  ) async {
+    final product = catalogProduct(stock: 3, price: 9.99);
+    final products = FakeProductRepository(
+      onGetProducts: () async => catalogPage([product]),
+      onGetProductById: (_) async => product,
+    );
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      products: products,
+    );
+
+    final badge = find.byType(Badge);
+    Finder badgeCount(String count) =>
+        find.descendant(of: badge, matching: find.text(count));
+    expect(tester.widget<Badge>(badge).isLabelVisible, isFalse);
+    await tester.tap(find.byType(ProductCard));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add to cart'));
+    await tester.pumpAndSettle();
+    expect(find.text('In cart (1)'), findsOneWidget);
+    expect(badgeCount('1'), findsOneWidget);
+    expect(find.text('Added to cart'), findsOneWidget);
+
+    await tester.tap(find.text('In cart (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('In cart (2)'), findsOneWidget);
+    expect(badgeCount('2'), findsOneWidget);
+    expect(find.text('Added to cart'), findsOneWidget);
+    await tester.tap(find.text('View cart'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CartPage), findsOneWidget);
+    expect(find.text('Total 19.98 ₫'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Increase quantity'));
+    await tester.pumpAndSettle();
+    expect(find.text('Total 29.97 ₫'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    final cappedButton = find.widgetWithText(AppButton, 'In cart (3)');
+    expect(tester.widget<AppButton>(cappedButton).onPressed, isNull);
+    expect(badgeCount('3'), findsOneWidget);
+    expect(find.text('Added to cart'), findsNothing);
+    expect(products.detailRequests, [product.id]);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(badgeCount('3'), findsOneWidget);
+    await tester.tap(find.byTooltip('Open cart'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CartPage), findsOneWidget);
+    await tester.tap(find.byTooltip('Remove item'));
+    await tester.pumpAndSettle();
+    expect(find.text('Browse products'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Badge>(badge).isLabelVisible, isFalse);
+    expect(products.productCalls, 1);
   });
 
   test('showcase route is registered only in debug mode', () {
