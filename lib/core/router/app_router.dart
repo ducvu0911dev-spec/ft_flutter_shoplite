@@ -14,12 +14,13 @@ GoRouter createAppRouter({
   required Listenable refreshListenable,
   required GoRouterWidgetBuilder homeBuilder,
   required GoRouterWidgetBuilder loginBuilder,
+  required GoRouterWidgetBuilder cartBuilder,
   required Widget Function(BuildContext context, int id) productDetailBuilder,
   String initialLocation = AppRoutes.home,
 }) {
-  // Product pages remain directly addressable when pushed from the catalog.
+  // Pushed routes remain directly addressable.
   GoRouter.optionURLReflectsImperativeAPIs = true;
-  Uri? productLinkDuringRestore;
+  Uri? linkDuringRestore;
   return GoRouter(
     initialLocation: initialLocation,
     refreshListenable: refreshListenable,
@@ -27,12 +28,12 @@ GoRouter createAppRouter({
       final status = authStatus();
       final path = state.uri.path;
       if (status == RouteAuthStatus.unknown &&
-          state.pathParameters.containsKey('id')) {
-        productLinkDuringRestore = state.uri;
+          (path == AppRoutes.cart || state.pathParameters.containsKey('id'))) {
+        linkDuringRestore = state.uri;
       }
       if (status != RouteAuthStatus.unknown) {
-        final pendingLink = productLinkDuringRestore;
-        productLinkDuringRestore = null;
+        final pendingLink = linkDuringRestore;
+        linkDuringRestore = null;
         if (status == RouteAuthStatus.authenticated &&
             path == AppRoutes.splash &&
             pendingLink != null) {
@@ -50,6 +51,7 @@ GoRouter createAppRouter({
         path: AppRoutes.home,
         builder: homeBuilder,
         routes: [
+          GoRoute(path: AppRoutes.cartSegment, builder: cartBuilder),
           GoRoute(
             path: AppRoutes.productDetail,
             builder: (context, state) {

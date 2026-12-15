@@ -19,7 +19,8 @@ SHOP-9 adds a list and responsive grid toggle to the product catalog.
 SHOP-10 adds debounced product search and category filters.
 SHOP-11 adds infinite scrolling and pull-to-refresh to the catalog. SHOP-12 adds
 product detail with deep links, an image carousel, and stock feedback.
-SHOP-13 Phase 1 adds the in-memory cart model and quantity rules.
+SHOP-13 adds the in-memory cart model and quantity rules in Phase 1, then
+the authenticated cart screen in Phase 2.
 
 ## Setup and run
 
@@ -114,7 +115,10 @@ lib/
     ├── cart/
     │   ├── data/
     │   ├── domain/entities/cart_item.dart
-    │   └── presentation/bloc/ (CartBloc, events, and Freezed state)
+    │   └── presentation/
+    │       ├── bloc/ (CartBloc, events, and Freezed state)
+    │       ├── pages/cart_page.dart
+    │       └── widgets/cart_item_tile.dart
     ├── favorites/
     │   ├── data/
     │   ├── domain/
@@ -980,7 +984,7 @@ The image and details appear side by side from 600 dp. Zero stock disables
 See the [Android captures](docs/screenshots/shop-12/) and
 [verification notes](docs/evidence/SHOP-12-verification.txt).
 
-### Cart rules (SHOP-13 Phase 1)
+### Cart rules and screen (SHOP-13 Phases 1 and 2)
 
 The cart uses immutable in-memory state and existing catalog product data.
 Adding the same product increases its quantity by one up to the stock limit.
@@ -990,12 +994,18 @@ Prices are rounded once to hundredths of a currency unit. Line totals and the
 grand total are calculated in integer hundredths, so three units at 9.99 total
 29.97.
 
-The shared cart will retain its contents on logout and reset when the app
-restarts. The cart screen and shared provider are part of Phase 2. The product
-detail action and badge are part of Phase 3.
+One `CartBloc` above `MaterialApp.router` shares the cart across screens. Its
+contents survive logout and reset when the app restarts.
+
+The `/cart` route is nested under `/` and redirects to `/login` when logged out.
+Opening the cart with `context.push(AppRoutes.cart)` keeps the previous screen
+on the navigation stack. An empty cart offers **Browse products** to return
+to the catalog. Each line shows its unit price, quantity controls, total, and
+remove button. The footer shows the total item count and price, with
+**Checkout** disabled. The product detail action and badge arrive in Phase 3.
 
 ```sh
-flutter test test/features/cart/presentation/bloc/cart_bloc_test.dart
+flutter test test/features/cart test/core/router/app_router_test.dart
 ```
 
 The tests assert the Bloc's emitted states directly with `flutter_test` because
@@ -1069,8 +1079,7 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- The cart screen is planned for SHOP-13 Phase 2. Favorites, checkout, and
-  settings remain empty architecture folders.
+- Favorites, checkout, and settings remain empty architecture folders.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
 - Jira backlog creation, repository branch protection, mentor approval, and PR

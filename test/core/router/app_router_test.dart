@@ -17,6 +17,9 @@ import 'package:shoplite/features/auth/domain/entities/auth_user.dart';
 import 'package:shoplite/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:shoplite/features/auth/presentation/bloc/auth_event.dart';
 import 'package:shoplite/features/auth/presentation/pages/login_page.dart';
+import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:shoplite/features/cart/presentation/bloc/cart_event.dart';
+import 'package:shoplite/features/cart/presentation/pages/cart_page.dart';
 import 'package:shoplite/features/products/domain/entities/product_page.dart';
 import 'package:shoplite/features/products/presentation/pages/product_detail_page.dart';
 import 'package:shoplite/features/products/presentation/pages/product_list_page.dart';
@@ -451,6 +454,93 @@ void main() {
     expect(pages.detailRequests, [1]);
   });
 
+  testWidgets('cart deep link requires an authenticated session', (
+    tester,
+  ) async {
+    await _showApp(tester, FakeAuthRepository(), location: AppRoutes.cart);
+
+    final router = _router(tester);
+    expect(router.state.uri.path, AppRoutes.login);
+    expect(find.byType(CartPage), findsNothing);
+    expect(router.canPop(), isFalse);
+  });
+
+  testWidgets('cart deep link survives authenticated startup and can go back', (
+    tester,
+  ) async {
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      location: AppRoutes.cart,
+    );
+
+    final router = _router(tester);
+    expect(router.state.uri.path, AppRoutes.cart);
+    expect(find.byType(CartPage), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductListPage), findsOneWidget);
+    expect(router.state.uri.path, AppRoutes.home);
+  });
+
+  testWidgets('cart push pops to detail and Browse products goes to the list', (
+    tester,
+  ) async {
+    final products = FakeProductRepository(
+      onGetProductById: (id) async => catalogProduct(id: id),
+    );
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      location: AppRoutes.productPath(1),
+      products: products,
+    );
+
+    final router = _router(tester);
+    unawaited(router.push<void>(AppRoutes.cart));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductDetailPage), findsOneWidget);
+    expect(router.state.uri.path, AppRoutes.productPath(1));
+    expect(products.detailRequests, [1]);
+
+    unawaited(router.push<void>(AppRoutes.cart));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Browse products'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductListPage), findsOneWidget);
+    expect(router.state.uri.path, AppRoutes.home);
+  });
+
+  testWidgets('the app shares a cart across routes and keeps it on logout', (
+    tester,
+  ) async {
+    await _showApp(tester, FakeAuthRepository(user: authTestUser));
+    final router = _router(tester);
+    final cart = tester.element(find.byType(ProductListPage)).read<CartBloc>();
+    cart.add(CartItemAdded(catalogProduct()));
+
+    unawaited(router.push<void>(AppRoutes.cart));
+    await tester.pumpAndSettle();
+    expect(tester.element(find.byType(CartPage)).read<CartBloc>(), same(cart));
+    expect(find.text('1 item'), findsOneWidget);
+    await tester.tap(find.byTooltip('Increase quantity'));
+    await tester.pumpAndSettle();
+    expect(cart.state.totalQuantity, 2);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AppRoutes.home);
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+    await _login(tester);
+    unawaited(router.push<void>(AppRoutes.cart));
+    await tester.pumpAndSettle();
+    expect(find.text('2 items'), findsOneWidget);
+  });
+
   test('showcase route is registered only in debug mode', () {
     final notifier = ChangeNotifier();
     final router = createAppRouter(
@@ -458,6 +548,7 @@ void main() {
       refreshListenable: notifier,
       homeBuilder: (context, state) => const SizedBox(),
       loginBuilder: (context, state) => const SizedBox(),
+      cartBuilder: (context, state) => const SizedBox(),
       productDetailBuilder: (context, id) => const SizedBox(),
     );
     addTearDown(router.dispose);
