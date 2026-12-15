@@ -71,6 +71,36 @@ void main() {
     expect(result.items.single.price, 250000);
   });
 
+  test(
+    'detail decodes a single product object without a collection envelope',
+    () async {
+      final repo = repository((options) {
+        expect(options.uri.path, '/api/v1/products/7001');
+        expect(options.queryParameters, isEmpty);
+        return _json((_page()['items'] as List).single);
+      });
+      final product = await repo.getProductById(7001);
+      expect(product.id, 7001);
+      expect(product.price, 250000);
+    },
+  );
+
+  test('detail preserves the 404 status and backend error code', () async {
+    final repo = repository(
+      (options) => _json({
+        'error': {'code': 'PRODUCT_NOT_FOUND', 'message': 'Product not found.'},
+      }, 404),
+    );
+    await expectLater(
+      repo.getProductById(99999),
+      throwsA(
+        isA<ServerFailure>()
+            .having((failure) => failure.statusCode, 'status', 404)
+            .having((failure) => failure.code, 'code', 'PRODUCT_NOT_FOUND'),
+      ),
+    );
+  });
+
   test('empty query/category select list with defaults', () async {
     var calls = 0;
     final repo = repository((options) {

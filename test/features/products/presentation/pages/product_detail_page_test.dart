@@ -1,0 +1,156 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shoplite/core/error/app_failure.dart';
+import 'package:shoplite/core/widgets/app_button.dart';
+import 'package:shoplite/core/widgets/loading_view.dart';
+import 'package:shoplite/features/products/domain/entities/product.dart';
+import 'package:shoplite/features/products/presentation/pages/product_detail_page.dart';
+import 'package:shoplite/features/products/presentation/widgets/image_carousel.dart';
+import 'package:shoplite/features/products/presentation/widgets/product_thumbnail.dart';
+
+import '../../../../support/fake_product_repository.dart';
+
+Product _product(int stock) => Product(
+  id: 1,
+  title: 'Adjustable desk lamp',
+  brand: 'Bright Home',
+  description: List.filled(35, 'A lamp with an adjustable shade.').join(' '),
+  category: 'home-decoration',
+  price: 250000,
+  rating: 4.5,
+  stock: stock,
+  thumbnail: 'https://example.invalid/lamp.jpg',
+  imageUrls: const [
+    'https://example.invalid/front.jpg',
+    'https://example.invalid/side.jpg',
+  ],
+);
+
+Future<void> _show(WidgetTester tester, FakeProductRepository repository) =>
+    tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(1.3)),
+          child: child!,
+        ),
+        home: ProductDetailPage(id: 1, repository: repository),
+      ),
+    );
+
+void main() {
+  testWidgets('loading and offline error transition to success on retry', (
+    tester,
+  ) async {
+    final first = Completer<Product>();
+    final repository = FakeProductRepository(
+      onGetProductById: (_) =>
+          first.isCompleted ? Future.value(_product(10)) : first.future,
+    );
+    await _show(tester, repository);
+    expect(find.byType(LoadingView), findsOneWidget);
+    first.completeError(const NetworkFailure());
+    await tester.pumpAndSettle();
+    expect(find.text(const NetworkFailure().message), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Adjustable desk lamp'), findsOneWidget);
+    expect(repository.detailRequests, [1, 1]);
+  });
+
+  for (final stock in [0, 10, 11]) {
+    testWidgets('stock $stock controls the badge and cart button', (
+      tester,
+    ) async {
+      await _show(
+        tester,
+        FakeProductRepository(onGetProductById: (_) async => _product(stock)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Out of stock'),
+        stock == 0 ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text('Low stock'),
+        stock == 10 ? findsOneWidget : findsNothing,
+      );
+      final button = tester.widget<AppButton>(
+        find.widgetWithText(AppButton, 'Add to cart'),
+      );
+      expect(button.onPressed, stock == 0 ? isNull : isNotNull);
+      if (stock > 0) {
+        await tester.tap(find.widgetWithText(AppButton, 'Add to cart'));
+        await tester.pumpAndSettle();
+        expect(find.text('Cart is coming soon'), findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets(
+    'swipe updates the indicator, preserves the carousel, and shows broken image fallback',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _show(
+        tester,
+        FakeProductRepository(onGetProductById: (_) async => _product(10)),
+      );
+      await tester.pumpAndSettle();
+      final pageView = tester.widget<PageView>(find.byType(PageView));
+      expect(find.bySemanticsLabel('Image 1 of 2'), findsOneWidget);
+      expect(find.byIcon(Icons.broken_image_outlined), findsWidgets);
+      await tester.drag(find.byType(PageView), const Offset(-600, 0));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Image 2 of 2'), findsOneWidget);
+      expect(tester.widget<PageView>(find.byType(PageView)), same(pageView));
+      expect(
+        find
+            .byWidgetPredicate(
+              (widget) =>
+                  widget is ProductThumbnail && widget.url.endsWith('side.jpg'),
+            )
+            .hitTestable(),
+        findsOneWidget,
+      );
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox());
+      expect(() => pageView.controller!.addListener(() {}), throwsFlutterError);
+    },
+  );
+
+  for (final size in [const Size(390, 800), const Size(800, 390)]) {
+    testWidgets('long description scrolls at 1.3x in $size', (tester) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final product = _product(10);
+      await _show(
+        tester,
+        FakeProductRepository(onGetProductById: (_) async => product),
+      );
+      await tester.pumpAndSettle();
+      final title = tester.getTopLeft(find.text(product.title));
+      final image = tester.getTopLeft(find.byType(ImageCarousel));
+      if (size.width >= 600) {
+        expect(title.dx, greaterThan(image.dx));
+        expect(title.dy, closeTo(image.dy, 10));
+      } else {
+        expect(title.dy, greaterThan(image.dy));
+      }
+      final scroll = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(SingleChildScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(scroll.position.maxScrollExtent, greaterThan(0));
+      scroll.position.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

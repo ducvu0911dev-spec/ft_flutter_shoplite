@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/features/products/domain/entities/category.dart';
+import 'package:shoplite/features/products/domain/entities/product.dart';
 import 'package:shoplite/features/products/domain/entities/product_page.dart';
 import 'package:shoplite/features/products/domain/repositories/product_repository.dart';
 import 'package:shoplite/features/products/domain/usecases/get_catalog_start.dart';
@@ -12,6 +13,9 @@ final class _PendingRepository implements ProductRepository {
   final categories = Completer<List<Category>>();
   final calls = <String>[];
   int? requestedLimit;
+
+  @override
+  Future<Product> getProductById(int id) => throw UnimplementedError();
 
   @override
   Future<ProductPage> getProducts({

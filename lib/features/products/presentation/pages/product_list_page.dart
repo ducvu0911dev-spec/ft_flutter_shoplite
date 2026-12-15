@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
@@ -23,11 +25,13 @@ class ProductListPage extends StatelessWidget {
     required this.repository,
     required this.onLogout,
     this.onOpenShowcase,
+    this.onOpenProductLink,
   });
 
   final ProductRepository repository;
   final VoidCallback onLogout;
   final VoidCallback? onOpenShowcase;
+  final VoidCallback? onOpenProductLink;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +53,12 @@ class ProductListPage extends StatelessWidget {
                 tooltip: 'Open widget showcase',
                 icon: const Icon(Icons.widgets_outlined),
                 onPressed: onOpenShowcase,
+              ),
+            if (onOpenProductLink != null)
+              IconButton(
+                tooltip: 'Open demo product link',
+                icon: const Icon(Icons.link),
+                onPressed: onOpenProductLink,
               ),
             TextButton(onPressed: onLogout, child: const Text('Log out')),
           ],
@@ -327,7 +337,11 @@ class _ProductResultsState extends State<_ProductResults> {
           itemCount: products.length,
           itemBuilder: (context, index) {
             final product = products[index];
-            return ProductCard(key: ValueKey(product.id), product: product);
+            return ProductCard(
+              key: ValueKey(product.id),
+              product: product,
+              onTap: () => context.push(AppRoutes.productPath(product.id)),
+            );
           },
         ),
         ViewMode.grid => SliverGrid.builder(
@@ -340,7 +354,11 @@ class _ProductResultsState extends State<_ProductResults> {
           itemCount: products.length,
           itemBuilder: (context, index) {
             final product = products[index];
-            return ProductGridItem(key: ValueKey(product.id), product: product);
+            return ProductGridItem(
+              key: ValueKey(product.id),
+              product: product,
+              onTap: () => context.push(AppRoutes.productPath(product.id)),
+            );
           },
         ),
       },

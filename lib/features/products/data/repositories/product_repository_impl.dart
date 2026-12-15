@@ -1,4 +1,5 @@
 import '../../domain/entities/category.dart';
+import '../../domain/entities/product.dart';
 import '../../domain/entities/product_page.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../datasources/product_remote_data_source.dart';
@@ -43,6 +44,10 @@ final class ProductRepositoryImpl implements ProductRepository {
     }
     return _remoteDataSource.getProducts(limit: limit, skip: skip);
   }
+
+  @override
+  Future<Product> getProductById(int id) =>
+      _remoteDataSource.getProductById(id);
 
   @override
   Future<List<Category>> getCategories() => _remoteDataSource.getCategories();

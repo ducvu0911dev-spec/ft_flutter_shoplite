@@ -22,6 +22,9 @@ final class _RecordingRepository implements ProductRepository {
   int categoryCalls = 0;
 
   @override
+  Future<Product> getProductById(int id) => throw UnimplementedError();
+
+  @override
   Future<ProductPage> getProducts({
     int limit = 20,
     int skip = 0,

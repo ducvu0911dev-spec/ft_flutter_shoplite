@@ -17,6 +17,7 @@ import 'features/auth/presentation/bloc/auth_event.dart';
 import 'features/auth/presentation/bloc/auth_state.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/products/domain/repositories/product_repository.dart';
+import 'features/products/presentation/pages/product_detail_page.dart';
 import 'features/products/presentation/pages/product_list_page.dart';
 
 void main() {
@@ -69,9 +70,17 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
       homeBuilder: (context, state) => ProductListPage(
         repository: widget.productRepository,
         onLogout: () => context.read<AuthBloc>().add(const LogoutRequested()),
+        onOpenProductLink: kDebugMode
+            ? () => context.go(AppRoutes.productPath(7001))
+            : null,
         onOpenShowcase: kDebugMode
             ? () => context.push(AppRoutes.showcase)
             : null,
+      ),
+      productDetailBuilder: (context, id) => ProductDetailPage(
+        key: ValueKey(id),
+        id: id,
+        repository: widget.productRepository,
       ),
       loginBuilder: (context, state) => const LoginPage(),
       initialLocation: widget.initialLocation,

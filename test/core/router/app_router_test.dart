@@ -18,7 +18,9 @@ import 'package:shoplite/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:shoplite/features/auth/presentation/bloc/auth_event.dart';
 import 'package:shoplite/features/auth/presentation/pages/login_page.dart';
 import 'package:shoplite/features/products/domain/entities/product_page.dart';
+import 'package:shoplite/features/products/presentation/pages/product_detail_page.dart';
 import 'package:shoplite/features/products/presentation/pages/product_list_page.dart';
+import 'package:shoplite/features/products/presentation/widgets/product_grid_item.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_card.dart';
 import 'package:shoplite/main.dart';
 
@@ -104,8 +106,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LoadingView), findsNothing);
     expect(find.byType(ProductCard), findsOneWidget);
-    await tester.tap(find.byType(ProductCard));
-    await tester.pumpAndSettle();
     expect(find.byType(ProductListPage), findsOneWidget);
     expect(find.byType(LoginPage, skipOffstage: false), findsNothing);
     expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
@@ -279,6 +279,178 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('nested product link works with go and system Back', (
+    tester,
+  ) async {
+    final products = FakeProductRepository(
+      onGetProductById: (id) async => catalogProduct(id: id),
+    );
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      products: products,
+    );
+    final router = _router(tester);
+    tester.element(find.byType(ProductListPage)).go('/product/1');
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductDetailPage), findsOneWidget);
+    expect(router.state.uri.path, '/product/1');
+    expect(router.state.extra, isNull);
+    expect(products.detailRequests, [1]);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductListPage), findsOneWidget);
+    expect(router.state.uri.path, '/');
+  });
+
+  testWidgets('restored session opens a cold product link', (tester) async {
+    final products = FakeProductRepository(
+      onGetProductById: (id) async => catalogProduct(id: id),
+    );
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      location: '/product/1',
+      products: products,
+    );
+    expect(find.byType(ProductDetailPage), findsOneWidget);
+    expect(products.detailRequests, [1]);
+  });
+
+  testWidgets('logged out product link redirects before fetching detail', (
+    tester,
+  ) async {
+    final products = FakeProductRepository();
+    await _showApp(
+      tester,
+      FakeAuthRepository(),
+      location: '/product/1',
+      products: products,
+    );
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(_router(tester).state.uri.path, '/login');
+    expect(products.detailRequests, isEmpty);
+    await _login(tester);
+    expect(find.byType(ProductListPage), findsOneWidget);
+    expect(products.detailRequests, isEmpty);
+  });
+
+  testWidgets('invalid product id shows an error without a lookup', (
+    tester,
+  ) async {
+    final products = FakeProductRepository();
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      products: products,
+    );
+    _router(tester).go('/product/abc');
+    await tester.pumpAndSettle();
+    expect(find.byType(ErrorView), findsOneWidget);
+    expect(find.text('Invalid product ID'), findsOneWidget);
+    expect(products.detailRequests, isEmpty);
+  });
+
+  testWidgets('missing product shows a 404 message without retry', (
+    tester,
+  ) async {
+    final products = FakeProductRepository();
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      products: products,
+    );
+    _router(tester).go('/product/99999');
+    await tester.pumpAndSettle();
+    expect(find.text('Product not found'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(products.detailRequests, [99999]);
+  });
+
+  testWidgets('list push and app bar Back preserve the filtered second page', (
+    tester,
+  ) async {
+    final pages = FakeProductRepository(
+      onGetPage: (skip) async => ProductPage(
+        items: [
+          for (var id = skip + 1; id <= skip + 20; id++)
+            catalogProduct(id: id, title: 'Football $id'),
+        ],
+        total: 40,
+        skip: skip,
+        limit: 20,
+      ),
+      onGetProductById: (id) async => catalogProduct(id: id),
+    );
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      products: pages,
+    );
+    final router = _router(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Sports'));
+    await tester.pumpAndSettle();
+    final search = find.byType(TextField);
+    await tester.enterText(search, 'Football');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    final results = find.byType(CustomScrollView);
+    final scrollable = find.descendant(
+      of: results,
+      matching: find.byType(Scrollable),
+    );
+    final card = find.byKey(const ValueKey(23));
+    await tester.scrollUntilVisible(card, 550, scrollable: scrollable);
+    await tester.pumpAndSettle();
+    final controller = tester.widget<CustomScrollView>(results).controller!;
+    final offset = controller.offset;
+    final calls = pages.productCalls;
+    expect(pages.requests.last.skip, 20);
+
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/product/23');
+    expect(router.state.extra, isNull);
+    expect(pages.detailRequests, [23]);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/');
+    expect(tester.widget<TextField>(search).controller!.text, 'Football');
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Sports'))
+          .selected,
+      isTrue,
+    );
+    expect(
+      tester.widget<CustomScrollView>(results).controller,
+      same(controller),
+    );
+    expect(controller.offset, closeTo(offset, 0.01));
+    expect(card.hitTestable(), findsOneWidget);
+    expect(pages.productCalls, calls);
+  });
+
+  testWidgets('grid tile pushes its detail route', (tester) async {
+    final pages = FakeProductRepository(
+      onGetProducts: () async => catalogPage([catalogProduct()]),
+      onGetProductById: (id) async => catalogProduct(id: id),
+    );
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      products: pages,
+    );
+    await tester.tap(find.byIcon(Icons.grid_view));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ProductGridItem));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductDetailPage), findsOneWidget);
+    expect(pages.detailRequests, [1]);
+  });
+
   test('showcase route is registered only in debug mode', () {
     final notifier = ChangeNotifier();
     final router = createAppRouter(
@@ -286,6 +458,7 @@ void main() {
       refreshListenable: notifier,
       homeBuilder: (context, state) => const SizedBox(),
       loginBuilder: (context, state) => const SizedBox(),
+      productDetailBuilder: (context, id) => const SizedBox(),
     );
     addTearDown(router.dispose);
     addTearDown(notifier.dispose);

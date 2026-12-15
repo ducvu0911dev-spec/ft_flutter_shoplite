@@ -5,8 +5,7 @@ Architecture. The SHOP-2 foundation provides an empty feature structure, lint
 rules, and a Material 3 placeholder home screen that follows the device's light
 or dark appearance. SHOP-3 adds shared networking and safe error mapping.
 SHOP-4 adds reusable UI states and a centralized router with home/login
-placeholders and a debug-only widget showcase. Shopping features and feature
-endpoints beyond auth are not implemented. SHOP-5 adds the login data/domain
+placeholders and a debug-only widget showcase. SHOP-5 adds the login data/domain
 layers and secure session persistence against the local ShopLite backend.
 SHOP-6 Phase 1 adds AuthBloc. Phase 2 connects a validated login page, startup
 restoration, splash, route guards, and home logout. Phase 3 records the live Android
@@ -18,7 +17,8 @@ Phase 2 connects the authenticated home route to the product list screen.
 Phase 3 verifies the screen on Android and captures evidence for review.
 SHOP-9 adds a list and responsive grid toggle to the product catalog.
 SHOP-10 adds debounced product search and category filters.
-SHOP-11 adds infinite scrolling and pull-to-refresh to the catalog.
+SHOP-11 adds infinite scrolling and pull-to-refresh to the catalog. SHOP-12 adds
+product detail with deep links, an image carousel, and stock feedback.
 
 ## Setup and run
 
@@ -931,7 +931,7 @@ These widgets contain no API/storage calls or business logic. The showcase's
 buttons only display a demonstration snackbar.
 
 `core/router/app_routes.dart` defines home `/`, login `/login`, splash `/splash`,
-and debug-only showcase `/showcase` constants. `createAppRouter` registers them
+product detail, and debug-only showcase `/showcase` constants. `createAppRouter` registers them
 with auth redirects and the existing unknown-path ErrorView. The app root owns
 the router and its auth refresh bridge through theme changes.
 
@@ -953,6 +953,31 @@ GoRoute(
 
 Navigate using the constant, for example `context.go(AppRoutes.example)`.
 The example page is illustrative; feature pages are implemented by later tickets.
+
+### Product routes (SHOP-12)
+
+| App path | Screen | Navigation |
+| --- | --- | --- |
+| `/` | Product catalog | Authenticated home |
+| `/login` | Sign in | The auth guard redirects logged-out users here |
+| `/product/:id` | Product details | Nested under `/` so Back from a direct link opens the catalog |
+
+List cards and grid tiles use `context.push(AppRoutes.productPath(id))` to
+keep the catalog's scroll offset, search, category, and loaded pages. No product
+object is passed as route data. Use `context.go(AppRoutes.productPath(id))` for
+a direct link. In a debug build, the catalog's **Open demo product link** action
+goes directly to product 7001 on the seeded Shoplite backend.
+
+The detail page fetches `GET /api/v1/products/{id}` through the domain repository
+and reuses the catalog DTO. An invalid path ID shows an error before fetching.
+A 404 shows **Product not found**, and recoverable failures offer **Try again**.
+A direct link is retained while an existing session restores. A user who must
+sign in goes to the catalog after login.
+
+The image and details appear side by side from 600 dp. Zero stock disables
+**Add to cart**. The enabled button shows a temporary message until SHOP-13.
+See the [Android captures](docs/screenshots/shop-12/) and
+[verification notes](docs/evidence/SHOP-12-verification.txt).
 
 ### Showcase and verification
 
@@ -1022,7 +1047,6 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- Product details are future work.
 - Cart, favorites, checkout, and settings remain empty architecture folders.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
