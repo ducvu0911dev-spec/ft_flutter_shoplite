@@ -6,6 +6,8 @@ abstract final class AppRoutes {
   static const productDetail = '$_productSegment/:id';
   static const cartSegment = 'cart';
   static const cart = '/$cartSegment';
+  static const favoritesSegment = 'favorites';
+  static const favorites = '/$favoritesSegment';
 
   static String productPath(int id) => '/$_productSegment/$id';
 

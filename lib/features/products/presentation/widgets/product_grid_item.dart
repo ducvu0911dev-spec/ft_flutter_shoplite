@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../favorites/presentation/widgets/favorite_button.dart';
 import '../../domain/entities/product.dart';
 import 'product_price_rating.dart';
 import 'product_thumbnail.dart';
@@ -48,47 +49,61 @@ class ProductGridItem extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: ProductThumbnail(
-                url: product.thumbnail,
-                fit: BoxFit.contain,
-              ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          InkWell(
+            onTap: onTap,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ProductThumbnail(
+                    url: product.thumbnail,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                Padding(
+                  padding: _detailsPadding,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.title,
+                        style: theme.textTheme.titleMedium,
+                        maxLines: _titleLines,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: _titleSpacing),
+                      Text(
+                        product.category,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: _categorySpacing),
+                      ProductPriceRating(
+                        price: product.price,
+                        rating: product.rating,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            Padding(
-              padding: _detailsPadding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.title,
-                    style: theme.textTheme.titleMedium,
-                    maxLines: _titleLines,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: _titleSpacing),
-                  Text(
-                    product.category,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: _categorySpacing),
-                  ProductPriceRating(
-                    price: product.price,
-                    rating: product.rating,
-                  ),
-                ],
-              ),
+          ),
+          PositionedDirectional(
+            top: 4,
+            end: 4,
+            child: Material(
+              color: theme.colorScheme.surface,
+              shape: const CircleBorder(),
+              child: FavoriteButton(product: product),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

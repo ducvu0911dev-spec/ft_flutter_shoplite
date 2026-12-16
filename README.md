@@ -21,8 +21,8 @@ SHOP-11 adds infinite scrolling and pull-to-refresh to the catalog. SHOP-12 adds
 product detail with deep links, an image carousel, and stock feedback.
 SHOP-13 adds the in-memory cart, an authenticated cart screen, and a live
 cart badge on the product list and detail screens. SHOP-14 adds local cart
-storage and restores the cart at launch. SHOP-15 Phase 1 adds local favorites
-storage and restores it at launch.
+storage and restores the cart at launch. SHOP-15 Phases 1 and 2 add local
+favorites, startup restoration, and a favorites screen.
 
 ## Setup and run
 
@@ -1060,7 +1060,7 @@ and the result after another offline restart.
 [42-second walkthrough](docs/demos/shop-14-cart-persistence.mp4) ·
 [Verification notes](docs/evidence/SHOP-14-verification.txt)
 
-### Local favorites storage (SHOP-15 Phase 1)
+### Favorites (SHOP-15 Phases 1 and 2)
 
 Favorites use a dedicated Hive box because they need product details such as
 names, prices, and categories when the device is offline. The repository stores
@@ -1071,13 +1071,18 @@ or unsupported version is deleted and also loads an empty list.
 `main()` opens the box before starting the app. `FavoritesBloc` restores the
 saved products at startup and processes restore and toggle events in one
 sequential queue. Each toggle updates the in-memory state before saving. A
-failed save restores the previous state. The favorites screen and catalog
-controls are part of Phase 2.
+failed save restores the previous state.
+
+Use the heart on a list card, grid tile, or product detail page to toggle a
+favorite. Each heart subscribes to its product's selection state. The catalog
+app bar opens the guarded `/favorites` route, which displays saved product
+cards from local storage. Removing the last favorite shows **Browse products**
+to return to the catalog.
 
 ### Showcase and verification
 
-Run `flutter run` in debug mode, sign in, then use the **Open widget showcase**
-icon in the home app bar.
+Run `flutter run` in debug mode, sign in, then choose **Open widget showcase**
+from the **Developer tools** menu in the catalog app bar.
 The page demonstrates enabled/disabled/loading buttons, loading with/without a
 message, errors with/without retry, all five failure types (including 404/503),
 and empty states with/without an action. Its responsive cards fit narrow and

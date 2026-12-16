@@ -15,6 +15,7 @@ GoRouter createAppRouter({
   required GoRouterWidgetBuilder homeBuilder,
   required GoRouterWidgetBuilder loginBuilder,
   required GoRouterWidgetBuilder cartBuilder,
+  required GoRouterWidgetBuilder favoritesBuilder,
   required Widget Function(BuildContext context, int id) productDetailBuilder,
   String initialLocation = AppRoutes.home,
 }) {
@@ -28,7 +29,9 @@ GoRouter createAppRouter({
       final status = authStatus();
       final path = state.uri.path;
       if (status == RouteAuthStatus.unknown &&
-          (path == AppRoutes.cart || state.pathParameters.containsKey('id'))) {
+          (path == AppRoutes.cart ||
+              path == AppRoutes.favorites ||
+              state.pathParameters.containsKey('id'))) {
         linkDuringRestore = state.uri;
       }
       if (status != RouteAuthStatus.unknown) {
@@ -52,6 +55,7 @@ GoRouter createAppRouter({
         builder: homeBuilder,
         routes: [
           GoRoute(path: AppRoutes.cartSegment, builder: cartBuilder),
+          GoRoute(path: AppRoutes.favoritesSegment, builder: favoritesBuilder),
           GoRoute(
             path: AppRoutes.productDetail,
             builder: (context, state) {

@@ -49,18 +49,28 @@ class ProductListPage extends StatelessWidget {
           title: const Text('ShopLite'),
           actions: [
             const _ViewModeToggle(),
+            IconButton(
+              tooltip: 'Open favorites',
+              icon: const Icon(Icons.favorite_border),
+              onPressed: () => context.push(AppRoutes.favorites),
+            ),
             const CartBadgeButton(),
-            if (onOpenShowcase != null)
-              IconButton(
-                tooltip: 'Open widget showcase',
-                icon: const Icon(Icons.widgets_outlined),
-                onPressed: onOpenShowcase,
-              ),
-            if (onOpenProductLink != null)
-              IconButton(
-                tooltip: 'Open demo product link',
-                icon: const Icon(Icons.link),
-                onPressed: onOpenProductLink,
+            if (onOpenShowcase != null || onOpenProductLink != null)
+              PopupMenuButton<VoidCallback>(
+                tooltip: 'Developer tools',
+                onSelected: (open) => open(),
+                itemBuilder: (context) => [
+                  if (onOpenShowcase != null)
+                    PopupMenuItem(
+                      value: onOpenShowcase,
+                      child: const Text('Open widget showcase'),
+                    ),
+                  if (onOpenProductLink != null)
+                    PopupMenuItem(
+                      value: onOpenProductLink,
+                      child: const Text('Open demo product link'),
+                    ),
+                ],
               ),
             TextButton(onPressed: onLogout, child: const Text('Log out')),
           ],

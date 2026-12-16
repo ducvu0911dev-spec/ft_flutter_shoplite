@@ -28,6 +28,7 @@ import 'features/favorites/data/repositories/favorites_repository_impl.dart';
 import 'features/favorites/domain/repositories/favorites_repository.dart';
 import 'features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'features/favorites/presentation/bloc/favorites_event.dart';
+import 'features/favorites/presentation/pages/favorites_page.dart';
 import 'features/products/domain/repositories/product_repository.dart';
 import 'features/products/presentation/pages/product_detail_page.dart';
 import 'features/products/presentation/pages/product_list_page.dart';
@@ -114,6 +115,7 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
         repository: widget.productRepository,
       ),
       cartBuilder: (context, state) => const CartPage(),
+      favoritesBuilder: (context, state) => const FavoritesPage(),
       loginBuilder: (context, state) => const LoginPage(),
       initialLocation: widget.initialLocation,
     );

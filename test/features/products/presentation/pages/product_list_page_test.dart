@@ -11,6 +11,8 @@ import 'package:shoplite/core/widgets/loading_view.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_event.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_state.dart';
+import 'package:shoplite/features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'package:shoplite/features/favorites/presentation/bloc/favorites_event.dart';
 import 'package:shoplite/features/products/domain/entities/product_page.dart';
 import 'package:shoplite/features/products/presentation/bloc/product_bloc.dart';
 import 'package:shoplite/features/products/presentation/bloc/product_state.dart';
@@ -20,6 +22,7 @@ import 'package:shoplite/features/products/presentation/widgets/product_grid_ite
 import 'package:shoplite/features/products/presentation/widgets/product_search_field.dart';
 
 import '../../../../support/fake_cart_repository.dart';
+import '../../../../support/fake_favorites_repository.dart';
 import '../../../../support/fake_product_repository.dart';
 
 Future<void> _showPage(
@@ -27,9 +30,19 @@ Future<void> _showPage(
   FakeProductRepository repository, {
   TextScaler? textScaler,
 }) => tester.pumpWidget(
-  BlocProvider(
-    create: (_) =>
-        CartBloc(repository: FakeCartRepository())..add(const CartStarted()),
+  MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) =>
+            CartBloc(repository: FakeCartRepository())
+              ..add(const CartStarted()),
+      ),
+      BlocProvider(
+        create: (_) =>
+            FavoritesBloc(repository: FakeFavoritesRepository())
+              ..add(const FavoritesStarted()),
+      ),
+    ],
     child: MaterialApp(
       builder: textScaler == null
           ? null

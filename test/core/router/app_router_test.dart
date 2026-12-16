@@ -22,6 +22,9 @@ import 'package:shoplite/features/cart/domain/entities/cart_item.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_event.dart';
 import 'package:shoplite/features/cart/presentation/pages/cart_page.dart';
+import 'package:shoplite/features/favorites/presentation/pages/favorites_page.dart';
+import 'package:shoplite/features/favorites/presentation/widgets/favorite_button.dart';
+import 'package:shoplite/features/products/domain/entities/product.dart';
 import 'package:shoplite/features/products/domain/entities/product_page.dart';
 import 'package:shoplite/features/products/presentation/pages/product_detail_page.dart';
 import 'package:shoplite/features/products/presentation/pages/product_list_page.dart';
@@ -43,13 +46,14 @@ Future<void> _showApp(
   String location = AppRoutes.home,
   FakeProductRepository? products,
   FakeCartRepository? cart,
+  FakeFavoritesRepository? favorites,
 }) async {
   await tester.pumpWidget(
     ShopLiteApp(
       authRepository: repository,
       productRepository: products ?? FakeProductRepository(),
       cartRepository: cart ?? FakeCartRepository(),
-      favoritesRepository: FakeFavoritesRepository(),
+      favoritesRepository: favorites ?? FakeFavoritesRepository(),
       initialLocation: location,
     ),
   );
@@ -68,6 +72,14 @@ Future<void> _submitLogin(WidgetTester tester) async {
   );
   await tester.enterText(find.byType(TextFormField).at(1), 'test-password');
   await tester.tap(find.text('Sign in'));
+}
+
+Future<void> _openShowcase(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Developer tools'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Open widget showcase'));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
 }
 
 void main() {
@@ -242,9 +254,7 @@ void main() {
   ) async {
     await _showApp(tester, FakeAuthRepository(user: authTestUser));
     final router = _router(tester);
-    await tester.tap(find.byTooltip('Open widget showcase'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await _openShowcase(tester);
     expect(find.byType(WidgetShowcasePage), findsOneWidget);
     expect(find.byType(ProductListPage, skipOffstage: false), findsOneWidget);
     expect(router.canPop(), true);
@@ -259,9 +269,7 @@ void main() {
     (tester) async {
       await _showApp(tester, FakeAuthRepository(user: authTestUser));
       final router = _router(tester);
-      await tester.tap(find.byTooltip('Open widget showcase'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
+      await _openShowcase(tester);
       tester
           .element(find.byType(WidgetShowcasePage))
           .read<AuthBloc>()
@@ -461,6 +469,173 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ProductDetailPage), findsOneWidget);
     expect(pages.detailRequests, [1]);
+  });
+
+  testWidgets(
+    'list, grid and detail hearts stay in sync and keep their route',
+    (tester) async {
+      final first = catalogProduct();
+      final second = catalogProduct(id: 2, title: 'Lamp');
+      final products = FakeProductRepository(
+        onGetProducts: () async => catalogPage([first, second]),
+        onGetProductById: (_) async => first,
+      );
+      await _showApp(
+        tester,
+        FakeAuthRepository(user: authTestUser),
+        products: products,
+      );
+      final router = _router(tester);
+
+      Finder cardHeart(Type cardType, String title) => find.descendant(
+        of: find.widgetWithText(cardType, title),
+        matching: find.descendant(
+          of: find.byType(FavoriteButton),
+          matching: find.byType(IconButton),
+        ),
+      );
+
+      final listHeart = cardHeart(ProductCard, first.title);
+      final tappedHeart = tester.element(listHeart);
+      final otherHeart = tester.element(cardHeart(ProductCard, second.title));
+      expect(tester.widget<IconButton>(listHeart).tooltip, 'Add to favorites');
+
+      final rebuilt = <Element>{};
+      final previousRebuildCallback = debugOnRebuildDirtyWidget;
+      debugOnRebuildDirtyWidget = (element, _) => rebuilt.add(element);
+      try {
+        await tester.tap(listHeart);
+        await tester.pumpAndSettle();
+      } finally {
+        debugOnRebuildDirtyWidget = previousRebuildCallback;
+      }
+      expect(rebuilt, contains(tappedHeart));
+      expect(rebuilt, isNot(contains(otherHeart)));
+      expect(
+        rebuilt.where((element) {
+          final widget = element.widget;
+          return widget is ProductCard || widget is SliverList;
+        }),
+        isEmpty,
+      );
+      expect(
+        tester.widget<IconButton>(listHeart).tooltip,
+        'Remove from favorites',
+      );
+      expect(router.state.uri.path, AppRoutes.home);
+      expect(products.detailRequests, isEmpty);
+
+      await tester.tap(find.byIcon(Icons.grid_view));
+      await tester.pumpAndSettle();
+      final gridHeart = cardHeart(ProductGridItem, first.title);
+      expect(
+        tester.widget<IconButton>(gridHeart).tooltip,
+        'Remove from favorites',
+      );
+      await tester.tap(gridHeart);
+      await tester.pumpAndSettle();
+      expect(tester.widget<IconButton>(gridHeart).tooltip, 'Add to favorites');
+      expect(router.state.uri.path, AppRoutes.home);
+      expect(products.detailRequests, isEmpty);
+
+      await tester.tap(find.text(first.title));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProductDetailPage), findsOneWidget);
+      await tester.tap(find.byTooltip('Add to favorites'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Remove from favorites'), findsOneWidget);
+      expect(router.state.uri.path, AppRoutes.productPath(first.id));
+      expect(products.detailRequests, [first.id]);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<IconButton>(gridHeart).tooltip,
+        'Remove from favorites',
+      );
+      await tester.tap(find.byIcon(Icons.view_list));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<IconButton>(listHeart).tooltip,
+        'Remove from favorites',
+      );
+      expect(
+        tester.widget<IconButton>(cardHeart(ProductCard, second.title)).tooltip,
+        'Add to favorites',
+      );
+    },
+  );
+
+  testWidgets('favorites deep link requires an authenticated session', (
+    tester,
+  ) async {
+    await _showApp(tester, FakeAuthRepository(), location: AppRoutes.favorites);
+    expect(_router(tester).state.uri.path, AppRoutes.login);
+    expect(find.byType(FavoritesPage), findsNothing);
+  });
+
+  testWidgets('favorites deep link survives authenticated startup', (
+    tester,
+  ) async {
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      location: AppRoutes.favorites,
+    );
+    expect(_router(tester).state.uri.path, AppRoutes.favorites);
+    expect(find.text('You have no favorites yet.'), findsOneWidget);
+  });
+
+  testWidgets('favorites show restored products offline and can be emptied', (
+    tester,
+  ) async {
+    final pending = Completer<List<Product>>();
+    final favorites = FakeFavoritesRepository()..onLoad = () => pending.future;
+    final products = FakeProductRepository(
+      onGetProducts: () async => throw const NetworkFailure(),
+    );
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      products: products,
+      favorites: favorites,
+    );
+    await tester.tap(find.byTooltip('Open favorites'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(FavoritesPage), findsOneWidget);
+    expect(find.text('Loading favorites…'), findsOneWidget);
+
+    final first = catalogProduct();
+    final second = catalogProduct(id: 2, title: 'Lamp', price: 120000);
+    pending.complete([first, second]);
+    await tester.pumpAndSettle();
+    final cards = find.byType(ProductCard);
+    expect(tester.widgetList<ProductCard>(cards).map((card) => card.key), [
+      ValueKey(first.id),
+      ValueKey(second.id),
+    ]);
+    expect(find.text(first.title), findsOneWidget);
+    expect(find.text(second.title), findsOneWidget);
+    expect(find.text(first.category), findsNWidgets(2));
+    expect(find.text('250.000 ₫'), findsOneWidget);
+    expect(find.text('120.000 ₫'), findsOneWidget);
+
+    final remove = find.byTooltip('Remove from favorites');
+    await tester.tap(remove.first);
+    await tester.pumpAndSettle();
+    expect(find.text(first.title), findsNothing);
+    expect(cards, findsOneWidget);
+    expect(_router(tester).state.uri.path, AppRoutes.favorites);
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    expect(cards, findsNothing);
+    expect(find.text('You have no favorites yet.'), findsOneWidget);
+    await tester.tap(find.text('Browse products'));
+    await tester.pumpAndSettle();
+    expect(_router(tester).state.uri.path, AppRoutes.home);
+    expect(find.byType(ProductListPage), findsOneWidget);
+    expect(products.detailRequests, isEmpty);
   });
 
   testWidgets('cart deep link requires an authenticated session', (
@@ -667,6 +842,7 @@ void main() {
       homeBuilder: (context, state) => const SizedBox(),
       loginBuilder: (context, state) => const SizedBox(),
       cartBuilder: (context, state) => const SizedBox(),
+      favoritesBuilder: (context, state) => const SizedBox(),
       productDetailBuilder: (context, id) => const SizedBox(),
     );
     addTearDown(router.dispose);
