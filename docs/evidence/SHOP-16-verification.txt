@@ -1,0 +1,88 @@
+SHOP-16 offline catalog cache and Sprint 3 verification
+
+Automated checks
+
+- Dart formatting checked 137 files. Flutter analysis reported no issues.
+  Flutter tests passed 271 tests with 8 opt-in skips. The Android debug APK
+  built successfully.
+- Fake-clock repository tests covered a fresh cache hit with zero additional
+  HTTP calls, the exact TTL boundary, and a network refresh after expiry
+  that replaced the timestamp and raw response. A forced refresh bypassed
+  a fresh entry and marked the result stale only when falling back.
+- Repository tests covered offline catalog startup from a reopened Hive box,
+  timeout and 5xx fallback, propagation of 4xx and parse failures, and
+  corruption removal before HTTP. Search, category, offset, and limit each
+  contributed to request identity. Categories reused the same policy.
+- Bloc and widget tests covered offline pull-to-refresh, Retry while still
+  offline, fresh recovery, an uncached search, and an uncached page with a
+  footer Retry. A fresh append kept the banner visible when earlier pages
+  were stale. The product domain remains pure Dart. Hive stays in storage
+  and data code, and the 10-minute TTL lives in ProductCachePolicy.
+
+Android 16 setup and TTL checks
+
+- Used a disposable API 36 emulator and a separate backend on port 8016 with
+  six seeded categories and 24 products. The videos begin after signing in.
+- The first catalog load sent GET products at offset 0 and GET categories.
+  The emulator's products_cache.hive contained two entries with cachedAt
+  timestamps. A full process restart within the TTL showed the saved list
+  with zero additional catalog API requests and no banner. Image requests
+  are independent of those API calls.
+- Advanced the disposable emulator's clock by 11 minutes to cross the TTL.
+  Held the backend briefly during an online restart to capture Loading
+  products. On release, products and categories both returned HTTP 200 and
+  the on-device cache changed. The built APK retained the production TTL.
+- An online search with no matches showed the normal empty state. Desk lamp
+  detail displayed price and stock. After adding the lamp to the cart and
+  favorites, a process restart restored the cart line and the favorite.
+  Choosing Dark applied the theme and it persisted across the offline restart.
+
+Android airplane-mode checks
+
+- With airplane mode enabled, Wi-Fi and mobile data disabled, and no active
+  Android default network, a fresh cache restored the catalog without a banner.
+  Pull-to-refresh hit the network failure path, kept the products, and showed
+  Offline – showing saved data. Retry while offline kept both the products
+  and the banner.
+- Advanced the disposable clock by 11 minutes again and force-stopped the
+  app. A cold restart in airplane mode showed the saved list with the banner.
+  The backend received zero catalog calls during the offline run.
+- The saved Home Decoration category and lamp search both opened offline.
+  A new search showed the regular error with Try again. Scrolling the saved
+  catalog to its uncached offset 20 showed the footer error with Retry.
+- Restored connectivity and pressed the banner's Retry. The server received
+  GET products at offset 0 and returned HTTP 200. The app cleared the banner.
+  Offset 20 then loaded online. In a separate expired-cache restart offline,
+  scrolling to the end restored Stapler from offset 20 with the pinned banner
+  and zero server requests.
+
+Mentor recordings
+
+- docs/demos/shop-16-offline-catalog.mp4, 27 seconds, 720 x 1600 pixels.
+  At about 0:06, the catalog loads online. At 0:10, the launcher shows
+  airplane mode while the app is stopped. At 0:16, the restarted app shows
+  stale saved products. At 0:25, Retry after reconnection clears the banner.
+- docs/demos/shop-16-sprint-3-demo.mp4, 81 seconds, 720 x 1600 pixels.
+  At about 0:09, product detail opens. At 0:19 and 0:27, the restored cart
+  and favorites appear. At 0:33, Settings shows Dark enabled. At 0:38–0:45,
+  the catalog shows loading, success, and an empty search. At 0:54–1:09,
+  the clip shows stale results, cached filters, the uncached-search error,
+  and the page retry footer. At 1:18, the recovered catalog has no banner.
+
+Sprint 3 review notes for the SHOP-16 PR
+
+- Went well. Reused the catalog DTOs and existing Hive setup. The product
+  list retains loaded pages on a failed refresh, and recovery uses the same
+  refresh path in list and grid. Device captures cover the Sprint 3 features
+  and all five catalog states.
+- Remaining at handoff. Mentor walkthrough and approval are pending. The demo
+  shows both the immediate fresh hit and the stale fallback after expiry.
+- Sprint 4 scope adjustment. Keep product detail caching, background refresh,
+  and cache size limits outside the Sprint 3 handoff. Track them as separate
+  backlog decisions if Sprint 4 needs them.
+
+PR handoff
+
+- Suggested title: SHOP-16: Add offline catalog cache with a 10-minute TTL
+- Attach this verification note and both videos to the SHOP-16 PR.
+- Mentor demonstration, approval, and merge remain pending.
