@@ -22,7 +22,8 @@ product detail with deep links, an image carousel, and stock feedback.
 SHOP-13 adds the in-memory cart, an authenticated cart screen, and a live
 cart badge on the product list and detail screens. SHOP-14 adds local cart
 storage and restores the cart at launch. SHOP-15 adds local favorites and a
-settings screen with a saved theme preference and logout.
+settings screen with a saved theme preference and logout. SHOP-16 adds an
+offline catalog cache with a 10-minute TTL and a retry banner.
 
 ## Setup and run
 
@@ -82,6 +83,7 @@ lib/
 │   │   ├── loading_view.dart
 │   │   ├── error_view.dart
 │   │   ├── empty_view.dart
+│   │   ├── offline_banner.dart
 │   │   ├── splash_page.dart
 │   │   └── widget_showcase_page.dart
 │   ├── router/
@@ -220,8 +222,9 @@ for future data sources.
 stub. The provider can return `String?` or `Future<String?>` and is consulted for
 every request. A non-null token adds `Authorization: Bearer <token>`; null adds
 no header. Tests that need an anonymous client pass `tokenProvider: () => null`.
-Storage failures pass through the guard as app failures. No token refresh,
-401-specific behavior, retries, or caching are implemented.
+Storage failures pass through the guard as app failures. The network layer
+provides no automatic retries, token refresh, or special 401 handling. The
+product repository applies the [catalog cache policy](#offline-catalog-cache-shop-16).
 
 The logging interceptor is installed only in debug builds and also checks debug
 mode internally. It logs request methods, response status codes, and error
@@ -1104,6 +1107,41 @@ restored after another cold start. The verification notes cover the remaining
 device checks and automated tests.
 [31-second walkthrough](docs/demos/shop-15-favorites-theme.mp4) ·
 [SHOP-15 verification notes](docs/evidence/SHOP-15-verification.txt)
+
+### Offline catalog cache (SHOP-16)
+
+ShopLite opens a dedicated Hive box named `products_cache` at startup. Entries
+store the raw response JSON and a `cachedAt` timestamp. Categories have their
+own entry. Each product page has a key derived from the trimmed search query,
+category, offset, and limit. The repository uses SHA-256 from the existing
+`crypto` package to fit long requests into fixed-length Hive keys. The remote
+and cache paths share the same DTO parsers. A corrupt entry is deleted and
+treated as a miss.
+
+`ProductCachePolicy` owns the **10-minute TTL** and uses an injectable clock.
+
+| Request outcome | Catalog behavior |
+| --- | --- |
+| Fresh entry, at most 10 minutes old | Use the saved response immediately and skip HTTP. |
+| Expired or missing entry, or forced refresh | Attempt HTTP. A successful response replaces the entry and resets its timestamp. |
+| Connection failure, timeout, or HTTP 5xx with an entry | Use the saved response, including an expired entry. A product page served this way is marked stale. |
+| Recoverable failure with no entry | Show the regular error and retry action, or a retry footer if loading another page. |
+| HTTP 4xx or parse failure | Show the error even if a saved response exists. |
+
+The list and grid pin **Offline – showing saved data** above stale results.
+Pull-to-refresh and the banner's **Retry** force an HTTP attempt. An offline
+refresh keeps the displayed products and their pagination position. A fresh
+first page replaces the results and clears the banner. Restarting within the
+TTL uses saved data immediately with no banner. Restart after expiry to
+demonstrate offline fallback, or pull to refresh after opening the app offline.
+
+```sh
+flutter test test/features/products
+```
+
+- [27-second Android offline walkthrough](docs/demos/shop-16-offline-catalog.mp4)
+- [Sprint 3 exit demo](docs/demos/shop-16-sprint-3-demo.mp4)
+- [SHOP-16 verification and Sprint 3 review notes](docs/evidence/SHOP-16-verification.txt)
 
 ### Showcase and verification
 

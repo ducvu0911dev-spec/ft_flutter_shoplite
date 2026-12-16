@@ -17,6 +17,7 @@ final class _RecordingRepository implements ProductRepository {
 
   final Future<ProductPage> Function(int call) loadProducts;
   final requests = <({int limit, int skip, String? query, String? category})>[];
+  final forceRefreshFlags = <bool>[];
   int get productCalls => requests.length;
 
   int categoryCalls = 0;
@@ -30,8 +31,10 @@ final class _RecordingRepository implements ProductRepository {
     int skip = 0,
     String? query,
     String? category,
+    bool forceRefresh = false,
   }) {
     requests.add((limit: limit, skip: skip, query: query, category: category));
+    forceRefreshFlags.add(forceRefresh);
     return loadProducts(productCalls);
   }
 
@@ -47,11 +50,13 @@ ProductPage _page(
   int? total,
   int skip = 0,
   int limit = 20,
+  bool isStale = false,
 }) => ProductPage(
   items: items,
   total: total ?? items.length,
   skip: skip,
   limit: limit,
+  isStale: isStale,
 );
 
 void main() {
@@ -640,6 +645,58 @@ void main() {
       outdated.completeError(const NetworkFailure());
       await Future<void>.delayed(Duration.zero);
       expect(bloc.state, same(refreshed));
+    },
+  );
+
+  test(
+    'staleness follows displayed pages and offline refresh preserves pagination',
+    () async {
+      final cachedProduct = productWithId(2);
+      final nextProduct = productWithId(3);
+      final replacement = productWithId(4);
+      final repository = _RecordingRepository(
+        (call) async => switch (call) {
+          1 => _page([product], total: 41),
+          2 => _page([cachedProduct], total: 41, skip: 20, isStale: true),
+          3 => _page([nextProduct], total: 41, skip: 40),
+          4 => _page([product], total: 41, isStale: true),
+          _ => _page([replacement]),
+        },
+      );
+      final bloc = createBloc(repository);
+      await startCatalog(bloc);
+      expect(bloc.state.isStale, isFalse);
+
+      final cached = bloc.stream.firstWhere((state) => state.nextSkip == 40);
+      bloc.add(const ProductsNextPageRequested());
+      expect((await cached).isStale, isTrue);
+
+      final last = bloc.stream.firstWhere((state) => !state.hasMore);
+      bloc.add(const ProductsNextPageRequested());
+      expect((await last).isStale, isTrue);
+
+      final offline = Completer<void>();
+      bloc.add(ProductsRefreshed(completion: offline));
+      await offline.future;
+      expect(bloc.state.products, [product, cachedProduct, nextProduct]);
+      expect(bloc.state.isStale, isTrue);
+      expect(bloc.state.nextSkip, 60);
+      expect(bloc.state.hasMore, isFalse);
+      expect(bloc.state.refreshFailure, isNull);
+
+      final online = Completer<void>();
+      bloc.add(ProductsRefreshed(completion: online));
+      await online.future;
+      expect(bloc.state.products, [replacement]);
+      expect(bloc.state.isStale, isFalse);
+      expect(repository.requests.map((request) => request.skip), [
+        0,
+        20,
+        40,
+        0,
+        0,
+      ]);
+      expect(repository.forceRefreshFlags, [false, false, false, true, true]);
     },
   );
 

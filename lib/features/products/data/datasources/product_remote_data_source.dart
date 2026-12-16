@@ -21,18 +21,18 @@ final class ProductRemoteDataSource extends BaseRemoteDataSource {
 
   final Dio _dio;
 
-  Future<ProductPage> getProducts({
+  Future<({Object? json, ProductPage data})> getProducts({
     int limit = ProductPage.defaultLimit,
     int skip = 0,
   }) => _getPage(_productsPath, limit: limit, skip: skip);
 
-  Future<ProductPage> searchProducts({
+  Future<({Object? json, ProductPage data})> searchProducts({
     required String query,
     int limit = ProductPage.defaultLimit,
     int skip = 0,
   }) => _getPage(_searchPath, limit: limit, skip: skip, query: query);
 
-  Future<ProductPage> getProductsByCategory({
+  Future<({Object? json, ProductPage data})> getProductsByCategory({
     required String category,
     int limit = ProductPage.defaultLimit,
     int skip = 0,
@@ -42,7 +42,7 @@ final class ProductRemoteDataSource extends BaseRemoteDataSource {
     skip: skip,
   );
 
-  Future<ProductPage> _getPage(
+  Future<({Object? json, ProductPage data})> _getPage(
     String path, {
     required int limit,
     required int skip,
@@ -56,12 +56,8 @@ final class ProductRemoteDataSource extends BaseRemoteDataSource {
         if (query != null) _queryParameter: query,
       },
     );
-    final data = response.data;
-    if (data is! Map<String, dynamic>) {
-      throw const FormatException('Invalid product page response.');
-    }
-    // Keep decoding and DTO-to-domain validation in the guarded boundary.
-    return ProductPageDto.fromJson(data).toEntity();
+    final json = response.data;
+    return (json: json, data: ProductPageDto.decodeResponse(json));
   });
 
   Future<Product> getProductById(int id) => guard(() async {
@@ -73,19 +69,10 @@ final class ProductRemoteDataSource extends BaseRemoteDataSource {
     return ProductDto.fromJson(data).toEntity();
   });
 
-  Future<List<Category>> getCategories() => guard(() async {
-    final response = await _dio.get<Object?>(_categoriesPath);
-    final data = response.data;
-    if (data is! List) {
-      throw const FormatException('Invalid categories response.');
-    }
-    return List.unmodifiable(
-      data.map((item) {
-        if (item is! Map<String, dynamic>) {
-          throw const FormatException('Invalid category response.');
-        }
-        return CategoryDto.fromJson(item).toEntity();
-      }),
-    );
-  });
+  Future<({Object? json, List<Category> data})> getCategories() =>
+      guard(() async {
+        final response = await _dio.get<Object?>(_categoriesPath);
+        final json = response.data;
+        return (json: json, data: CategoryDto.decodeResponse(json));
+      });
 }

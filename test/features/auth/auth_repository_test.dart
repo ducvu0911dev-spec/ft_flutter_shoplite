@@ -8,8 +8,10 @@ import 'package:shoplite/app_dependencies.dart';
 import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:shoplite/features/auth/data/models/login_response_dto.dart';
+import 'package:shoplite/features/products/data/datasources/product_local_data_source.dart';
 
 import '../../support/auth_fixtures.dart';
+import '../../support/product_cache_fixture.dart';
 
 class _UnavailableStorage extends FlutterSecureStorage {
   const _UnavailableStorage();
@@ -69,10 +71,12 @@ class _PartialWriteStorage extends FlutterSecureStorage {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const storage = FlutterSecureStorage();
+  late ProductLocalDataSource productCache;
 
   AppDependencies dependencies({AuthLocalDataSource? local}) {
     final deps = AppDependencies.create(
       localDataSource: local ?? const AuthLocalDataSource(storage: storage),
+      productLocalDataSource: productCache,
     );
     addTearDown(deps.dispose);
     return deps;
@@ -86,7 +90,10 @@ void main() {
     },
   );
 
-  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+  setUp(() async {
+    FlutterSecureStorage.setMockInitialValues({});
+    productCache = ProductLocalDataSource(await openTestProductCache());
+  });
 
   test(
     'login persists user/token, injects bearer, and logout removes both',

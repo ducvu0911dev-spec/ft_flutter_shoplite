@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
+import '../../../../core/widgets/offline_banner.dart';
 import '../../../cart/presentation/widgets/cart_badge_button.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../bloc/product_bloc.dart';
@@ -303,6 +304,16 @@ class _ProductResultsState extends State<_ProductResults> {
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            if (state.isStale)
+              PinnedHeaderSliver(
+                child: OfflineBanner(
+                  onRetry: state.canRefresh && !state.isRefreshing
+                      ? () => context.read<ProductBloc>().add(
+                          const ProductsRefreshed(),
+                        )
+                      : null,
+                ),
+              ),
             if (showEmpty)
               SliverFillRemaining(hasScrollBody: false, child: _emptyView())
             else ...[

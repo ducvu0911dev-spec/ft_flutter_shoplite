@@ -17,6 +17,7 @@ mixin _$ProductState {
   List<Product> get products;
   List<Category> get categories;
   bool get hasLoadedCatalog;
+  bool get isStale;
   String get query;
   String? get selectedCategory;
   AppFailure? get failure;
@@ -50,6 +51,7 @@ mixin _$ProductState {
             ) &&
             (identical(other.hasLoadedCatalog, hasLoadedCatalog) ||
                 other.hasLoadedCatalog == hasLoadedCatalog) &&
+            (identical(other.isStale, isStale) || other.isStale == isStale) &&
             (identical(other.query, query) || other.query == query) &&
             (identical(other.selectedCategory, selectedCategory) ||
                 other.selectedCategory == selectedCategory) &&
@@ -74,6 +76,7 @@ mixin _$ProductState {
     const DeepCollectionEquality().hash(products),
     const DeepCollectionEquality().hash(categories),
     hasLoadedCatalog,
+    isStale,
     query,
     selectedCategory,
     failure,
@@ -98,6 +101,7 @@ abstract mixin class $ProductStateCopyWith<$Res> {
     List<Product> products,
     List<Category> categories,
     bool hasLoadedCatalog,
+    bool isStale,
     String query,
     String? selectedCategory,
     AppFailure? failure,
@@ -126,6 +130,7 @@ class _$ProductStateCopyWithImpl<$Res> implements $ProductStateCopyWith<$Res> {
     Object? products = null,
     Object? categories = null,
     Object? hasLoadedCatalog = null,
+    Object? isStale = null,
     Object? query = null,
     Object? selectedCategory = freezed,
     Object? failure = freezed,
@@ -153,6 +158,10 @@ class _$ProductStateCopyWithImpl<$Res> implements $ProductStateCopyWith<$Res> {
         hasLoadedCatalog: null == hasLoadedCatalog
             ? _self.hasLoadedCatalog
             : hasLoadedCatalog // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isStale: null == isStale
+            ? _self.isStale
+            : isStale // ignore: cast_nullable_to_non_nullable
                   as bool,
         query: null == query
             ? _self.query
@@ -293,6 +302,7 @@ extension ProductStatePatterns on ProductState {
       List<Product> products,
       List<Category> categories,
       bool hasLoadedCatalog,
+      bool isStale,
       String query,
       String? selectedCategory,
       AppFailure? failure,
@@ -314,6 +324,7 @@ extension ProductStatePatterns on ProductState {
           _that.products,
           _that.categories,
           _that.hasLoadedCatalog,
+          _that.isStale,
           _that.query,
           _that.selectedCategory,
           _that.failure,
@@ -349,6 +360,7 @@ extension ProductStatePatterns on ProductState {
       List<Product> products,
       List<Category> categories,
       bool hasLoadedCatalog,
+      bool isStale,
       String query,
       String? selectedCategory,
       AppFailure? failure,
@@ -369,6 +381,7 @@ extension ProductStatePatterns on ProductState {
           _that.products,
           _that.categories,
           _that.hasLoadedCatalog,
+          _that.isStale,
           _that.query,
           _that.selectedCategory,
           _that.failure,
@@ -403,6 +416,7 @@ extension ProductStatePatterns on ProductState {
       List<Product> products,
       List<Category> categories,
       bool hasLoadedCatalog,
+      bool isStale,
       String query,
       String? selectedCategory,
       AppFailure? failure,
@@ -423,6 +437,7 @@ extension ProductStatePatterns on ProductState {
           _that.products,
           _that.categories,
           _that.hasLoadedCatalog,
+          _that.isStale,
           _that.query,
           _that.selectedCategory,
           _that.failure,
@@ -447,6 +462,7 @@ class _ProductState extends ProductState {
     final List<Product> products = const <Product>[],
     final List<Category> categories = const <Category>[],
     this.hasLoadedCatalog = false,
+    this.isStale = false,
     this.query = '',
     this.selectedCategory,
     this.failure,
@@ -484,6 +500,9 @@ class _ProductState extends ProductState {
   @override
   @JsonKey()
   final bool hasLoadedCatalog;
+  @override
+  @JsonKey()
+  final bool isStale;
   @override
   @JsonKey()
   final String query;
@@ -529,6 +548,7 @@ class _ProductState extends ProductState {
             ) &&
             (identical(other.hasLoadedCatalog, hasLoadedCatalog) ||
                 other.hasLoadedCatalog == hasLoadedCatalog) &&
+            (identical(other.isStale, isStale) || other.isStale == isStale) &&
             (identical(other.query, query) || other.query == query) &&
             (identical(other.selectedCategory, selectedCategory) ||
                 other.selectedCategory == selectedCategory) &&
@@ -553,6 +573,7 @@ class _ProductState extends ProductState {
     const DeepCollectionEquality().hash(_products),
     const DeepCollectionEquality().hash(_categories),
     hasLoadedCatalog,
+    isStale,
     query,
     selectedCategory,
     failure,
@@ -579,6 +600,7 @@ abstract mixin class _$ProductStateCopyWith<$Res>
     List<Product> products,
     List<Category> categories,
     bool hasLoadedCatalog,
+    bool isStale,
     String query,
     String? selectedCategory,
     AppFailure? failure,
@@ -608,6 +630,7 @@ class __$ProductStateCopyWithImpl<$Res>
     Object? products = null,
     Object? categories = null,
     Object? hasLoadedCatalog = null,
+    Object? isStale = null,
     Object? query = null,
     Object? selectedCategory = freezed,
     Object? failure = freezed,
@@ -635,6 +658,10 @@ class __$ProductStateCopyWithImpl<$Res>
         hasLoadedCatalog: null == hasLoadedCatalog
             ? _self.hasLoadedCatalog
             : hasLoadedCatalog // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isStale: null == isStale
+            ? _self.isStale
+            : isStale // ignore: cast_nullable_to_non_nullable
                   as bool,
         query: null == query
             ? _self.query

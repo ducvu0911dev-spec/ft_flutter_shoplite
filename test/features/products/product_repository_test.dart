@@ -5,12 +5,18 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
 import 'package:shoplite/app_dependencies.dart';
 import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/core/network/dio_client.dart';
 import 'package:shoplite/features/auth/data/datasources/auth_local_data_source.dart';
+import 'package:shoplite/features/products/data/datasources/product_local_data_source.dart';
 import 'package:shoplite/features/products/data/datasources/product_remote_data_source.dart';
+import 'package:shoplite/features/products/data/repositories/product_cache_policy.dart';
 import 'package:shoplite/features/products/data/repositories/product_repository_impl.dart';
+import 'package:shoplite/features/products/domain/usecases/get_catalog_start.dart';
+
+import '../../support/product_cache_fixture.dart';
 
 final class _Adapter implements HttpClientAdapter {
   _Adapter(this.respond);
@@ -48,6 +54,14 @@ ResponseBody _json(Object? value, [int status = 200]) =>
     );
 
 void main() {
+  late Box<Object> box;
+  late DateTime now;
+
+  setUp(() async {
+    box = await openTestProductCache();
+    now = DateTime.utc(2026, 12, 16);
+  });
+
   ProductRepositoryImpl repository(
     FutureOr<ResponseBody> Function(RequestOptions) respond,
   ) {
@@ -56,6 +70,10 @@ void main() {
     addTearDown(() => dio.close(force: true));
     return ProductRepositoryImpl(
       remoteDataSource: ProductRemoteDataSource(dio),
+      cachePolicy: ProductCachePolicy(
+        ProductLocalDataSource(box),
+        now: () => now,
+      ),
     );
   }
 
@@ -101,7 +119,7 @@ void main() {
     );
   });
 
-  test('empty query/category select list with defaults', () async {
+  test('empty query/category share the default fresh cache entry', () async {
     var calls = 0;
     final repo = repository((options) {
       calls++;
@@ -109,9 +127,240 @@ void main() {
       expect(options.queryParameters, {'limit': 20, 'offset': 0});
       return _json(_page());
     });
-    await repo.getProducts(query: '  ', category: '\t');
-    await repo.getProducts();
+    expect(
+      (await repo.getProducts(query: '  ', category: '\t')).isStale,
+      isFalse,
+    );
+    expect((await repo.getProducts()).isStale, isFalse);
+    expect(calls, 1);
+    expect(box.length, 1);
+  });
+
+  test(
+    'the TTL boundary is fresh and expiry replaces the raw response',
+    () async {
+      var calls = 0;
+      final repo = repository((_) => _json(_page()..['extra'] = ++calls));
+
+      await repo.getProducts();
+      final key = box.keys.single;
+      expect(jsonDecode(box.get(key)! as String), {
+        'cachedAt': now.toIso8601String(),
+        'response': _page()..['extra'] = 1,
+      });
+
+      now = now.add(ProductCachePolicy.ttl);
+      expect((await repo.getProducts()).isStale, isFalse);
+      expect(calls, 1);
+
+      now = now.add(const Duration(microseconds: 1));
+      expect((await repo.getProducts()).isStale, isFalse);
+      expect(calls, 2);
+      expect(jsonDecode(box.get(key)! as String), {
+        'cachedAt': now.toIso8601String(),
+        'response': _page()..['extra'] = 2,
+      });
+    },
+  );
+
+  test('forced refresh tries the network and only fallback is stale', () async {
+    var calls = 0;
+    var offline = false;
+    final repo = repository((options) {
+      calls++;
+      if (offline) {
+        throw DioException.connectionError(
+          requestOptions: options,
+          reason: 'offline',
+        );
+      }
+      return _json(_page()..['total'] = calls);
+    });
+
+    expect((await repo.getProducts()).total, 1);
+    offline = true;
+    final stale = await repo.getProducts(forceRefresh: true);
+    expect(stale.isStale, isTrue);
+    expect(stale.total, 1);
+    expect((await repo.getProducts()).isStale, isFalse);
     expect(calls, 2);
+
+    offline = false;
+    final fresh = await repo.getProducts(forceRefresh: true);
+    expect(fresh.isStale, isFalse);
+    expect(fresh.total, 3);
+    expect((await repo.getProducts()).total, 3);
+    expect(calls, 3);
+  });
+
+  test(
+    'expired product and category entries restore catalog startup after reopening Hive',
+    () async {
+      var calls = 0;
+      final online = repository((options) {
+        calls++;
+        return options.path == 'categories'
+            ? _json([
+                {'slug': 'home-decoration', 'name': 'Home Decoration'},
+              ])
+            : _json(_page());
+      });
+      final initial = await GetCatalogStart(online)();
+      await GetCatalogStart(online)();
+      expect(calls, 2);
+      expect(box.length, 2);
+
+      final path = File(box.path!).parent.path;
+      await box.close();
+      box = await Hive.openBox<Object>(
+        ProductLocalDataSource.boxName,
+        path: path,
+      );
+      now = now.add(ProductCachePolicy.ttl + const Duration(seconds: 1));
+      final offline = repository((options) {
+        calls++;
+        throw DioException.connectionError(
+          requestOptions: options,
+          reason: 'offline',
+        );
+      });
+      final restored = await GetCatalogStart(offline)();
+      expect(restored.page.isStale, isTrue);
+      expect(restored.page.items.single.id, initial.page.items.single.id);
+      expect(restored.categories.single.slug, initial.categories.single.slug);
+      expect(calls, 4);
+    },
+  );
+
+  test(
+    'search, category, pagination and limit identify distinct entries',
+    () async {
+      var calls = 0;
+      final query = List.filled(100, '🛋️').join();
+      final online = repository((options) {
+        final parameters = options.queryParameters;
+        return _json(
+          _page()
+            ..['offset'] = parameters['offset']
+            ..['limit'] = parameters['limit']
+            ..['total'] = 100 + ++calls,
+        );
+      });
+      expect((await online.getProducts(query: ' $query ')).total, 101);
+      expect(
+        (await online.getProducts(category: 'home-decoration')).total,
+        102,
+      );
+      expect(
+        (await online.getProducts(
+          query: query,
+          category: 'home-decoration',
+          skip: 20,
+        )).total,
+        103,
+      );
+      expect(
+        (await online.getProducts(
+          query: query,
+          category: 'home-decoration',
+          skip: 20,
+          limit: 5,
+        )).total,
+        104,
+      );
+      expect(box.length, 4);
+
+      now = now.add(ProductCachePolicy.ttl + const Duration(seconds: 1));
+      final unavailable = repository((_) => _json(null, 503));
+      expect((await unavailable.getProducts(query: query)).total, 101);
+      expect(
+        (await unavailable.getProducts(category: 'home-decoration')).total,
+        102,
+      );
+      final page = await unavailable.getProducts(
+        query: query,
+        category: 'home-decoration',
+        skip: 20,
+      );
+      expect(page.total, 103);
+      expect(page.isStale, isTrue);
+      expect(page.items.single.category, 'home-decoration');
+      expect(
+        (await unavailable.getProducts(
+          query: query,
+          category: 'home-decoration',
+          skip: 20,
+          limit: 5,
+        )).total,
+        104,
+      );
+      await expectLater(
+        unavailable.getProducts(
+          query: query,
+          category: 'home-decoration',
+          skip: 40,
+        ),
+        throwsA(isA<ServerFailure>()),
+      );
+    },
+  );
+
+  test(
+    'a timeout can fall back but a 4xx or parse failure is rethrown',
+    () async {
+      await repository((_) => _json(_page())).getProducts();
+      now = now.add(ProductCachePolicy.ttl + const Duration(seconds: 1));
+      final timedOut = repository(
+        (options) => throw DioException.receiveTimeout(
+          timeout: const Duration(seconds: 1),
+          requestOptions: options,
+        ),
+      );
+      expect((await timedOut.getProducts()).isStale, isTrue);
+
+      await expectLater(
+        repository((_) => _json(null, 404)).getProducts(),
+        throwsA(
+          isA<ServerFailure>().having(
+            (failure) => failure.statusCode,
+            'status',
+            404,
+          ),
+        ),
+      );
+      await expectLater(
+        repository((_) => _json({'items': 'bad'})).getProducts(),
+        throwsA(isA<ParseFailure>()),
+      );
+    },
+  );
+
+  test('corrupt cache entries are deleted before the HTTP request', () async {
+    final online = repository((_) => _json(_page()));
+    await online.getProducts();
+    final key = box.keys.single;
+    var calls = 0;
+    final retry = repository((_) {
+      calls++;
+      expect(box.containsKey(key), isFalse);
+      return _json(_page());
+    });
+
+    final corruptEntries = [
+      1,
+      'invalid JSON',
+      jsonEncode({'cachedAt': 'invalid', 'response': _page()}),
+      jsonEncode({
+        'cachedAt': now.toIso8601String(),
+        'response': {'items': 'bad'},
+      }),
+    ];
+    for (final entry in corruptEntries) {
+      await box.put(key, entry);
+      expect((await retry.getProducts()).isStale, isFalse);
+      expect(box.containsKey(key), isTrue);
+    }
+    expect(calls, corruptEntries.length);
   });
 
   test('search trims query and encodes literal reserved characters', () async {
@@ -330,6 +579,7 @@ void main() {
     () async {
       final dependencies = AppDependencies.create(
         localDataSource: _AnonymousLocal(),
+        productLocalDataSource: ProductLocalDataSource(box),
       );
       addTearDown(dependencies.dispose);
       var calls = 0;
@@ -339,7 +589,9 @@ void main() {
       });
       expect(calls, 0);
       final page = await dependencies.productRepository.getProducts();
+      await dependencies.productRepository.getProducts();
       expect(calls, 1);
+      expect(box.length, 1);
       expect(page.items.single.id, 7001);
     },
   );
