@@ -23,6 +23,7 @@ final class _PendingRepository implements ProductRepository {
     int skip = 0,
     String? query,
     String? category,
+    bool forceRefresh = false,
   }) {
     calls.add('products started');
     requestedLimit = limit;

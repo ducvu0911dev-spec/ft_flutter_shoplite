@@ -16,6 +16,20 @@ abstract class CategoryDto with _$CategoryDto {
   factory CategoryDto.fromJson(Map<String, dynamic> json) =>
       _$CategoryDtoFromJson(json).._validate();
 
+  static List<Category> decodeResponse(Object? json) {
+    if (json is! List) {
+      throw const FormatException('Invalid categories response.');
+    }
+    return List.unmodifiable(
+      json.map((item) {
+        if (item is! Map<String, dynamic>) {
+          throw const FormatException('Invalid category response.');
+        }
+        return CategoryDto.fromJson(item).toEntity();
+      }),
+    );
+  }
+
   Category toEntity() {
     _validate();
     return Category(slug: slug, displayName: name);

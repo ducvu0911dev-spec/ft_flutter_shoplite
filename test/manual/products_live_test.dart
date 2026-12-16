@@ -4,20 +4,31 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/core/network/dio_client.dart';
+import 'package:shoplite/features/products/data/datasources/product_local_data_source.dart';
 import 'package:shoplite/features/products/data/datasources/product_remote_data_source.dart';
+import 'package:shoplite/features/products/data/repositories/product_cache_policy.dart';
 import 'package:shoplite/features/products/data/repositories/product_repository_impl.dart';
 import 'package:shoplite/features/products/domain/usecases/get_catalog_start.dart';
+
+import '../support/product_cache_fixture.dart';
 
 // Read-only verification against a migrated backend with demo catalog seed.
 // No credentials, account creation, database mutations or storage plugin needed.
 void main() {
   const enabled = bool.fromEnvironment('SHOP7_LIVE_CATALOG');
+  late ProductCachePolicy policy;
+  setUp(() async {
+    policy = ProductCachePolicy(
+      ProductLocalDataSource(await openTestProductCache()),
+    );
+  });
 
   test('live catalog startup returns the first page and categories', () async {
     final client = DioClient(tokenProvider: () => null);
     addTearDown(() => client.dio.close(force: true));
     final repository = ProductRepositoryImpl(
       remoteDataSource: ProductRemoteDataSource(client.dio),
+      cachePolicy: policy,
     );
     final result = await GetCatalogStart(repository)(limit: 1);
     expect(result.page.skip, 0);
@@ -37,6 +48,7 @@ void main() {
       addTearDown(() => client.dio.close(force: true));
       final repository = ProductRepositoryImpl(
         remoteDataSource: ProductRemoteDataSource(client.dio),
+        cachePolicy: policy,
       );
       final categories = await repository.getCategories();
       expect(categories.any((item) => item.slug == 'home-decoration'), isTrue);
@@ -116,6 +128,7 @@ void main() {
     addTearDown(() => client.dio.close(force: true));
     final repository = ProductRepositoryImpl(
       remoteDataSource: ProductRemoteDataSource(client.dio),
+      cachePolicy: policy,
     );
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final port = server.port;

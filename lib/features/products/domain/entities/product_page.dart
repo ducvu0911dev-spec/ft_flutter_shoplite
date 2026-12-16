@@ -6,6 +6,7 @@ final class ProductPage {
     required this.total,
     required this.skip,
     required this.limit,
+    this.isStale = false,
   }) : items = List.unmodifiable(items);
 
   static const defaultLimit = 20;
@@ -14,6 +15,7 @@ final class ProductPage {
   final int total;
   final int skip;
   final int limit;
+  final bool isStale;
 
   int get nextSkip => skip + limit;
 

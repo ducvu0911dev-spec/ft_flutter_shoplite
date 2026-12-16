@@ -21,6 +21,13 @@ abstract class ProductPageDto with _$ProductPageDto {
   factory ProductPageDto.fromJson(Map<String, dynamic> json) =>
       _$ProductPageDtoFromJson(json).._validate();
 
+  static ProductPage decodeResponse(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw const FormatException('Invalid product page response.');
+    }
+    return ProductPageDto.fromJson(json).toEntity();
+  }
+
   ProductPage toEntity() {
     _validate();
     return ProductPage(

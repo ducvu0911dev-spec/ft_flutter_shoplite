@@ -30,6 +30,7 @@ final class _RecordingRepository implements ProductRepository {
     int skip = 0,
     String? query,
     String? category,
+    bool forceRefresh = false,
   }) {
     requests.add((limit: limit, skip: skip, query: query, category: category));
     return loadProducts(productCalls);

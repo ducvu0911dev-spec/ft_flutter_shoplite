@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_dependencies.dart';
@@ -12,6 +11,7 @@ import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'core/router/auth_route_guard.dart';
 import 'core/router/router_refresh_notifier.dart';
+import 'core/storage/hive_storage.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
@@ -30,6 +30,7 @@ import 'features/favorites/domain/repositories/favorites_repository.dart';
 import 'features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'features/favorites/presentation/bloc/favorites_event.dart';
 import 'features/favorites/presentation/pages/favorites_page.dart';
+import 'features/products/data/datasources/product_local_data_source.dart';
 import 'features/products/domain/repositories/product_repository.dart';
 import 'features/products/presentation/pages/product_detail_page.dart';
 import 'features/products/presentation/pages/product_list_page.dart';
@@ -42,20 +43,18 @@ import 'features/settings/presentation/pages/settings_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Hive.initFlutter();
-  final cartBox = await Hive.openBox<String>(CartLocalDataSource.boxName);
-  final cartRepository = CartRepositoryImpl(CartLocalDataSource(cartBox));
-  final favoritesBox = await Hive.openBox<Object>(
-    FavoritesLocalDataSource.boxName,
-  );
+  await initializeHiveStorage();
+  final cartRepository = CartRepositoryImpl(await CartLocalDataSource.open());
   final favoritesRepository = FavoritesRepositoryImpl(
-    FavoritesLocalDataSource(favoritesBox),
+    await FavoritesLocalDataSource.open(),
   );
   final settingsRepository = SettingsStorage(
     await SharedPreferences.getInstance(),
   );
   final initialThemeMode = settingsRepository.loadThemeMode();
-  final dependencies = AppDependencies.create();
+  final dependencies = AppDependencies.create(
+    productLocalDataSource: await ProductLocalDataSource.open(),
+  );
   runApp(
     ShopLiteApp(
       authRepository: dependencies.authRepository,

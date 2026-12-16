@@ -13,6 +13,9 @@ final class FavoritesLocalDataSource {
 
   final Box<Object> _box;
 
+  static Future<FavoritesLocalDataSource> open() async =>
+      FavoritesLocalDataSource(await Hive.openBox<Object>(boxName));
+
   Future<List<FavoriteProductDto>> loadFavorites() async {
     final stored = _box.get(_snapshotKey);
     if (stored == null) return const [];

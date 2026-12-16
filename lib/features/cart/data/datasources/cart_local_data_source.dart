@@ -13,6 +13,9 @@ final class CartLocalDataSource {
 
   final Box<String> _box;
 
+  static Future<CartLocalDataSource> open() async =>
+      CartLocalDataSource(await Hive.openBox<String>(boxName));
+
   Future<List<CartItemDto>> loadCart() async {
     final storedCart = _box.get(_cartKey);
     if (storedCart == null) return const [];

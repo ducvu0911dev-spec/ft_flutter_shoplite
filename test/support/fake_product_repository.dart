@@ -25,6 +25,7 @@ final class FakeProductRepository implements ProductRepository {
     int skip = 0,
     String? query,
     String? category,
+    bool forceRefresh = false,
   }) async {
     requests.add((skip: skip, query: query, category: category));
     return onGetPage?.call(skip) ??
