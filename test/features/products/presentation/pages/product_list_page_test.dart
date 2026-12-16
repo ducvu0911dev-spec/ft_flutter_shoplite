@@ -19,6 +19,7 @@ import 'package:shoplite/features/products/presentation/widgets/product_card.dar
 import 'package:shoplite/features/products/presentation/widgets/product_grid_item.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_search_field.dart';
 
+import '../../../../support/fake_cart_repository.dart';
 import '../../../../support/fake_product_repository.dart';
 
 Future<void> _showPage(
@@ -27,7 +28,8 @@ Future<void> _showPage(
   TextScaler? textScaler,
 }) => tester.pumpWidget(
   BlocProvider(
-    create: (_) => CartBloc(),
+    create: (_) =>
+        CartBloc(repository: FakeCartRepository())..add(const CartStarted()),
     child: MaterialApp(
       builder: textScaler == null
           ? null

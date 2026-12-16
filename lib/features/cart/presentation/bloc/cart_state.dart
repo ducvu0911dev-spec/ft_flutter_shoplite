@@ -4,14 +4,19 @@ import '../../domain/entities/cart_item.dart';
 
 part 'cart_state.freezed.dart';
 
+enum CartStatus { loading, ready }
+
 @Freezed(
   copyWith: false,
   map: FreezedMapOptions.none,
   when: FreezedWhenOptions.none,
 )
 final class CartState with _$CartState {
-  CartState({List<CartItem> items = const []})
+  CartState({this.status = CartStatus.loading, List<CartItem> items = const []})
     : items = List<CartItem>.unmodifiable(items);
+
+  @override
+  final CartStatus status;
 
   @override
   final List<CartItem> items;

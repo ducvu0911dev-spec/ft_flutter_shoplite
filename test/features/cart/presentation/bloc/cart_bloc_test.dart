@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shoplite/features/cart/domain/entities/cart_item.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
@@ -5,15 +7,19 @@ import 'package:shoplite/features/cart/presentation/bloc/cart_event.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_state.dart';
 import 'package:shoplite/features/products/domain/entities/product.dart';
 
+import '../../../../support/fake_cart_repository.dart';
+
 void main() {
   test('starts empty and adds the same product into one line', () async {
     final product = _product();
-    final bloc = CartBloc();
-    final states = bloc.stream.toList();
+    final bloc = CartBloc(repository: FakeCartRepository());
 
+    expect(bloc.state.status, CartStatus.loading);
     expect(bloc.state.items, isEmpty);
     expect(bloc.state.totalQuantity, 0);
     expect(bloc.state.grandTotal, 0);
+    await _start(bloc);
+    final states = bloc.stream.toList();
     bloc
       ..add(CartItemAdded(product))
       ..add(CartItemAdded(product));
@@ -113,16 +119,88 @@ void main() {
     expect(state.items, hasLength(1));
     expect(state.items.clear, throwsUnsupportedError);
   });
+
+  test(
+    'queues an edit behind restore and saves the restored quantity',
+    () async {
+      final pendingLoad = Completer<List<CartItem>>();
+      final loadStarted = Completer<void>();
+      final repository = FakeCartRepository()
+        ..onLoad = () {
+          loadStarted.complete();
+          return pendingLoad.future;
+        };
+      final bloc = CartBloc(repository: repository);
+      addTearDown(bloc.close);
+      final quantities = bloc.stream
+          .take(2)
+          .map((state) => state.totalQuantity);
+      final emitted = quantities.toList();
+
+      bloc
+        ..add(const CartStarted())
+        ..add(const CartItemAdded.forProductId(1));
+      await loadStarted.future;
+      expect(bloc.state.status, CartStatus.loading);
+      expect(repository.saves, isEmpty);
+
+      pendingLoad.complete([CartItem.fromProduct(_product())]);
+      expect(await emitted, [1, 2]);
+      expect(repository.loadCalls, 1);
+      expect(repository.saves.single.single.quantity, 2);
+    },
+  );
+
+  test(
+    'a failed save keeps the previous cart and allows the next edit',
+    () async {
+      final original = CartItem.fromProduct(_product()).withQuantity(2);
+      final firstSave = Completer<void>();
+      final saveStarted = Completer<void>();
+      final repository = FakeCartRepository(items: [original])
+        ..onSave = (_) {
+          saveStarted.complete();
+          return firstSave.future;
+        };
+      final bloc = CartBloc(repository: repository);
+      addTearDown(bloc.close);
+      await _start(bloc);
+
+      final originalState = bloc.state;
+      final nextState = bloc.stream.first;
+      bloc.add(const CartItemRemoved(1));
+      await saveStarted.future;
+      expect(bloc.state, same(originalState));
+      expect(repository.items.single, same(original));
+
+      firstSave.completeError(StateError('failed write'));
+      repository.onSave = null;
+      bloc.add(const CartQuantityDecremented(1));
+      expect((await nextState).totalQuantity, 1);
+      expect(repository.saves, hasLength(2));
+      expect(repository.saves.first, isEmpty);
+      expect(repository.items.single.quantity, 1);
+    },
+  );
 }
 
 Future<List<CartState>> _runCart(List<CartEvent> events) async {
-  final bloc = CartBloc();
+  final bloc = CartBloc(repository: FakeCartRepository());
+  await _start(bloc);
   final states = bloc.stream.toList();
   for (final event in events) {
     bloc.add(event);
   }
   await bloc.close();
   return states;
+}
+
+Future<CartState> _start(CartBloc bloc) {
+  final ready = bloc.stream.firstWhere(
+    (state) => state.status == CartStatus.ready,
+  );
+  bloc.add(const CartStarted());
+  return ready;
 }
 
 Product _product({int id = 1, int stock = 3, double price = 9.99}) => Product(

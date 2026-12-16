@@ -4,6 +4,10 @@ sealed class CartEvent {
   const CartEvent();
 }
 
+final class CartStarted extends CartEvent {
+  const CartStarted();
+}
+
 final class CartItemAdded extends CartEvent {
   CartItemAdded(Product this.product) : productId = product.id;
 

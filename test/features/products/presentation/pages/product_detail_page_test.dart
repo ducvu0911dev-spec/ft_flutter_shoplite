@@ -7,11 +7,13 @@ import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/core/widgets/app_button.dart';
 import 'package:shoplite/core/widgets/loading_view.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:shoplite/features/cart/presentation/bloc/cart_event.dart';
 import 'package:shoplite/features/products/domain/entities/product.dart';
 import 'package:shoplite/features/products/presentation/pages/product_detail_page.dart';
 import 'package:shoplite/features/products/presentation/widgets/image_carousel.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_thumbnail.dart';
 
+import '../../../../support/fake_cart_repository.dart';
 import '../../../../support/fake_product_repository.dart';
 
 Product _product(int stock) => Product(
@@ -33,7 +35,9 @@ Product _product(int stock) => Product(
 Future<void> _show(WidgetTester tester, FakeProductRepository repository) =>
     tester.pumpWidget(
       BlocProvider(
-        create: (_) => CartBloc(),
+        create: (_) =>
+            CartBloc(repository: FakeCartRepository())
+              ..add(const CartStarted()),
         child: MaterialApp(
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(
