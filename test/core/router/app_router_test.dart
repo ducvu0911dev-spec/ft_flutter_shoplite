@@ -31,6 +31,7 @@ import 'package:shoplite/main.dart';
 
 import '../../support/fake_auth_repository.dart';
 import '../../support/fake_cart_repository.dart';
+import '../../support/fake_favorites_repository.dart';
 import '../../support/fake_product_repository.dart';
 
 GoRouter _router(WidgetTester tester) =>
@@ -48,6 +49,7 @@ Future<void> _showApp(
       authRepository: repository,
       productRepository: products ?? FakeProductRepository(),
       cartRepository: cart ?? FakeCartRepository(),
+      favoritesRepository: FakeFavoritesRepository(),
       initialLocation: location,
     ),
   );
@@ -79,6 +81,7 @@ void main() {
         authRepository: repository,
         productRepository: FakeProductRepository(),
         cartRepository: FakeCartRepository(),
+        favoritesRepository: FakeFavoritesRepository(),
       ),
     );
     await tester.pump();
