@@ -8,6 +8,7 @@ import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/core/widgets/empty_view.dart';
 import 'package:shoplite/core/widgets/error_view.dart';
 import 'package:shoplite/core/widgets/loading_view.dart';
+import 'package:shoplite/core/widgets/offline_banner.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_event.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_state.dart';
@@ -70,6 +71,11 @@ IconButton _toggle(WidgetTester tester) =>
     tester.widget(find.widgetWithIcon(IconButton, Icons.grid_view));
 
 final _resultsView = find.byType(CustomScrollView);
+final _offlineBanner = find.byType(OfflineBanner);
+final _offlineRetry = find.descendant(
+  of: _offlineBanner,
+  matching: find.widgetWithText(TextButton, 'Retry'),
+);
 final _resultsList = find.descendant(
   of: _resultsView,
   matching: find.byType(SliverList),
@@ -110,6 +116,141 @@ void main() {
     expect(_chip(tester, 'Sports').selected, isFalse);
     expect(_toggle(tester).onPressed, isNull);
   });
+
+  testWidgets(
+    'offline pull-to-refresh and Retry keep products until recovery',
+    (tester) async {
+      final original = catalogProduct();
+      final cached = catalogPage([original], isStale: true);
+      final offlineRetry = Completer<ProductPage>();
+      var calls = 0;
+      final repository = FakeProductRepository(
+        onGetProducts: () async => switch (++calls) {
+          1 => catalogPage([original]),
+          2 => cached,
+          3 => offlineRetry.future,
+          _ => catalogPage([catalogProduct(id: 2)]),
+        },
+      );
+      await _showPage(tester, repository);
+      await tester.pumpAndSettle();
+      expect(_offlineBanner, findsNothing);
+
+      await tester.drag(_resultsView, const Offset(0, 350));
+      await tester.pumpAndSettle();
+      expect(find.text('Offline – showing saved data'), findsOneWidget);
+      expect(find.byKey(const ValueKey(1)), findsOneWidget);
+      expect(find.byType(ErrorView), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.grid_view));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProductGridItem), findsOneWidget);
+      await tester.tap(_offlineRetry);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextButton>(_offlineRetry).onPressed, isNull);
+      expect(find.byKey(const ValueKey(1)), findsOneWidget);
+
+      offlineRetry.complete(cached);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextButton>(_offlineRetry).onPressed, isNotNull);
+      expect(find.byKey(const ValueKey(1)), findsOneWidget);
+
+      await tester.tap(_offlineRetry);
+      await tester.pumpAndSettle();
+      expect(_offlineBanner, findsNothing);
+      expect(find.byKey(const ValueKey(1)), findsNothing);
+      expect(find.byKey(const ValueKey(2)), findsOneWidget);
+      expect(repository.forceRefreshFlags, [false, true, true, true]);
+    },
+  );
+
+  testWidgets(
+    'cached filters and pages show the banner and an uncached page can retry',
+    (tester) async {
+      late final FakeProductRepository repository;
+      repository = FakeProductRepository(
+        onGetProducts: () async {
+          final (:skip, :query, :category) = repository.requests.last;
+          if (query == 'unseen' || skip == 40) throw const NetworkFailure();
+          final id = switch ((category, query, skip)) {
+            ('sports', 'ball', 20) => 4,
+            ('sports', 'ball', _) => 3,
+            ('sports', _, _) => 2,
+            _ => 1,
+          };
+          return ProductPage(
+            items: [catalogProduct(id: id)],
+            total: query == 'ball' ? 41 : 1,
+            skip: skip,
+            limit: 20,
+            isStale: true,
+          );
+        },
+      );
+      await _showPage(tester, repository);
+      await tester.pumpAndSettle();
+      expect(_offlineBanner, findsOneWidget);
+      expect(find.byKey(const ValueKey(1)), findsOneWidget);
+
+      await tester.tap(find.text('Sports'));
+      await tester.pumpAndSettle();
+      expect(_offlineBanner, findsOneWidget);
+      expect(find.byKey(const ValueKey(2)), findsOneWidget);
+
+      await _search(tester, 'ball');
+      await tester.pumpAndSettle();
+      expect(_offlineBanner, findsOneWidget);
+      expect(find.byKey(const ValueKey(3)), findsOneWidget);
+      expect(find.byKey(const ValueKey(4)), findsOneWidget);
+      final footerRetry = find.widgetWithText(TextButton, 'Retry').last;
+      expect(footerRetry, findsOneWidget);
+      expect(find.text(const NetworkFailure().message), findsOneWidget);
+      await tester.tap(footerRetry);
+      await tester.pumpAndSettle();
+      expect(repository.requests.map((request) => request.skip), [
+        0,
+        0,
+        0,
+        20,
+        40,
+        40,
+      ]);
+
+      await _search(tester, 'unseen');
+      await tester.pumpAndSettle();
+      expect(find.byType(ErrorView), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(_offlineBanner, findsNothing);
+      expect(find.byType(EmptyView), findsNothing);
+    },
+  );
+
+  for (final failure in [const ServerFailure(404), const ParseFailure()]) {
+    testWidgets('banner Retry shows ${failure.runtimeType} as an error', (
+      tester,
+    ) async {
+      var calls = 0;
+      final repository = FakeProductRepository(
+        onGetProducts: () async {
+          if (++calls == 1) return catalogPage([], isStale: true);
+          throw failure;
+        },
+      );
+      await _showPage(tester, repository);
+      await tester.pumpAndSettle();
+      expect(find.byType(EmptyView), findsOneWidget);
+      expect(_offlineRetry, findsOneWidget);
+
+      await tester.tap(_offlineRetry);
+      await tester.pumpAndSettle();
+      expect(repository.forceRefreshFlags, [false, true]);
+      expect(find.byType(ErrorView), findsOneWidget);
+      expect(find.text(failure.message), findsOneWidget);
+      expect(find.byType(EmptyView), findsNothing);
+      expect(_offlineBanner, findsNothing);
+    });
+  }
 
   testWidgets('retry replaces an offline error with the product list', (
     tester,

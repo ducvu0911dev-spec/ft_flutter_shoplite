@@ -19,6 +19,7 @@ abstract class ProductState with _$ProductState {
     @Default(<Product>[]) List<Product> products,
     @Default(<Category>[]) List<Category> categories,
     @Default(false) bool hasLoadedCatalog,
+    @Default(false) bool isStale,
     @Default('') String query,
     String? selectedCategory,
     AppFailure? failure,

@@ -148,6 +148,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
         state.copyWith(
           products: products,
           status: _resultStatus(products),
+          isStale: state.isStale || page.isStale,
           hasMore: page.hasMore,
           nextSkip: page.nextSkip,
           loadMoreStatus: LoadMoreStatus.idle,
@@ -189,7 +190,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
       try {
         final page = await Future.any<ProductPage?>([
-          _loadPage(query, selectedCategory),
+          _loadPage(query, selectedCategory, forceRefresh: true),
           request.future,
         ]);
         if (page == null ||
@@ -198,15 +199,19 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
           return;
         }
 
-        emit(_withFirstPage(page));
+        emit(
+          page.isStale
+              ? state.copyWith(isRefreshing: false, isStale: true)
+              : _withFirstPage(page),
+        );
       } catch (error) {
         if (emit.isDone || !identical(_pendingRefresh, request)) return;
-        emit(
-          state.copyWith(
-            isRefreshing: false,
-            refreshFailure: _failureFor(error),
-          ),
-        );
+        final failure = _failureFor(error);
+        if (!failure.isRecoverable) {
+          _emitFailure(failure, emit);
+          return;
+        }
+        emit(state.copyWith(isRefreshing: false, refreshFailure: failure));
       } finally {
         if (identical(_pendingRefresh, request)) _pendingRefresh = null;
       }
@@ -219,11 +224,13 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     String query,
     String? category, {
     int skip = 0,
+    bool forceRefresh = false,
   }) => _repository.getProducts(
     limit: ProductPage.defaultLimit,
     skip: skip,
     query: query.isEmpty ? null : query,
     category: category,
+    forceRefresh: forceRefresh,
   );
 
   ProductState _withFirstPage(ProductPage page) {
@@ -234,6 +241,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     return state.copyWith(
       status: _resultStatus(products),
       products: products,
+      isStale: page.isStale,
       hasMore: page.hasMore,
       nextSkip: page.nextSkip,
       loadMoreStatus: LoadMoreStatus.idle,
@@ -265,6 +273,8 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       state.copyWith(
         status: ProductStatus.failure,
         failure: _failureFor(error),
+        isRefreshing: false,
+        isStale: false,
       ),
     );
   }

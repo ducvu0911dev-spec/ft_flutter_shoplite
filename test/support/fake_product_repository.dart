@@ -16,6 +16,7 @@ final class FakeProductRepository implements ProductRepository {
   final Future<ProductPage> Function(int skip)? onGetPage;
   final detailRequests = <int>[];
   final requests = <({int skip, String? query, String? category})>[];
+  final forceRefreshFlags = <bool>[];
   int get productCalls => requests.length;
   int categoryCalls = 0;
 
@@ -28,6 +29,7 @@ final class FakeProductRepository implements ProductRepository {
     bool forceRefresh = false,
   }) async {
     requests.add((skip: skip, query: query, category: category));
+    forceRefreshFlags.add(forceRefresh);
     return onGetPage?.call(skip) ??
         onGetProducts?.call() ??
         catalogPage(const []);
@@ -46,8 +48,14 @@ final class FakeProductRepository implements ProductRepository {
   }
 }
 
-ProductPage catalogPage(List<Product> items) =>
-    ProductPage(items: items, total: items.length, skip: 0, limit: 20);
+ProductPage catalogPage(List<Product> items, {bool isStale = false}) =>
+    ProductPage(
+      items: items,
+      total: items.length,
+      skip: 0,
+      limit: 20,
+      isStale: isStale,
+    );
 
 Product catalogProduct({
   int id = 1,
