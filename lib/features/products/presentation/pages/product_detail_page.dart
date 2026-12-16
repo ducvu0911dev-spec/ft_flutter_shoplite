@@ -12,6 +12,7 @@ import '../../../cart/presentation/bloc/cart_bloc.dart';
 import '../../../cart/presentation/bloc/cart_event.dart';
 import '../../../cart/presentation/bloc/cart_state.dart';
 import '../../../cart/presentation/widgets/cart_badge_button.dart';
+import '../../../favorites/presentation/widgets/favorite_button.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../cubit/product_detail_cubit.dart';
@@ -115,7 +116,14 @@ class _ProductInfo extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(product.title, style: theme.textTheme.headlineSmall),
+        Row(
+          children: [
+            Expanded(
+              child: Text(product.title, style: theme.textTheme.headlineSmall),
+            ),
+            FavoriteButton(product: product),
+          ],
+        ),
         if (brand != null && brand.trim().isNotEmpty)
           Text(brand, style: theme.textTheme.titleMedium),
         Text(product.category, style: theme.textTheme.bodyMedium),

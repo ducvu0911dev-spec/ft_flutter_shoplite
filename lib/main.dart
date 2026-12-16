@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_dependencies.dart';
 import 'core/router/app_router.dart';
@@ -23,21 +24,46 @@ import 'features/cart/domain/repositories/cart_repository.dart';
 import 'features/cart/presentation/bloc/cart_bloc.dart';
 import 'features/cart/presentation/bloc/cart_event.dart';
 import 'features/cart/presentation/pages/cart_page.dart';
+import 'features/favorites/data/datasources/favorites_local_data_source.dart';
+import 'features/favorites/data/repositories/favorites_repository_impl.dart';
+import 'features/favorites/domain/repositories/favorites_repository.dart';
+import 'features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'features/favorites/presentation/bloc/favorites_event.dart';
+import 'features/favorites/presentation/pages/favorites_page.dart';
 import 'features/products/domain/repositories/product_repository.dart';
 import 'features/products/presentation/pages/product_detail_page.dart';
 import 'features/products/presentation/pages/product_list_page.dart';
+import 'features/settings/data/datasources/settings_storage.dart';
+import 'features/settings/domain/entities/app_theme_mode.dart';
+import 'features/settings/domain/repositories/settings_repository.dart';
+import 'features/settings/presentation/app_theme_mode_mapping.dart';
+import 'features/settings/presentation/cubit/settings_cubit.dart';
+import 'features/settings/presentation/pages/settings_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
   final cartBox = await Hive.openBox<String>(CartLocalDataSource.boxName);
   final cartRepository = CartRepositoryImpl(CartLocalDataSource(cartBox));
+  final favoritesBox = await Hive.openBox<Object>(
+    FavoritesLocalDataSource.boxName,
+  );
+  final favoritesRepository = FavoritesRepositoryImpl(
+    FavoritesLocalDataSource(favoritesBox),
+  );
+  final settingsRepository = SettingsStorage(
+    await SharedPreferences.getInstance(),
+  );
+  final initialThemeMode = settingsRepository.loadThemeMode();
   final dependencies = AppDependencies.create();
   runApp(
     ShopLiteApp(
       authRepository: dependencies.authRepository,
       productRepository: dependencies.productRepository,
       cartRepository: cartRepository,
+      favoritesRepository: favoritesRepository,
+      settingsRepository: settingsRepository,
+      initialThemeMode: initialThemeMode,
     ),
   );
 }
@@ -48,12 +74,18 @@ class ShopLiteApp extends StatefulWidget {
     required this.authRepository,
     required this.productRepository,
     required this.cartRepository,
+    required this.favoritesRepository,
+    required this.settingsRepository,
+    required this.initialThemeMode,
     this.initialLocation = AppRoutes.home,
   });
 
   final AuthRepository authRepository;
   final ProductRepository productRepository;
   final CartRepository cartRepository;
+  final FavoritesRepository favoritesRepository;
+  final SettingsRepository settingsRepository;
+  final AppThemeMode initialThemeMode;
   final String initialLocation;
 
   @override
@@ -64,6 +96,8 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   late final AuthBloc _authBloc;
   late final CartBloc _cartBloc;
+  late final FavoritesBloc _favoritesBloc;
+  late final SettingsCubit _settingsCubit;
   late final RouterRefreshNotifier _routerRefresh;
   late final GoRouter _router;
 
@@ -72,6 +106,11 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
     super.initState();
     _authBloc = AuthBloc(repository: widget.authRepository);
     _cartBloc = CartBloc(repository: widget.cartRepository);
+    _favoritesBloc = FavoritesBloc(repository: widget.favoritesRepository);
+    _settingsCubit = SettingsCubit(
+      repository: widget.settingsRepository,
+      initialMode: widget.initialThemeMode,
+    );
     _routerRefresh = RouterRefreshNotifier(_authBloc.stream);
     _router = createAppRouter(
       authStatus: () {
@@ -84,7 +123,6 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
       refreshListenable: _routerRefresh,
       homeBuilder: (context, state) => ProductListPage(
         repository: widget.productRepository,
-        onLogout: () => context.read<AuthBloc>().add(const LogoutRequested()),
         onOpenProductLink: kDebugMode
             ? () => context.go(AppRoutes.productPath(7001))
             : null,
@@ -98,11 +136,16 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
         repository: widget.productRepository,
       ),
       cartBuilder: (context, state) => const CartPage(),
+      favoritesBuilder: (context, state) => const FavoritesPage(),
+      settingsBuilder: (context, state) => SettingsPage(
+        onLogout: () => context.read<AuthBloc>().add(const LogoutRequested()),
+      ),
       loginBuilder: (context, state) => const LoginPage(),
       initialLocation: widget.initialLocation,
     );
     _authBloc.add(const AuthStarted());
     _cartBloc.add(const CartStarted());
+    _favoritesBloc.add(const FavoritesStarted());
   }
 
   @override
@@ -111,6 +154,8 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
     _routerRefresh.dispose();
     unawaited(_authBloc.close());
     unawaited(_cartBloc.close());
+    unawaited(_favoritesBloc.close());
+    unawaited(_settingsCubit.close());
     super.dispose();
   }
 
@@ -120,6 +165,8 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
       providers: [
         BlocProvider.value(value: _authBloc),
         BlocProvider.value(value: _cartBloc),
+        BlocProvider.value(value: _favoritesBloc),
+        BlocProvider.value(value: _settingsCubit),
       ],
       child: BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>
@@ -141,14 +188,16 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
               ..showSnackBar(SnackBar(content: Text(state.failure!.message)));
           });
         },
-        child: MaterialApp.router(
-          title: 'ShopLite',
-          debugShowCheckedModeBanner: false,
-          scaffoldMessengerKey: _messengerKey,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
-          themeMode: ThemeMode.system,
-          routerConfig: _router,
+        child: BlocBuilder<SettingsCubit, AppThemeMode>(
+          builder: (context, mode) => MaterialApp.router(
+            title: 'ShopLite',
+            debugShowCheckedModeBanner: false,
+            scaffoldMessengerKey: _messengerKey,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: mode.flutterThemeMode,
+            routerConfig: _router,
+          ),
         ),
       ),
     );

@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shoplite/features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'package:shoplite/features/favorites/presentation/bloc/favorites_event.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_card.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_grid_item.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_price_rating.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_thumbnail.dart';
 
 import '../../../../support/fake_product_repository.dart';
+import '../../../../support/fake_favorites_repository.dart';
+
+Widget _withFavorites(Widget child) => BlocProvider(
+  create: (_) =>
+      FavoritesBloc(repository: FakeFavoritesRepository())
+        ..add(const FavoritesStarted()),
+  child: child,
+);
 
 void main() {
   testWidgets('both cards truncate long titles at 1.3× text scale', (
@@ -26,18 +37,20 @@ void main() {
     final product = catalogProduct(title: title);
     var taps = 0;
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => Column(
-              children: [
-                ProductCard(product: product, onTap: () => taps++),
-                SizedBox(
-                  width: 158,
-                  height: ProductGridItem.extentFor(context),
-                  child: ProductGridItem(product: product),
-                ),
-              ],
+      _withFavorites(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Column(
+                children: [
+                  ProductCard(product: product, onTap: () => taps++),
+                  SizedBox(
+                    width: 158,
+                    height: ProductGridItem.extentFor(context),
+                    child: ProductGridItem(product: product),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -68,8 +81,10 @@ void main() {
   testWidgets('thumbnail shows a placeholder for a broken URL', (tester) async {
     final product = catalogProduct(id: 2);
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(body: ProductCard(product: product)),
+      _withFavorites(
+        MaterialApp(
+          home: Scaffold(body: ProductCard(product: product)),
+        ),
       ),
     );
 

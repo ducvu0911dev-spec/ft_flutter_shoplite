@@ -22,16 +22,23 @@ import 'package:shoplite/features/cart/domain/entities/cart_item.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_event.dart';
 import 'package:shoplite/features/cart/presentation/pages/cart_page.dart';
+import 'package:shoplite/features/favorites/presentation/pages/favorites_page.dart';
+import 'package:shoplite/features/favorites/presentation/widgets/favorite_button.dart';
+import 'package:shoplite/features/products/domain/entities/product.dart';
 import 'package:shoplite/features/products/domain/entities/product_page.dart';
 import 'package:shoplite/features/products/presentation/pages/product_detail_page.dart';
 import 'package:shoplite/features/products/presentation/pages/product_list_page.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_grid_item.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_card.dart';
+import 'package:shoplite/features/settings/domain/entities/app_theme_mode.dart';
+import 'package:shoplite/features/settings/presentation/pages/settings_page.dart';
 import 'package:shoplite/main.dart';
 
 import '../../support/fake_auth_repository.dart';
 import '../../support/fake_cart_repository.dart';
+import '../../support/fake_favorites_repository.dart';
 import '../../support/fake_product_repository.dart';
+import '../../support/fake_settings_repository.dart';
 
 GoRouter _router(WidgetTester tester) =>
     GoRouter.of(tester.element(find.byType(Scaffold).last));
@@ -42,12 +49,16 @@ Future<void> _showApp(
   String location = AppRoutes.home,
   FakeProductRepository? products,
   FakeCartRepository? cart,
+  FakeFavoritesRepository? favorites,
 }) async {
   await tester.pumpWidget(
     ShopLiteApp(
       authRepository: repository,
       productRepository: products ?? FakeProductRepository(),
       cartRepository: cart ?? FakeCartRepository(),
+      favoritesRepository: favorites ?? FakeFavoritesRepository(),
+      settingsRepository: FakeSettingsRepository(),
+      initialThemeMode: AppThemeMode.system,
       initialLocation: location,
     ),
   );
@@ -68,6 +79,20 @@ Future<void> _submitLogin(WidgetTester tester) async {
   await tester.tap(find.text('Sign in'));
 }
 
+Future<void> _openShowcase(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Developer tools'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Open widget showcase'));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
+Future<void> _openSettings(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Open settings'));
+  await tester.pumpAndSettle();
+  expect(find.byType(SettingsPage), findsOneWidget);
+}
+
 void main() {
   testWidgets('unknown status shows splash until restoration completes', (
     tester,
@@ -79,6 +104,9 @@ void main() {
         authRepository: repository,
         productRepository: FakeProductRepository(),
         cartRepository: FakeCartRepository(),
+        favoritesRepository: FakeFavoritesRepository(),
+        settingsRepository: FakeSettingsRepository(),
+        initialThemeMode: AppThemeMode.system,
       ),
     );
     await tester.pump();
@@ -125,24 +153,29 @@ void main() {
     expect(find.byType(LoginPage), findsNothing);
   });
 
-  testWidgets('logout redirects login without a protected back entry', (
-    tester,
-  ) async {
-    final repository = FakeAuthRepository(user: authTestUser);
-    await _showApp(tester, repository);
-    final router = _router(tester);
-    await tester.tap(find.text('Log out'));
-    await tester.pumpAndSettle();
-    expect(find.byType(LoginPage), findsOneWidget);
-    expect(find.byType(ProductListPage, skipOffstage: false), findsNothing);
-    expect(router.routeInformationProvider.value.uri.path, AppRoutes.login);
-    expect(router.canPop(), false);
-    expect(repository.user, isNull);
-    expect(repository.logoutCalls, 1);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.byType(ProductListPage), findsNothing);
-  });
+  testWidgets(
+    'logout from settings redirects login without a protected back entry',
+    (tester) async {
+      final repository = FakeAuthRepository(user: authTestUser);
+      await _showApp(tester, repository);
+      final router = _router(tester);
+      expect(find.text('Log out'), findsNothing);
+      await _openSettings(tester);
+      expect(router.state.uri.path, AppRoutes.settings);
+      await tester.tap(find.text('Log out'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(find.byType(ProductListPage, skipOffstage: false), findsNothing);
+      expect(find.byType(SettingsPage, skipOffstage: false), findsNothing);
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.login);
+      expect(router.canPop(), false);
+      expect(repository.user, isNull);
+      expect(repository.logoutCalls, 1);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(ProductListPage), findsNothing);
+    },
+  );
 
   testWidgets(
     'unauthenticated navigation to protected paths always reaches login',
@@ -151,6 +184,7 @@ void main() {
       final router = _router(tester);
       for (final path in [
         AppRoutes.home,
+        AppRoutes.settings,
         AppRoutes.showcase,
         '/unknown-protected-path',
       ]) {
@@ -179,6 +213,18 @@ void main() {
     });
   }
 
+  testWidgets('settings deep link survives authenticated startup', (
+    tester,
+  ) async {
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      location: AppRoutes.settings,
+    );
+    expect(_router(tester).state.uri.path, AppRoutes.settings);
+    expect(find.byType(SettingsPage), findsOneWidget);
+  });
+
   testWidgets(
     'session restoration survives app reconstruction; logout stays logged out',
     (tester) async {
@@ -191,6 +237,7 @@ void main() {
       expect(find.byType(ProductListPage), findsOneWidget);
       expect(repository.restoreCalls, 2);
       expect(repository.loginCalls, 1);
+      await _openSettings(tester);
       await tester.tap(find.text('Log out'));
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
@@ -214,18 +261,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('logout failure keeps home and surfaces its error', (
+  testWidgets('logout failure keeps settings open and surfaces its error', (
     tester,
   ) async {
     final repository = FakeAuthRepository(user: authTestUser)
       ..onLogout = () async => throw const UnknownFailure();
     await _showApp(tester, repository);
+    await _openSettings(tester);
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
-    expect(find.byType(ProductListPage), findsOneWidget);
+    expect(find.byType(SettingsPage), findsOneWidget);
     expect(find.text(const UnknownFailure().message), findsOneWidget);
     expect(repository.user, same(authTestUser));
-    expect(_router(tester).canPop(), false);
+    expect(_router(tester).canPop(), true);
     repository.onLogout = null;
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
@@ -239,9 +287,7 @@ void main() {
   ) async {
     await _showApp(tester, FakeAuthRepository(user: authTestUser));
     final router = _router(tester);
-    await tester.tap(find.byTooltip('Open widget showcase'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await _openShowcase(tester);
     expect(find.byType(WidgetShowcasePage), findsOneWidget);
     expect(find.byType(ProductListPage, skipOffstage: false), findsOneWidget);
     expect(router.canPop(), true);
@@ -256,9 +302,7 @@ void main() {
     (tester) async {
       await _showApp(tester, FakeAuthRepository(user: authTestUser));
       final router = _router(tester);
-      await tester.tap(find.byTooltip('Open widget showcase'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
+      await _openShowcase(tester);
       tester
           .element(find.byType(WidgetShowcasePage))
           .read<AuthBloc>()
@@ -460,6 +504,173 @@ void main() {
     expect(pages.detailRequests, [1]);
   });
 
+  testWidgets(
+    'list, grid and detail hearts stay in sync and keep their route',
+    (tester) async {
+      final first = catalogProduct();
+      final second = catalogProduct(id: 2, title: 'Lamp');
+      final products = FakeProductRepository(
+        onGetProducts: () async => catalogPage([first, second]),
+        onGetProductById: (_) async => first,
+      );
+      await _showApp(
+        tester,
+        FakeAuthRepository(user: authTestUser),
+        products: products,
+      );
+      final router = _router(tester);
+
+      Finder cardHeart(Type cardType, String title) => find.descendant(
+        of: find.widgetWithText(cardType, title),
+        matching: find.descendant(
+          of: find.byType(FavoriteButton),
+          matching: find.byType(IconButton),
+        ),
+      );
+
+      final listHeart = cardHeart(ProductCard, first.title);
+      final tappedHeart = tester.element(listHeart);
+      final otherHeart = tester.element(cardHeart(ProductCard, second.title));
+      expect(tester.widget<IconButton>(listHeart).tooltip, 'Add to favorites');
+
+      final rebuilt = <Element>{};
+      final previousRebuildCallback = debugOnRebuildDirtyWidget;
+      debugOnRebuildDirtyWidget = (element, _) => rebuilt.add(element);
+      try {
+        await tester.tap(listHeart);
+        await tester.pumpAndSettle();
+      } finally {
+        debugOnRebuildDirtyWidget = previousRebuildCallback;
+      }
+      expect(rebuilt, contains(tappedHeart));
+      expect(rebuilt, isNot(contains(otherHeart)));
+      expect(
+        rebuilt.where((element) {
+          final widget = element.widget;
+          return widget is ProductCard || widget is SliverList;
+        }),
+        isEmpty,
+      );
+      expect(
+        tester.widget<IconButton>(listHeart).tooltip,
+        'Remove from favorites',
+      );
+      expect(router.state.uri.path, AppRoutes.home);
+      expect(products.detailRequests, isEmpty);
+
+      await tester.tap(find.byIcon(Icons.grid_view));
+      await tester.pumpAndSettle();
+      final gridHeart = cardHeart(ProductGridItem, first.title);
+      expect(
+        tester.widget<IconButton>(gridHeart).tooltip,
+        'Remove from favorites',
+      );
+      await tester.tap(gridHeart);
+      await tester.pumpAndSettle();
+      expect(tester.widget<IconButton>(gridHeart).tooltip, 'Add to favorites');
+      expect(router.state.uri.path, AppRoutes.home);
+      expect(products.detailRequests, isEmpty);
+
+      await tester.tap(find.text(first.title));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProductDetailPage), findsOneWidget);
+      await tester.tap(find.byTooltip('Add to favorites'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Remove from favorites'), findsOneWidget);
+      expect(router.state.uri.path, AppRoutes.productPath(first.id));
+      expect(products.detailRequests, [first.id]);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<IconButton>(gridHeart).tooltip,
+        'Remove from favorites',
+      );
+      await tester.tap(find.byIcon(Icons.view_list));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<IconButton>(listHeart).tooltip,
+        'Remove from favorites',
+      );
+      expect(
+        tester.widget<IconButton>(cardHeart(ProductCard, second.title)).tooltip,
+        'Add to favorites',
+      );
+    },
+  );
+
+  testWidgets('favorites deep link requires an authenticated session', (
+    tester,
+  ) async {
+    await _showApp(tester, FakeAuthRepository(), location: AppRoutes.favorites);
+    expect(_router(tester).state.uri.path, AppRoutes.login);
+    expect(find.byType(FavoritesPage), findsNothing);
+  });
+
+  testWidgets('favorites deep link survives authenticated startup', (
+    tester,
+  ) async {
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      location: AppRoutes.favorites,
+    );
+    expect(_router(tester).state.uri.path, AppRoutes.favorites);
+    expect(find.text('You have no favorites yet.'), findsOneWidget);
+  });
+
+  testWidgets('favorites show restored products offline and can be emptied', (
+    tester,
+  ) async {
+    final pending = Completer<List<Product>>();
+    final favorites = FakeFavoritesRepository()..onLoad = () => pending.future;
+    final products = FakeProductRepository(
+      onGetProducts: () async => throw const NetworkFailure(),
+    );
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      products: products,
+      favorites: favorites,
+    );
+    await tester.tap(find.byTooltip('Open favorites'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(FavoritesPage), findsOneWidget);
+    expect(find.text('Loading favorites…'), findsOneWidget);
+
+    final first = catalogProduct();
+    final second = catalogProduct(id: 2, title: 'Lamp', price: 120000);
+    pending.complete([first, second]);
+    await tester.pumpAndSettle();
+    final cards = find.byType(ProductCard);
+    expect(tester.widgetList<ProductCard>(cards).map((card) => card.key), [
+      ValueKey(first.id),
+      ValueKey(second.id),
+    ]);
+    expect(find.text(first.title), findsOneWidget);
+    expect(find.text(second.title), findsOneWidget);
+    expect(find.text(first.category), findsNWidgets(2));
+    expect(find.text('250.000 ₫'), findsOneWidget);
+    expect(find.text('120.000 ₫'), findsOneWidget);
+
+    final remove = find.byTooltip('Remove from favorites');
+    await tester.tap(remove.first);
+    await tester.pumpAndSettle();
+    expect(find.text(first.title), findsNothing);
+    expect(cards, findsOneWidget);
+    expect(_router(tester).state.uri.path, AppRoutes.favorites);
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    expect(cards, findsNothing);
+    expect(find.text('You have no favorites yet.'), findsOneWidget);
+    await tester.tap(find.text('Browse products'));
+    await tester.pumpAndSettle();
+    expect(_router(tester).state.uri.path, AppRoutes.home);
+    expect(find.byType(ProductListPage), findsOneWidget);
+    expect(products.detailRequests, isEmpty);
+  });
+
   testWidgets('cart deep link requires an authenticated session', (
     tester,
   ) async {
@@ -581,6 +792,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(router.state.uri.path, AppRoutes.home);
+    await _openSettings(tester);
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginPage), findsOneWidget);
@@ -664,6 +876,8 @@ void main() {
       homeBuilder: (context, state) => const SizedBox(),
       loginBuilder: (context, state) => const SizedBox(),
       cartBuilder: (context, state) => const SizedBox(),
+      favoritesBuilder: (context, state) => const SizedBox(),
+      settingsBuilder: (context, state) => const SizedBox(),
       productDetailBuilder: (context, id) => const SizedBox(),
     );
     addTearDown(router.dispose);

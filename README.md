@@ -21,7 +21,8 @@ SHOP-11 adds infinite scrolling and pull-to-refresh to the catalog. SHOP-12 adds
 product detail with deep links, an image carousel, and stock feedback.
 SHOP-13 adds the in-memory cart, an authenticated cart screen, and a live
 cart badge on the product list and detail screens. SHOP-14 adds local cart
-storage and restores the cart at launch.
+storage and restores the cart at launch. SHOP-15 adds local favorites and a
+settings screen with a saved theme preference and logout.
 
 ## Setup and run
 
@@ -162,8 +163,8 @@ Empty directories contain `.gitkeep` so they survive a clone. Remove a directory
   `MaterialApp.router`, injects the auth and catalog dependencies, and owns the
   router for the app lifetime.
 - Define colors and app themes in `core/theme/app_theme.dart`. Read colors and
-  typography through `Theme.of(context)` in UI code. Keep `ThemeMode.system` so
-  changing the device appearance changes the app theme.
+  typography through `Theme.of(context)` in UI code. System is the default
+  theme setting and follows the device appearance.
 - Prefer `const` constructors and collections wherever possible.
 - Dio is the shared HTTP dependency, pinned to an exact version in
   `pubspec.yaml` with its resolved dependencies tracked in `pubspec.lock`.
@@ -1059,10 +1060,55 @@ and the result after another offline restart.
 [42-second walkthrough](docs/demos/shop-14-cart-persistence.mp4) ·
 [Verification notes](docs/evidence/SHOP-14-verification.txt)
 
+### Favorites (SHOP-15)
+
+Favorites use a dedicated Hive box because they need product details such as
+names, prices, and categories when the device is offline. The repository stores
+complete product snapshots in one JSON string under `snapshot`, with
+`schemaVersion: 1`. A missing snapshot loads an empty list. A corrupt snapshot
+or unsupported version is deleted and also loads an empty list.
+
+`main()` opens the box before starting the app. `FavoritesBloc` restores the
+saved products at startup and processes restore and toggle events in one
+sequential queue. Each toggle updates the in-memory state before saving. A
+failed save restores the previous state.
+
+Use the heart on a list card, grid tile, or product detail page to toggle a
+favorite. Each heart subscribes to its product's selection state. The catalog
+app bar opens the guarded `/favorites` route, which displays saved product
+cards from local storage. Removing the last favorite shows **Browse products**
+to return to the catalog.
+
+### Theme settings (SHOP-15)
+
+The catalog gear opens the guarded `/settings` route. The **System**,
+**Light**, and **Dark** segments apply app-wide. **Log out** clears the
+current session through AuthBloc, and the route guard returns to sign-in.
+
+The theme is one string in SharedPreferences, which fits a single scalar
+preference. `main()` reads it before `runApp()` so the first frame uses the
+saved theme. Missing or unrecognized values fall back to System. The settings
+domain uses `AppThemeMode`, and the presentation layer maps it to Flutter's
+`ThemeMode`.
+
+`SettingsCubit` keeps this one-value feature lightweight. The control calls
+one method, which emits an explicit enum value and queues the save. A Provider
+`ChangeNotifier` would also offer a direct method call and low boilerplate.
+Cubit fits the app's existing Bloc providers and builders, exposes the state
+sequence for tracing changes, and lets tests verify immediate selection,
+ordered saves, and rollback with a fake repository. An event-based Bloc would
+add event types and handlers for a single action.
+
+The Android 16 walkthrough shows favorites restored in airplane mode and Dark
+restored after another cold start. The verification notes cover the remaining
+device checks and automated tests.
+[31-second walkthrough](docs/demos/shop-15-favorites-theme.mp4) ·
+[SHOP-15 verification notes](docs/evidence/SHOP-15-verification.txt)
+
 ### Showcase and verification
 
-Run `flutter run` in debug mode, sign in, then use the **Open widget showcase**
-icon in the home app bar.
+Run `flutter run` in debug mode, sign in, then choose **Open widget showcase**
+from the **Developer tools** menu in the catalog app bar.
 The page demonstrates enabled/disabled/loading buttons, loading with/without a
 message, errors with/without retry, all five failure types (including 404/503),
 and empty states with/without an action. Its responsive cards fit narrow and
@@ -1127,7 +1173,7 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- Favorites, checkout, and settings remain empty architecture folders.
+- Checkout remains an empty architecture folder.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
 - Jira backlog creation, repository branch protection, mentor approval, and PR

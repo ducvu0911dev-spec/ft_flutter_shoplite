@@ -24,13 +24,11 @@ class ProductListPage extends StatelessWidget {
   const ProductListPage({
     super.key,
     required this.repository,
-    required this.onLogout,
     this.onOpenShowcase,
     this.onOpenProductLink,
   });
 
   final ProductRepository repository;
-  final VoidCallback onLogout;
   final VoidCallback? onOpenShowcase;
   final VoidCallback? onOpenProductLink;
 
@@ -49,20 +47,34 @@ class ProductListPage extends StatelessWidget {
           title: const Text('ShopLite'),
           actions: [
             const _ViewModeToggle(),
+            IconButton(
+              tooltip: 'Open favorites',
+              icon: const Icon(Icons.favorite_border),
+              onPressed: () => context.push(AppRoutes.favorites),
+            ),
             const CartBadgeButton(),
-            if (onOpenShowcase != null)
-              IconButton(
-                tooltip: 'Open widget showcase',
-                icon: const Icon(Icons.widgets_outlined),
-                onPressed: onOpenShowcase,
+            IconButton(
+              tooltip: 'Open settings',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.push(AppRoutes.settings),
+            ),
+            if (onOpenShowcase != null || onOpenProductLink != null)
+              PopupMenuButton<VoidCallback>(
+                tooltip: 'Developer tools',
+                onSelected: (open) => open(),
+                itemBuilder: (context) => [
+                  if (onOpenShowcase != null)
+                    PopupMenuItem(
+                      value: onOpenShowcase,
+                      child: const Text('Open widget showcase'),
+                    ),
+                  if (onOpenProductLink != null)
+                    PopupMenuItem(
+                      value: onOpenProductLink,
+                      child: const Text('Open demo product link'),
+                    ),
+                ],
               ),
-            if (onOpenProductLink != null)
-              IconButton(
-                tooltip: 'Open demo product link',
-                icon: const Icon(Icons.link),
-                onPressed: onOpenProductLink,
-              ),
-            TextButton(onPressed: onLogout, child: const Text('Log out')),
           ],
         ),
         body: const SafeArea(top: false, child: _CatalogBody()),
