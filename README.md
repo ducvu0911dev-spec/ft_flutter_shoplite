@@ -1099,6 +1099,12 @@ sequence for tracing changes, and lets tests verify immediate selection,
 ordered saves, and rollback with a fake repository. An event-based Bloc would
 add event types and handlers for a single action.
 
+The Android 16 walkthrough shows favorites restored in airplane mode and Dark
+restored after another cold start. The verification notes cover the remaining
+device checks and automated tests.
+[31-second walkthrough](docs/demos/shop-15-favorites-theme.mp4) ·
+[SHOP-15 verification notes](docs/evidence/SHOP-15-verification.txt)
+
 ### Showcase and verification
 
 Run `flutter run` in debug mode, sign in, then choose **Open widget showcase**

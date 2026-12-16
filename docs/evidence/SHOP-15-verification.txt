@@ -1,0 +1,68 @@
+SHOP-15 favorites and theme settings verification
+
+Automated checks
+
+- Dart formatting reported no changes across 132 files. Flutter analysis
+  reported no issues. Flutter tests passed 260 tests with 8 opt-in skips.
+  The Android debug APK built successfully.
+- The catalog widget test toggled hearts across list, grid, and detail
+  views. Flutter's rebuild callback observed the tapped heart rebuild.
+  The other heart, product cards, and catalog list did not rebuild.
+- Favorites tests exercised a real Hive box. Complete product records
+  survived reopening the box. Malformed JSON, a non-string snapshot,
+  an unsupported schema, and an invalid product cleared the snapshot
+  and restored an empty list. A simulated save failure rolled back the
+  visible selection and allowed the next toggle.
+- Widget tests showed the favorites loading state during a delayed
+  restore, followed by saved cards. They also verified the empty view,
+  Browse products, authenticated deep links, and protected routes.
+- Theme tests covered missing and invalid values, persistence of all three
+  modes, save ordering, and rollback. A saved theme opposite to the device
+  appearance was active on the first Flutter frame. System followed device
+  changes, and logout from Settings removed the protected back stack.
+- The favorites and settings domains use pure-Dart repository interfaces.
+  Storage plugins are referenced in the data layer and main. The README
+  documents the choice of Hive, SharedPreferences, and SettingsCubit.
+  Favorites Bloc tests use direct Flutter stream assertions because the
+  bloc_test dependency conflict documented in SHOP-6 remains unresolved.
+
+Android 16 verification
+
+- Used a fresh API 36 emulator and a disposable ShopLite backend with
+  a seeded SQLite database. The walkthrough starts after signing in.
+- Favorited Desk lamp and Demo phone on catalog cards. Continued to
+  Favorites, force-stopped ShopLite, and confirmed its process exited.
+  Enabled airplane mode, turned off Wi-Fi and mobile data, and confirmed
+  Android reported no active default network.
+- Reopened Favorites after a cold start. Both names, categories, prices,
+  and selected hearts were restored. Image placeholders appeared offline.
+- Chose Dark and restarted again in airplane mode. The Flutter catalog
+  opened in Dark and the Dark segment was still selected in Settings.
+  Android's platform launch screen used the device's light appearance
+  before the first Flutter frame.
+- In a separate run, removed both favorites offline and confirmed the
+  empty state and Browse products. Back online, toggled a grid heart,
+  opened the same product in details, and toggled it off. Returning to the
+  grid showed the unselected heart, and neither heart tap opened a route.
+- Tapped the Desk lamp heart 11 times in 0.26 seconds. The UI showed one
+  favorite. After another process restart, the catalog heart and Favorites
+  both showed Desk lamp selected.
+- Chose Light and verified it after another full restart. Logged out from
+  Settings, saw the sign-in screen, and confirmed the app stayed signed
+  out after restarting again.
+
+Mentor walkthrough
+
+- docs/demos/shop-15-favorites-theme.mp4, 31 seconds, 720 x 1600 pixels.
+- Around 0:03, both catalog hearts are selected.
+- Around 0:06, Favorites shows both products with images.
+- Around 0:09, the Android launcher shows airplane mode between app runs.
+- Around 0:18, the same favorites appear offline with image placeholders.
+- Around 0:24, Settings shows Dark just after selection.
+- Around 0:31, Settings shows Dark again after the second restart.
+
+PR handoff
+
+- Suggested title: SHOP-15: Add favorites and theme settings
+- Include this verification note and the walkthrough in the PR.
+- Mentor review, approval, and merge remain pending.
