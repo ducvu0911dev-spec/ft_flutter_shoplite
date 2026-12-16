@@ -50,7 +50,7 @@ Future<void> _showPage(
               data: MediaQuery.of(context).copyWith(textScaler: textScaler),
               child: child!,
             ),
-      home: ProductListPage(repository: repository, onLogout: () {}),
+      home: ProductListPage(repository: repository),
     ),
   ),
 );
@@ -191,8 +191,7 @@ void main() {
       final widget = element.widget;
       if (widget is ProductListPage ||
           widget is AppBar ||
-          widget is Text &&
-              (widget.data == 'ShopLite' || widget.data == 'Log out')) {
+          widget is Text && widget.data == 'ShopLite') {
         rebuiltOutsideResults.add(widget);
       }
       previousCallback?.call(element, builtOnce);

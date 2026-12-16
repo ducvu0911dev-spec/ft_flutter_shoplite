@@ -24,13 +24,11 @@ class ProductListPage extends StatelessWidget {
   const ProductListPage({
     super.key,
     required this.repository,
-    required this.onLogout,
     this.onOpenShowcase,
     this.onOpenProductLink,
   });
 
   final ProductRepository repository;
-  final VoidCallback onLogout;
   final VoidCallback? onOpenShowcase;
   final VoidCallback? onOpenProductLink;
 
@@ -55,6 +53,11 @@ class ProductListPage extends StatelessWidget {
               onPressed: () => context.push(AppRoutes.favorites),
             ),
             const CartBadgeButton(),
+            IconButton(
+              tooltip: 'Open settings',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.push(AppRoutes.settings),
+            ),
             if (onOpenShowcase != null || onOpenProductLink != null)
               PopupMenuButton<VoidCallback>(
                 tooltip: 'Developer tools',
@@ -72,7 +75,6 @@ class ProductListPage extends StatelessWidget {
                     ),
                 ],
               ),
-            TextButton(onPressed: onLogout, child: const Text('Log out')),
           ],
         ),
         body: const SafeArea(top: false, child: _CatalogBody()),

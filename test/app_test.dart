@@ -1,15 +1,24 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shoplite/core/widgets/empty_view.dart';
+import 'package:shoplite/core/widgets/splash_page.dart';
+import 'package:shoplite/features/auth/domain/entities/auth_user.dart';
 import 'package:shoplite/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:shoplite/features/products/presentation/pages/product_list_page.dart';
+import 'package:shoplite/features/settings/data/datasources/settings_storage.dart';
+import 'package:shoplite/features/settings/domain/entities/app_theme_mode.dart';
+import 'package:shoplite/features/settings/presentation/pages/settings_page.dart';
 import 'package:shoplite/main.dart';
 
 import 'support/fake_auth_repository.dart';
 import 'support/fake_cart_repository.dart';
 import 'support/fake_favorites_repository.dart';
 import 'support/fake_product_repository.dart';
+import 'support/fake_settings_repository.dart';
 
 void main() {
   testWidgets('product list follows the device light and dark theme', (
@@ -29,6 +38,8 @@ void main() {
         productRepository: products,
         cartRepository: FakeCartRepository(),
         favoritesRepository: favorites,
+        settingsRepository: FakeSettingsRepository(),
+        initialThemeMode: AppThemeMode.system,
       ),
     );
     await tester.pumpAndSettle();
@@ -60,5 +71,84 @@ void main() {
         .read<FavoritesBloc>();
     expect(favoritesBloc.state.items, [savedProduct]);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('saved theme is applied on the first frame and changes persist', (
+    tester,
+  ) async {
+    final dispatcher = tester.binding.platformDispatcher;
+    addTearDown(dispatcher.clearPlatformBrightnessTestValue);
+    dispatcher.platformBrightnessTestValue = Brightness.light;
+    SharedPreferences.setMockInitialValues({
+      SettingsStorage.themeModeKey: 'dark',
+    });
+    final preferences = await SharedPreferences.getInstance();
+    final auth = FakeAuthRepository(user: authTestUser);
+    final products = FakeProductRepository();
+
+    Future<void> mountApp() async {
+      final settings = SettingsStorage(preferences);
+      await tester.pumpWidget(
+        ShopLiteApp(
+          authRepository: auth,
+          productRepository: products,
+          cartRepository: FakeCartRepository(),
+          favoritesRepository: FakeFavoritesRepository(),
+          settingsRepository: settings,
+          initialThemeMode: settings.loadThemeMode(),
+        ),
+      );
+    }
+
+    Brightness brightnessOf(Type page) =>
+        Theme.of(tester.element(find.byType(page))).brightness;
+
+    final initialAuth = Completer<AuthUser?>();
+    auth.onRestore = () => initialAuth.future;
+    await mountApp();
+    expect(brightnessOf(SplashPage), Brightness.dark);
+    initialAuth.complete(authTestUser);
+    await tester.pumpAndSettle();
+    expect(brightnessOf(ProductListPage), Brightness.dark);
+
+    await tester.tap(find.byTooltip('Open settings'));
+    await tester.pumpAndSettle();
+    expect(brightnessOf(SettingsPage), Brightness.dark);
+    expect(
+      tester
+          .widget<SegmentedButton<AppThemeMode>>(
+            find.byType(SegmentedButton<AppThemeMode>),
+          )
+          .selected,
+      {AppThemeMode.dark},
+    );
+    await tester.tap(find.text('Light'));
+    await tester.pump();
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.light,
+    );
+    await tester.pumpAndSettle();
+    expect(brightnessOf(SettingsPage), Brightness.light);
+    expect(products.productCalls, 1);
+    await preferences.reload();
+    expect(SettingsStorage(preferences).loadThemeMode(), AppThemeMode.light);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    dispatcher.platformBrightnessTestValue = Brightness.dark;
+    final restoredAuth = Completer<AuthUser?>();
+    auth.onRestore = () => restoredAuth.future;
+    await mountApp();
+    expect(brightnessOf(SplashPage), Brightness.light);
+    restoredAuth.complete(authTestUser);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Open settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('System'));
+    await tester.pumpAndSettle();
+    expect(brightnessOf(SettingsPage), Brightness.dark);
+    await preferences.reload();
+    expect(SettingsStorage(preferences).loadThemeMode(), AppThemeMode.system);
   });
 }

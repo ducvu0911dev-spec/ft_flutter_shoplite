@@ -30,12 +30,15 @@ import 'package:shoplite/features/products/presentation/pages/product_detail_pag
 import 'package:shoplite/features/products/presentation/pages/product_list_page.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_grid_item.dart';
 import 'package:shoplite/features/products/presentation/widgets/product_card.dart';
+import 'package:shoplite/features/settings/domain/entities/app_theme_mode.dart';
+import 'package:shoplite/features/settings/presentation/pages/settings_page.dart';
 import 'package:shoplite/main.dart';
 
 import '../../support/fake_auth_repository.dart';
 import '../../support/fake_cart_repository.dart';
 import '../../support/fake_favorites_repository.dart';
 import '../../support/fake_product_repository.dart';
+import '../../support/fake_settings_repository.dart';
 
 GoRouter _router(WidgetTester tester) =>
     GoRouter.of(tester.element(find.byType(Scaffold).last));
@@ -54,6 +57,8 @@ Future<void> _showApp(
       productRepository: products ?? FakeProductRepository(),
       cartRepository: cart ?? FakeCartRepository(),
       favoritesRepository: favorites ?? FakeFavoritesRepository(),
+      settingsRepository: FakeSettingsRepository(),
+      initialThemeMode: AppThemeMode.system,
       initialLocation: location,
     ),
   );
@@ -82,6 +87,12 @@ Future<void> _openShowcase(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
 }
 
+Future<void> _openSettings(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Open settings'));
+  await tester.pumpAndSettle();
+  expect(find.byType(SettingsPage), findsOneWidget);
+}
+
 void main() {
   testWidgets('unknown status shows splash until restoration completes', (
     tester,
@@ -94,6 +105,8 @@ void main() {
         productRepository: FakeProductRepository(),
         cartRepository: FakeCartRepository(),
         favoritesRepository: FakeFavoritesRepository(),
+        settingsRepository: FakeSettingsRepository(),
+        initialThemeMode: AppThemeMode.system,
       ),
     );
     await tester.pump();
@@ -140,24 +153,29 @@ void main() {
     expect(find.byType(LoginPage), findsNothing);
   });
 
-  testWidgets('logout redirects login without a protected back entry', (
-    tester,
-  ) async {
-    final repository = FakeAuthRepository(user: authTestUser);
-    await _showApp(tester, repository);
-    final router = _router(tester);
-    await tester.tap(find.text('Log out'));
-    await tester.pumpAndSettle();
-    expect(find.byType(LoginPage), findsOneWidget);
-    expect(find.byType(ProductListPage, skipOffstage: false), findsNothing);
-    expect(router.routeInformationProvider.value.uri.path, AppRoutes.login);
-    expect(router.canPop(), false);
-    expect(repository.user, isNull);
-    expect(repository.logoutCalls, 1);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.byType(ProductListPage), findsNothing);
-  });
+  testWidgets(
+    'logout from settings redirects login without a protected back entry',
+    (tester) async {
+      final repository = FakeAuthRepository(user: authTestUser);
+      await _showApp(tester, repository);
+      final router = _router(tester);
+      expect(find.text('Log out'), findsNothing);
+      await _openSettings(tester);
+      expect(router.state.uri.path, AppRoutes.settings);
+      await tester.tap(find.text('Log out'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(find.byType(ProductListPage, skipOffstage: false), findsNothing);
+      expect(find.byType(SettingsPage, skipOffstage: false), findsNothing);
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.login);
+      expect(router.canPop(), false);
+      expect(repository.user, isNull);
+      expect(repository.logoutCalls, 1);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(ProductListPage), findsNothing);
+    },
+  );
 
   testWidgets(
     'unauthenticated navigation to protected paths always reaches login',
@@ -166,6 +184,7 @@ void main() {
       final router = _router(tester);
       for (final path in [
         AppRoutes.home,
+        AppRoutes.settings,
         AppRoutes.showcase,
         '/unknown-protected-path',
       ]) {
@@ -194,6 +213,18 @@ void main() {
     });
   }
 
+  testWidgets('settings deep link survives authenticated startup', (
+    tester,
+  ) async {
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      location: AppRoutes.settings,
+    );
+    expect(_router(tester).state.uri.path, AppRoutes.settings);
+    expect(find.byType(SettingsPage), findsOneWidget);
+  });
+
   testWidgets(
     'session restoration survives app reconstruction; logout stays logged out',
     (tester) async {
@@ -206,6 +237,7 @@ void main() {
       expect(find.byType(ProductListPage), findsOneWidget);
       expect(repository.restoreCalls, 2);
       expect(repository.loginCalls, 1);
+      await _openSettings(tester);
       await tester.tap(find.text('Log out'));
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
@@ -229,18 +261,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('logout failure keeps home and surfaces its error', (
+  testWidgets('logout failure keeps settings open and surfaces its error', (
     tester,
   ) async {
     final repository = FakeAuthRepository(user: authTestUser)
       ..onLogout = () async => throw const UnknownFailure();
     await _showApp(tester, repository);
+    await _openSettings(tester);
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
-    expect(find.byType(ProductListPage), findsOneWidget);
+    expect(find.byType(SettingsPage), findsOneWidget);
     expect(find.text(const UnknownFailure().message), findsOneWidget);
     expect(repository.user, same(authTestUser));
-    expect(_router(tester).canPop(), false);
+    expect(_router(tester).canPop(), true);
     repository.onLogout = null;
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
@@ -759,6 +792,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(router.state.uri.path, AppRoutes.home);
+    await _openSettings(tester);
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginPage), findsOneWidget);
@@ -843,6 +877,7 @@ void main() {
       loginBuilder: (context, state) => const SizedBox(),
       cartBuilder: (context, state) => const SizedBox(),
       favoritesBuilder: (context, state) => const SizedBox(),
+      settingsBuilder: (context, state) => const SizedBox(),
       productDetailBuilder: (context, id) => const SizedBox(),
     );
     addTearDown(router.dispose);
