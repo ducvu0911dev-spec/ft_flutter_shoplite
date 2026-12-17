@@ -1143,6 +1143,23 @@ flutter test test/features/products
 - [Sprint 3 exit demo](docs/demos/shop-16-sprint-3-demo.mp4)
 - [SHOP-16 verification and Sprint 3 review notes](docs/evidence/SHOP-16-verification.txt)
 
+### Mock checkout data layer (SHOP-17 Phase 1)
+
+`OrderRepository.placeOrder` uses the shared Dio client. The provisional
+contract is `POST carts/add` relative to `API_BASE_URL`, with the JSON shape
+`{"userId": 1, "products": [{"id": 7001, "quantity": 2}]}` and a positive
+integer `id` in the response. Shipping details stay in the app. The
+confirmation uses the response ID, the submitted cart's quantity and total,
+and the shipping name.
+
+The training backend contract still needs confirmation. The local ShopLite
+backend exposes auth and catalog routes. Checkout repository tests use a
+stubbed HTTP adapter. Checkout screens and routes are planned for Phase 2.
+
+```sh
+flutter test test/features/checkout
+```
+
 ### Showcase and verification
 
 Run `flutter run` in debug mode, sign in, then choose **Open widget showcase**
@@ -1211,7 +1228,6 @@ evidence can be tracked.
 
 ## Known issues and limitations
 
-- Checkout remains an empty architecture folder.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
 - Jira backlog creation, repository branch protection, mentor approval, and PR
