@@ -58,7 +58,7 @@ class CartPage extends StatelessWidget {
                     const Divider(height: 1),
                     _CartSummary(
                       totalQuantity: state.totalQuantity,
-                      grandTotal: state.grandTotal,
+                      totalInHundredths: state.grandTotalInHundredths,
                     ),
                   ],
                 );
@@ -72,10 +72,13 @@ class CartPage extends StatelessWidget {
 }
 
 class _CartSummary extends StatelessWidget {
-  const _CartSummary({required this.totalQuantity, required this.grandTotal});
+  const _CartSummary({
+    required this.totalQuantity,
+    required this.totalInHundredths,
+  });
 
   final int totalQuantity;
-  final double grandTotal;
+  final int totalInHundredths;
 
   @override
   Widget build(BuildContext context) {
@@ -92,13 +95,16 @@ class _CartSummary extends StatelessWidget {
             children: [
               Text(totalQuantity == 1 ? '1 item' : '$totalQuantity items'),
               Text(
-                'Total ${formatVnd(grandTotal)}',
+                'Total ${formatVndHundredths(totalInHundredths)}',
                 style: textTheme.titleMedium,
               ),
             ],
           ),
           const SizedBox(height: 8),
-          const AppButton(label: 'Checkout', onPressed: null),
+          AppButton(
+            label: 'Checkout',
+            onPressed: () => context.push(AppRoutes.checkout),
+          ),
         ],
       ),
     );

@@ -31,5 +31,8 @@ final class CartItemRemoved extends CartEvent {
 }
 
 final class CartCleared extends CartEvent {
-  const CartCleared();
+  const CartCleared({this.onComplete});
+
+  /// Reports whether the cart is empty and saved.
+  final void Function(bool cleared)? onComplete;
 }

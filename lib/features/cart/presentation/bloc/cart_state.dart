@@ -31,7 +31,8 @@ final class CartState with _$CartState {
   int get totalQuantity =>
       items.fold(0, (total, item) => total + item.quantity);
 
-  double get grandTotal =>
-      items.fold<int>(0, (total, item) => total + item.lineTotalInHundredths) /
-      100;
+  int get grandTotalInHundredths =>
+      items.fold(0, (total, item) => total + item.lineTotalInHundredths);
+
+  double get grandTotal => grandTotalInHundredths / 100;
 }

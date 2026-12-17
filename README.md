@@ -1005,8 +1005,8 @@ The `/cart` route is nested under `/` and redirects to `/login` when logged out.
 Opening the cart with `context.push(AppRoutes.cart)` keeps the previous screen
 on the navigation stack. An empty cart offers **Browse products** to return
 to the catalog. Each line shows its unit price, quantity controls, total, and
-remove button. The footer shows the total item count and price, with
-**Checkout** disabled.
+remove button. The footer shows the total item count and price. **Checkout**
+opens the shipping form when the cart has items.
 
 On the detail page, **Add to cart** adds one unit. The label changes to
 **In cart (n)**, and the button disables when stock is exhausted or the cart
@@ -1143,7 +1143,22 @@ flutter test test/features/products
 - [Sprint 3 exit demo](docs/demos/shop-16-sprint-3-demo.mp4)
 - [SHOP-16 verification and Sprint 3 review notes](docs/evidence/SHOP-16-verification.txt)
 
-### Mock checkout data layer (SHOP-17 Phase 1)
+### Mock checkout (SHOP-17)
+
+From a nonempty cart, **Checkout** pushes the guarded `/checkout` route.
+Enter a full name, phone number with 8–15 digits, address, and city. The order
+summary shares the cart's integer-hundredths calculation. Payment is cash on
+delivery. An empty cart offers **Browse products**.
+
+**Place order** shows a loading indicator while the request is pending.
+`CheckoutBloc` drops overlapping submissions. An API failure shows a
+SnackBar and keeps the cart and shipping form available for retry.
+After success, a checkout listener waits for the cart clear to be saved
+before opening `/order-success`. If saving fails, **Retry clearing cart**
+retries the local write. The confirmation shows the order ID, item count,
+total, and shipping name. Back and **Continue shopping** return to the
+catalog. Opening `/order-success` directly without a recent order returns
+to the catalog for signed-in users.
 
 `OrderRepository.placeOrder` uses the shared Dio client. The provisional
 contract is `POST carts/add` relative to `API_BASE_URL`, with the JSON shape
@@ -1153,8 +1168,8 @@ confirmation uses the response ID, the submitted cart's quantity and total,
 and the shipping name.
 
 The training backend contract still needs confirmation. The local ShopLite
-backend exposes auth and catalog routes. Checkout repository tests use a
-stubbed HTTP adapter. Checkout screens and routes are planned for Phase 2.
+backend exposes auth and catalog routes. Automated checkout verification uses
+a stubbed HTTP adapter and a fake order repository.
 
 ```sh
 flutter test test/features/checkout

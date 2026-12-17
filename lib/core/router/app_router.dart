@@ -15,6 +15,9 @@ GoRouter createAppRouter({
   required GoRouterWidgetBuilder homeBuilder,
   required GoRouterWidgetBuilder loginBuilder,
   required GoRouterWidgetBuilder cartBuilder,
+  required GoRouterWidgetBuilder checkoutBuilder,
+  required GoRouterWidgetBuilder orderSuccessBuilder,
+  required bool Function() hasRecentOrder,
   required GoRouterWidgetBuilder favoritesBuilder,
   required GoRouterWidgetBuilder settingsBuilder,
   required Widget Function(BuildContext context, int id) productDetailBuilder,
@@ -31,6 +34,7 @@ GoRouter createAppRouter({
       final path = state.uri.path;
       if (status == RouteAuthStatus.unknown &&
           (path == AppRoutes.cart ||
+              path == AppRoutes.checkout ||
               path == AppRoutes.favorites ||
               path == AppRoutes.settings ||
               state.pathParameters.containsKey('id'))) {
@@ -57,6 +61,13 @@ GoRouter createAppRouter({
         builder: homeBuilder,
         routes: [
           GoRoute(path: AppRoutes.cartSegment, builder: cartBuilder),
+          GoRoute(path: AppRoutes.checkoutSegment, builder: checkoutBuilder),
+          GoRoute(
+            path: AppRoutes.orderSuccessSegment,
+            redirect: (context, state) =>
+                hasRecentOrder() ? null : AppRoutes.home,
+            builder: orderSuccessBuilder,
+          ),
           GoRoute(path: AppRoutes.favoritesSegment, builder: favoritesBuilder),
           GoRoute(path: AppRoutes.settingsSegment, builder: settingsBuilder),
           GoRoute(

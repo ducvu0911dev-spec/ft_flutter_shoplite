@@ -16,7 +16,7 @@ class CartItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final cart = context.read<CartBloc>();
-    final lineTotal = formatVnd(item.lineTotal);
+    final lineTotal = formatVndHundredths(item.lineTotalInHundredths);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -37,7 +37,9 @@ class CartItemTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(item.title, style: textTheme.titleMedium),
-                      Text('${formatVnd(item.unitPrice)} each'),
+                      Text(
+                        '${formatVndHundredths(item.unitPriceInHundredths)} each',
+                      ),
                     ],
                   ),
                 ),

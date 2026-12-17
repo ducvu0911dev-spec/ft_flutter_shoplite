@@ -64,7 +64,7 @@ void main() {
       tester
           .widget<FilledButton>(find.widgetWithText(FilledButton, 'Checkout'))
           .onPressed,
-      isNull,
+      isNotNull,
     );
 
     for (var i = 0; i < 2; i++) {
