@@ -21,7 +21,11 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       if (state.status == CartStatus.loading) await _restore(emit);
       return;
     }
-    if (state.status != CartStatus.ready) return;
+    final onCleared = event is CartCleared ? event.onComplete : null;
+    if (state.status != CartStatus.ready) {
+      onCleared?.call(false);
+      return;
+    }
 
     final items = switch (event) {
       CartItemAdded() => _addItem(event),
@@ -30,16 +34,21 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       CartCleared() when state.items.isNotEmpty => const <CartItem>[],
       _ => null,
     };
-    if (items == null) return;
+    if (items == null) {
+      onCleared?.call(true);
+      return;
+    }
 
     final updated = CartState(status: CartStatus.ready, items: items);
     try {
       await _repository.saveCart(updated.items);
     } catch (error) {
       if (kDebugMode) debugPrint('Cart save failed (${error.runtimeType}).');
+      onCleared?.call(false);
       return;
     }
     emit(updated);
+    onCleared?.call(true);
   }
 
   Future<void> _restore(Emitter<CartState> emit) async {

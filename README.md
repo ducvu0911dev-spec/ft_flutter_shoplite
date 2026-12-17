@@ -1005,8 +1005,8 @@ The `/cart` route is nested under `/` and redirects to `/login` when logged out.
 Opening the cart with `context.push(AppRoutes.cart)` keeps the previous screen
 on the navigation stack. An empty cart offers **Browse products** to return
 to the catalog. Each line shows its unit price, quantity controls, total, and
-remove button. The footer shows the total item count and price, with
-**Checkout** disabled.
+remove button. The footer shows the total item count and price. **Checkout**
+opens the shipping form when the cart has items.
 
 On the detail page, **Add to cart** adds one unit. The label changes to
 **In cart (n)**, and the button disables when stock is exhausted or the cart
@@ -1143,6 +1143,42 @@ flutter test test/features/products
 - [Sprint 3 exit demo](docs/demos/shop-16-sprint-3-demo.mp4)
 - [SHOP-16 verification and Sprint 3 review notes](docs/evidence/SHOP-16-verification.txt)
 
+### Mock checkout (SHOP-17)
+
+From a nonempty cart, **Checkout** pushes the guarded `/checkout` route.
+Enter a full name, phone number with 8–15 digits, address, and city. The order
+summary shares the cart's integer-hundredths calculation. Payment is cash on
+delivery. An empty cart offers **Browse products**.
+
+**Place order** shows a loading indicator while the request is pending.
+`CheckoutBloc` drops overlapping submissions. An API failure shows a
+SnackBar and keeps the cart and shipping form available for retry.
+After success, a checkout listener waits for the cart clear to be saved
+before opening `/order-success`. If saving fails, **Retry clearing cart**
+retries the local write. The confirmation shows the order ID, item count,
+total, and shipping name. Back and **Continue shopping** return to the
+catalog. Opening `/order-success` directly without a recent order returns
+to the catalog for signed-in users.
+
+`OrderRepository.placeOrder` uses the shared Dio client. The provisional
+contract is `POST carts/add` relative to `API_BASE_URL`, with the JSON shape
+`{"userId": 1, "products": [{"id": 7001, "quantity": 2}]}` and a positive
+integer `id` in the response. Shipping details stay in the app. The
+confirmation uses the response ID, the submitted cart's quantity and total,
+and the shipping name.
+
+The training backend contract still needs confirmation. The local ShopLite
+backend exposes auth and catalog routes. Automated checkout verification uses
+a stubbed HTTP adapter and a fake order repository.
+
+- [Architecture and Order history design note](docs/design-note.md)
+- [40-second Android checkout walkthrough](docs/demos/shop-17-checkout.mp4)
+- [Verification notes and mentor walkthrough](docs/evidence/SHOP-17-verification.txt)
+
+```sh
+flutter test test/features/checkout
+```
+
 ### Showcase and verification
 
 Run `flutter run` in debug mode, sign in, then choose **Open widget showcase**
@@ -1205,13 +1241,12 @@ Git hosting settings; repository files alone do not enforce branch protection.
 ## AI usage log
 
 The local [docs/ai_usage_log.md](docs/ai_usage_log.md) records tasks, prompt
-summaries, changes accepted, and suggestions rejected. Markdown files under
-`docs/` are ignored by Git at the developer's request; screenshots and text
-evidence can be tracked.
+summaries, changes accepted, and suggestions rejected. The design note,
+screenshots, and text evidence can be tracked. Other Markdown under
+`docs/`, including the AI usage log, is ignored by Git.
 
 ## Known issues and limitations
 
-- Checkout remains an empty architecture folder.
 - Native platforms use the generated development identifiers and launcher assets;
   production branding and signing are not configured.
 - Jira backlog creation, repository branch protection, mentor approval, and PR

@@ -17,6 +17,7 @@ import 'package:shoplite/main.dart';
 import 'support/fake_auth_repository.dart';
 import 'support/fake_cart_repository.dart';
 import 'support/fake_favorites_repository.dart';
+import 'support/fake_order_repository.dart';
 import 'support/fake_product_repository.dart';
 import 'support/fake_settings_repository.dart';
 
@@ -37,6 +38,7 @@ void main() {
         authRepository: repository,
         productRepository: products,
         cartRepository: FakeCartRepository(),
+        orderRepository: FakeOrderRepository(),
         favoritesRepository: favorites,
         settingsRepository: FakeSettingsRepository(),
         initialThemeMode: AppThemeMode.system,
@@ -93,6 +95,7 @@ void main() {
           authRepository: auth,
           productRepository: products,
           cartRepository: FakeCartRepository(),
+          orderRepository: FakeOrderRepository(),
           favoritesRepository: FakeFavoritesRepository(),
           settingsRepository: settings,
           initialThemeMode: settings.loadThemeMode(),

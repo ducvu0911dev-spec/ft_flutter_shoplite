@@ -24,6 +24,12 @@ import 'features/cart/domain/repositories/cart_repository.dart';
 import 'features/cart/presentation/bloc/cart_bloc.dart';
 import 'features/cart/presentation/bloc/cart_event.dart';
 import 'features/cart/presentation/pages/cart_page.dart';
+import 'features/checkout/domain/entities/order_confirmation.dart';
+import 'features/checkout/domain/repositories/order_repository.dart';
+import 'features/checkout/presentation/bloc/checkout_bloc.dart';
+import 'features/checkout/presentation/bloc/checkout_event.dart';
+import 'features/checkout/presentation/pages/checkout_page.dart';
+import 'features/checkout/presentation/pages/order_success_page.dart';
 import 'features/favorites/data/datasources/favorites_local_data_source.dart';
 import 'features/favorites/data/repositories/favorites_repository_impl.dart';
 import 'features/favorites/domain/repositories/favorites_repository.dart';
@@ -60,6 +66,7 @@ Future<void> main() async {
       authRepository: dependencies.authRepository,
       productRepository: dependencies.productRepository,
       cartRepository: cartRepository,
+      orderRepository: dependencies.orderRepository,
       favoritesRepository: favoritesRepository,
       settingsRepository: settingsRepository,
       initialThemeMode: initialThemeMode,
@@ -73,6 +80,7 @@ class ShopLiteApp extends StatefulWidget {
     required this.authRepository,
     required this.productRepository,
     required this.cartRepository,
+    required this.orderRepository,
     required this.favoritesRepository,
     required this.settingsRepository,
     required this.initialThemeMode,
@@ -82,6 +90,7 @@ class ShopLiteApp extends StatefulWidget {
   final AuthRepository authRepository;
   final ProductRepository productRepository;
   final CartRepository cartRepository;
+  final OrderRepository orderRepository;
   final FavoritesRepository favoritesRepository;
   final SettingsRepository settingsRepository;
   final AppThemeMode initialThemeMode;
@@ -95,16 +104,25 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   late final AuthBloc _authBloc;
   late final CartBloc _cartBloc;
+  late final CheckoutBloc _checkoutBloc;
   late final FavoritesBloc _favoritesBloc;
   late final SettingsCubit _settingsCubit;
   late final RouterRefreshNotifier _routerRefresh;
   late final GoRouter _router;
+
+  OrderConfirmation? get _recentOrder {
+    final checkout = _checkoutBloc.state;
+    return checkout.userId == _authBloc.state.user?.id
+        ? checkout.confirmation
+        : null;
+  }
 
   @override
   void initState() {
     super.initState();
     _authBloc = AuthBloc(repository: widget.authRepository);
     _cartBloc = CartBloc(repository: widget.cartRepository);
+    _checkoutBloc = CheckoutBloc(repository: widget.orderRepository);
     _favoritesBloc = FavoritesBloc(repository: widget.favoritesRepository);
     _settingsCubit = SettingsCubit(
       repository: widget.settingsRepository,
@@ -135,6 +153,14 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
         repository: widget.productRepository,
       ),
       cartBuilder: (context, state) => const CartPage(),
+      checkoutBuilder: (context, state) => const CheckoutPage(),
+      hasRecentOrder: () => _recentOrder != null,
+      orderSuccessBuilder: (context, state) {
+        final confirmation = _recentOrder;
+        return confirmation == null
+            ? const SizedBox.shrink()
+            : OrderSuccessPage(confirmation: confirmation);
+      },
       favoritesBuilder: (context, state) => const FavoritesPage(),
       settingsBuilder: (context, state) => SettingsPage(
         onLogout: () => context.read<AuthBloc>().add(const LogoutRequested()),
@@ -153,6 +179,7 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
     _routerRefresh.dispose();
     unawaited(_authBloc.close());
     unawaited(_cartBloc.close());
+    unawaited(_checkoutBloc.close());
     unawaited(_favoritesBloc.close());
     unawaited(_settingsCubit.close());
     super.dispose();
@@ -164,6 +191,7 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
       providers: [
         BlocProvider.value(value: _authBloc),
         BlocProvider.value(value: _cartBloc),
+        BlocProvider.value(value: _checkoutBloc),
         BlocProvider.value(value: _favoritesBloc),
         BlocProvider.value(value: _settingsCubit),
       ],
@@ -176,6 +204,9 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
             (current.failure == null && previous.user != current.user),
         listener: (context, state) {
           if (state.failure == null) {
+            if (state.user == null) {
+              _checkoutBloc.add(const CheckoutStarted());
+            }
             _messengerKey.currentState?.hideCurrentSnackBar();
             return;
           }

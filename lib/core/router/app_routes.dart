@@ -6,6 +6,10 @@ abstract final class AppRoutes {
   static const productDetail = '$_productSegment/:id';
   static const cartSegment = 'cart';
   static const cart = '/$cartSegment';
+  static const checkoutSegment = 'checkout';
+  static const checkout = '/$checkoutSegment';
+  static const orderSuccessSegment = 'order-success';
+  static const orderSuccess = '/$orderSuccessSegment';
   static const favoritesSegment = 'favorites';
   static const favorites = '/$favoritesSegment';
   static const settingsSegment = 'settings';

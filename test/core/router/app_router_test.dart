@@ -37,6 +37,7 @@ import 'package:shoplite/main.dart';
 import '../../support/fake_auth_repository.dart';
 import '../../support/fake_cart_repository.dart';
 import '../../support/fake_favorites_repository.dart';
+import '../../support/fake_order_repository.dart';
 import '../../support/fake_product_repository.dart';
 import '../../support/fake_settings_repository.dart';
 
@@ -56,6 +57,7 @@ Future<void> _showApp(
       authRepository: repository,
       productRepository: products ?? FakeProductRepository(),
       cartRepository: cart ?? FakeCartRepository(),
+      orderRepository: FakeOrderRepository(),
       favoritesRepository: favorites ?? FakeFavoritesRepository(),
       settingsRepository: FakeSettingsRepository(),
       initialThemeMode: AppThemeMode.system,
@@ -104,6 +106,7 @@ void main() {
         authRepository: repository,
         productRepository: FakeProductRepository(),
         cartRepository: FakeCartRepository(),
+        orderRepository: FakeOrderRepository(),
         favoritesRepository: FakeFavoritesRepository(),
         settingsRepository: FakeSettingsRepository(),
         initialThemeMode: AppThemeMode.system,
@@ -876,6 +879,9 @@ void main() {
       homeBuilder: (context, state) => const SizedBox(),
       loginBuilder: (context, state) => const SizedBox(),
       cartBuilder: (context, state) => const SizedBox(),
+      checkoutBuilder: (context, state) => const SizedBox(),
+      orderSuccessBuilder: (context, state) => const SizedBox(),
+      hasRecentOrder: () => false,
       favoritesBuilder: (context, state) => const SizedBox(),
       settingsBuilder: (context, state) => const SizedBox(),
       productDetailBuilder: (context, id) => const SizedBox(),
