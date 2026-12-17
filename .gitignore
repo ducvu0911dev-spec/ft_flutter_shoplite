@@ -57,6 +57,7 @@ android/key.properties
 
 # Local Markdown documentation
 /docs/**/*.md
+!/docs/design-note.md
 
 # Local agent instructions
 /AGENTS.md

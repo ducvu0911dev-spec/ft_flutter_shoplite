@@ -1171,6 +1171,10 @@ The training backend contract still needs confirmation. The local ShopLite
 backend exposes auth and catalog routes. Automated checkout verification uses
 a stubbed HTTP adapter and a fake order repository.
 
+- [Architecture and Order history design note](docs/design-note.md)
+- [40-second Android checkout walkthrough](docs/demos/shop-17-checkout.mp4)
+- [Verification notes and mentor walkthrough](docs/evidence/SHOP-17-verification.txt)
+
 ```sh
 flutter test test/features/checkout
 ```
@@ -1237,9 +1241,9 @@ Git hosting settings; repository files alone do not enforce branch protection.
 ## AI usage log
 
 The local [docs/ai_usage_log.md](docs/ai_usage_log.md) records tasks, prompt
-summaries, changes accepted, and suggestions rejected. Markdown files under
-`docs/` are ignored by Git at the developer's request; screenshots and text
-evidence can be tracked.
+summaries, changes accepted, and suggestions rejected. The design note,
+screenshots, and text evidence can be tracked. Other Markdown under
+`docs/`, including the AI usage log, is ignored by Git.
 
 ## Known issues and limitations
 

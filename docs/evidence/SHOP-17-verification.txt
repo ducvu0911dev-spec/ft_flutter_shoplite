@@ -1,0 +1,63 @@
+SHOP-17 mock checkout verification and mentor handoff
+
+Automated checks
+
+- Dart formatting and Git whitespace checks passed. Flutter analysis reported
+  no issues. The full suite passed 288 tests with eight opt-in tests skipped.
+- Checkout tests verify the POST payload and response ID, local cart totals
+  and shipping name, and mapping of malformed responses, connection failures,
+  timeouts, and HTTP 503.
+- Bloc and widget tests verify required fields, 8–15 digit phone validation,
+  keyboard navigation, overlapping submission suppression, retry with the
+  same shipping values, empty cart, auth redirects, and the success route.
+  Success waits for the cart write. When that write fails, retrying the clear
+  does not send another order. The Hive persistence tests reopen storage
+  after CartCleared.
+
+Android 16 walkthrough
+
+- Built the debug APK with a loopback test API and used a disposable Android
+  16 emulator. The fixture served demo auth and catalog data and implemented
+  the provisional POST /api/v1/carts/add shape. It returned HTTP 503 on the
+  first attempt and HTTP 201 with ID 81017 on retry after a 2.5-second delay.
+- The cart and checkout both showed two desk lamps totaling 699.800 ₫. The
+  double tap produced one POST. Debug logs show one POST and 503 at 22:15:53–
+  22:15:55, then one POST and 201 at 22:15:58–22:16:00 on the emulator clock.
+  The fixture checked that the request contained only the user ID and
+  products with IDs and quantities.
+- Retry retained the shipping values. The confirmation displayed order
+  #81017. Android Back opened the catalog. A force-stop and cold launch
+  changed the app process from PID 6593 to 8510. Opening the cart showed
+  "Your cart is empty."
+- docs/demos/shop-17-checkout.mp4 runs 40 seconds at 720 × 1600. It shows
+  the empty cart at 0:03, the filled cart at 0:10, submission at 0:21, the
+  retryable error at 0:24, confirmation at 0:29, the catalog after Back at
+  0:32, and the empty cart after restart from about 0:37 through the end.
+
+Design note spot checks
+
+- CheckoutBloc uses the OrderRepository domain contract and a droppable
+  transformer. CheckoutPage's BlocListener dispatches CartCleared and
+  navigates only after CartBloc reports successful persistence.
+  See lib/features/checkout/presentation/bloc/checkout_bloc.dart,
+  lib/features/checkout/presentation/pages/checkout_page.dart, and
+  lib/features/cart/presentation/bloc/cart_bloc.dart.
+- ProductCachePolicy defines a 10-minute TTL, skips the remote fetch for a
+  fresh entry, and falls back only after a recoverable AppFailure.
+  See lib/features/products/data/repositories/product_cache_policy.dart.
+
+Suggested mentor walkthrough (10 minutes)
+
+- 2 minutes for the architecture diagram and dependency direction.
+- 3 minutes for transient checkout state, duplicate protection, and delivery
+  of the saved cart clear before success.
+- 4 minutes for the proposed Order history contracts, cache, and checkout
+  handoff. Discuss reused mock IDs and the crash window after a POST.
+- 1 minute for feedback on scope and the estimate. Record feedback in the
+  SHOP-17 PR or Jira ticket after the walkthrough.
+
+PR handoff
+
+- Suggested title. SHOP-17: Implement mock checkout and document Order history.
+- Include docs/design-note.md, the device recording, and this verification note.
+- Trainer confirmation of the mock API and mentor review are pending.
