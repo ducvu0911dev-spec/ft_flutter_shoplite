@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,9 +6,10 @@ import '../../domain/entities/app_theme_mode.dart';
 import '../cubit/settings_cubit.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.onLogout});
+  const SettingsPage({super.key, required this.onLogout, this.debugTools});
 
   final VoidCallback onLogout;
+  final Widget? debugTools;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +36,7 @@ class SettingsPage extends StatelessWidget {
                     label: const Text('Log out'),
                   ),
                 ),
+                if (kDebugMode && debugTools != null) debugTools!,
               ],
             ),
           ),

@@ -1,0 +1,40 @@
+SHOP-18 Phase 1 verification
+2026-12-18 · Flutter 3.35.7 · Android 16 emulator
+
+Automated checks
+
+- Formatting and flutter analyze passed.
+- flutter test passed 290 tests with eight opt-in skips.
+- The network test switched through all six modes. Each injected fault mapped
+  to the expected AppFailure type and recoverability without reaching the
+  adapter. Selecting none let the next request through.
+- The app widget test changed the shared Dio mode from Settings, verified the
+  sync error fallback, and checked that the platform handler returned true and
+  logged the stack without echoing the exception message.
+
+Android debug app
+
+- In Settings, one tap on each error button produced exactly one report.
+  The process ID stayed the same. Settings remained usable, and the sync probe
+  displayed "Something went wrong. Please try again later."
+- In the same session, selecting offline and opening the demo product link
+  showed "Unable to connect. Check your internet connection." and "Try again".
+
+Logcat excerpts from the three actions
+
+I/flutter ( 3079): ShopLite error: StateError
+I/flutter ( 3079): #0      _SyncErrorProbeState.build (package:shoplite/features/settings/presentation/widgets/settings_debug_tools.dart:73:5)
+I/flutter ( 3079): ShopLite error: StateError
+I/flutter ( 3079): #0      _SettingsDebugToolsState._throwAsyncError.<anonymous closure> (package:shoplite/features/settings/presentation/widgets/settings_debug_tools.dart:21:36)
+I/flutter ( 3079): HTTP error connectionError status=null
+
+Release
+
+- flutter build web --release --no-pub succeeded. Its compiled JavaScript
+  included the friendly fallback message and omitted the fault selector,
+  both error buttons, and the probe exception strings.
+- flutter build apk --release --no-pub succeeded. Its AOT snapshots for
+  arm64-v8a, armeabi-v7a and x86_64 retained the fallback and omitted debug
+  class names and fault strings that were present in the debug APK.
+- Installed the release APK and opened Settings. The reported labels were
+  Back, Settings, Theme, System, Light, Dark, and Log out.

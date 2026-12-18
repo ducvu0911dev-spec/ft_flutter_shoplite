@@ -8,6 +8,7 @@ import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/core/network/api_config.dart';
 import 'package:shoplite/core/network/base_remote_data_source.dart';
 import 'package:shoplite/core/network/dio_client.dart';
+import 'package:shoplite/core/network/fault_injection_interceptor.dart';
 import 'package:shoplite/core/network/safe_logging_interceptor.dart';
 
 class _Remote extends BaseRemoteDataSource {}
@@ -72,6 +73,54 @@ void main() {
       42,
     );
   });
+
+  test(
+    'debug faults use the normal mapping without sending requests',
+    () async {
+      var sentRequests = 0;
+      final dio = mockDio((_) {
+        sentRequests++;
+        return ResponseBody.fromString('{}', 200);
+      });
+      final faults = dio.interceptors
+          .whereType<FaultInjectionInterceptor>()
+          .single;
+      expect(faults.mode, FaultInjectionMode.none);
+
+      const modeFailures = {
+        FaultInjectionMode.offline: NetworkFailure(),
+        FaultInjectionMode.timeout: TimeoutFailure(),
+        FaultInjectionMode.http404: ServerFailure(404),
+        FaultInjectionMode.http500: ServerFailure(500),
+        FaultInjectionMode.malformedJson: ParseFailure(),
+      };
+      for (final MapEntry(:key, :value) in modeFailures.entries) {
+        faults.mode = key;
+        await expectLater(
+          remote.guard(() => dio.get<Object?>('test')),
+          throwsA(
+            predicate<AppFailure>(
+              (failure) =>
+                  failure.runtimeType == value.runtimeType &&
+                  failure.isRecoverable == value.isRecoverable &&
+                  (failure is! ServerFailure ||
+                      failure.statusCode ==
+                          (value as ServerFailure).statusCode),
+              '${key.name} maps to ${value.runtimeType}',
+            ),
+          ),
+        );
+      }
+      expect(sentRequests, 0);
+
+      faults.mode = FaultInjectionMode.none;
+      expect(
+        (await remote.guard(() => dio.get<Object?>('test'))).statusCode,
+        200,
+      );
+      expect(sentRequests, 1);
+    },
+  );
 
   for (final type in DioExceptionType.values) {
     test('guard maps Dio ${type.name} without leaking it', () async {

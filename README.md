@@ -1179,6 +1179,24 @@ a stubbed HTTP adapter and a fake order repository.
 flutter test test/features/checkout
 ```
 
+### Error simulation (SHOP-18)
+
+In a debug run, sign in and open **Settings → Developer tools**. The
+**Network fault mode** applies to requests on the shared Dio client. It
+starts at `none` on each app launch and keeps the selected mode when you
+leave Settings. The modes are `none`, `offline`, `timeout`, `http404`,
+`http500`, and `malformedJson`. Simulated failures happen immediately
+without sending the request. A fresh catalog cache entry can satisfy a
+read before it reaches Dio. Choose `none` to resume normal requests.
+
+**Throw sync error** triggers a widget build failure. **Throw async error**
+triggers an uncaught asynchronous error. The debug console shows the
+reported error type and stack trace. The build failure shows a friendly
+message in place of the failing widget. Release and profile builds omit the
+fault controls and interceptor.
+
+[SHOP-18 Phase 1 verification](docs/evidence/SHOP-18-phase-1-verification.txt)
+
 ### Showcase and verification
 
 Run `flutter run` in debug mode, sign in, then choose **Open widget showcase**

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_dependencies.dart';
+import 'core/error/app_error_handlers.dart';
 import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'core/router/auth_route_guard.dart';
@@ -46,9 +47,11 @@ import 'features/settings/domain/repositories/settings_repository.dart';
 import 'features/settings/presentation/app_theme_mode_mapping.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
 import 'features/settings/presentation/pages/settings_page.dart';
+import 'features/settings/presentation/widgets/settings_debug_tools.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installAppErrorHandlers();
   await initializeHiveStorage();
   final cartRepository = CartRepositoryImpl(await CartLocalDataSource.open());
   final favoritesRepository = FavoritesRepositoryImpl(
@@ -70,6 +73,11 @@ Future<void> main() async {
       favoritesRepository: favoritesRepository,
       settingsRepository: settingsRepository,
       initialThemeMode: initialThemeMode,
+      settingsDebugTools: kDebugMode
+          ? SettingsDebugTools(
+              faultInjection: dependencies.networkClient.faultInjection!,
+            )
+          : null,
     ),
   );
 }
@@ -85,6 +93,7 @@ class ShopLiteApp extends StatefulWidget {
     required this.settingsRepository,
     required this.initialThemeMode,
     this.initialLocation = AppRoutes.home,
+    this.settingsDebugTools,
   });
 
   final AuthRepository authRepository;
@@ -95,6 +104,7 @@ class ShopLiteApp extends StatefulWidget {
   final SettingsRepository settingsRepository;
   final AppThemeMode initialThemeMode;
   final String initialLocation;
+  final Widget? settingsDebugTools;
 
   @override
   State<ShopLiteApp> createState() => _ShopLiteAppState();
@@ -164,6 +174,7 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
       favoritesBuilder: (context, state) => const FavoritesPage(),
       settingsBuilder: (context, state) => SettingsPage(
         onLogout: () => context.read<AuthBloc>().add(const LogoutRequested()),
+        debugTools: kDebugMode ? widget.settingsDebugTools : null,
       ),
       loginBuilder: (context, state) => const LoginPage(),
       initialLocation: widget.initialLocation,
