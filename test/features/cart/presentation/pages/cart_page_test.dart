@@ -54,6 +54,7 @@ void main() {
     );
     final increase = button(football, 'Increase quantity');
     final decrease = button(football, 'Decrease quantity');
+    final unchangedTile = tester.widget<CartItemTile>(tennisBall);
 
     expect(tester.widget(football), isA<CartItemTile>());
     expect(find.byType(ProductThumbnail), findsNWidgets(2));
@@ -75,6 +76,7 @@ void main() {
     expect(find.text('750.000 ₫'), findsOneWidget);
     expect(find.text('Total 800.000 ₫'), findsOneWidget);
     expect(find.text('4 items'), findsOneWidget);
+    expect(tester.widget<CartItemTile>(tennisBall), same(unchangedTile));
 
     await tester.tap(decrease);
     await tester.pumpAndSettle();
