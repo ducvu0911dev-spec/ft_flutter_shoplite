@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 
-import '../../../../core/error/app_failure.dart';
+import '../../../../core/error/app_error_reporter.dart';
 import '../../domain/repositories/order_repository.dart';
 import 'checkout_event.dart';
 import 'checkout_state.dart';
@@ -29,10 +29,12 @@ final class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
         emit(const CheckoutState.submitting());
         try {
           final confirmation = await _repository.placeOrder(request);
-          emit(CheckoutState.success(confirmation, request.userId));
-        } catch (error) {
-          final failure = error is AppFailure ? error : const UnknownFailure();
-          emit(CheckoutState.failure(failure));
+          if (!emit.isDone) {
+            emit(CheckoutState.success(confirmation, request.userId));
+          }
+        } catch (error, stackTrace) {
+          final failure = reportUnexpectedFailure(error, stackTrace);
+          if (!emit.isDone) emit(CheckoutState.failure(failure));
         }
     }
   }

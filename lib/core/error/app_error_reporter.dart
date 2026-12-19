@@ -1,5 +1,13 @@
 import 'package:flutter/foundation.dart';
 
+import 'app_failure.dart';
+
+AppFailure reportUnexpectedFailure(Object error, StackTrace stackTrace) {
+  if (error is AppFailure) return error;
+  const AppErrorReporter().report(error, stackTrace);
+  return const UnknownFailure();
+}
+
 final class AppErrorReporter {
   const AppErrorReporter();
 

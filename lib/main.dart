@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_dependencies.dart';
 import 'core/error/app_error_handlers.dart';
+import 'core/error/app_failure.dart';
 import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'core/router/auth_route_guard.dart';
@@ -24,11 +25,13 @@ import 'features/cart/data/repositories/cart_repository_impl.dart';
 import 'features/cart/domain/repositories/cart_repository.dart';
 import 'features/cart/presentation/bloc/cart_bloc.dart';
 import 'features/cart/presentation/bloc/cart_event.dart';
+import 'features/cart/presentation/bloc/cart_state.dart';
 import 'features/cart/presentation/pages/cart_page.dart';
 import 'features/checkout/domain/entities/order_confirmation.dart';
 import 'features/checkout/domain/repositories/order_repository.dart';
 import 'features/checkout/presentation/bloc/checkout_bloc.dart';
 import 'features/checkout/presentation/bloc/checkout_event.dart';
+import 'features/checkout/presentation/bloc/checkout_state.dart';
 import 'features/checkout/presentation/pages/checkout_page.dart';
 import 'features/checkout/presentation/pages/order_success_page.dart';
 import 'features/favorites/data/datasources/favorites_local_data_source.dart';
@@ -36,6 +39,7 @@ import 'features/favorites/data/repositories/favorites_repository_impl.dart';
 import 'features/favorites/domain/repositories/favorites_repository.dart';
 import 'features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'features/favorites/presentation/bloc/favorites_event.dart';
+import 'features/favorites/presentation/bloc/favorites_state.dart';
 import 'features/favorites/presentation/pages/favorites_page.dart';
 import 'features/products/data/datasources/product_local_data_source.dart';
 import 'features/products/domain/repositories/product_repository.dart';
@@ -196,6 +200,12 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
     super.dispose();
   }
 
+  void _showFailure(AppFailure failure) {
+    _messengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(failure.message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -206,30 +216,54 @@ class _ShopLiteAppState extends State<ShopLiteApp> {
         BlocProvider.value(value: _favoritesBloc),
         BlocProvider.value(value: _settingsCubit),
       ],
-      child: BlocListener<AuthBloc, AuthState>(
-        listenWhen: (previous, current) =>
-            (current.failure != null &&
-                (previous.status == AuthStatus.unknown ||
-                    current.user != null) &&
-                previous.failure != current.failure) ||
-            (current.failure == null && previous.user != current.user),
-        listener: (context, state) {
-          if (state.failure == null) {
-            if (state.user == null) {
-              _checkoutBloc.add(const CheckoutStarted());
-            }
-            _messengerKey.currentState?.hideCurrentSnackBar();
-            return;
-          }
-          // A startup redirect may still be replacing splash with login.
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted || _authBloc.state.failure != state.failure) return;
-            _messengerKey.currentState
-              ?..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(state.failure!.message)));
-          });
-        },
-        child: BlocBuilder<SettingsCubit, AppThemeMode>(
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<AuthBloc, AuthState>(
+            listenWhen: (previous, current) =>
+                (current.failure != null &&
+                    (previous.status == AuthStatus.unknown ||
+                        current.user != null) &&
+                    previous.failure != current.failure) ||
+                (current.failure == null && previous.user != current.user),
+            listener: (context, state) {
+              if (state.failure == null) {
+                if (state.user == null) {
+                  _checkoutBloc.add(const CheckoutStarted());
+                }
+                _messengerKey.currentState?.hideCurrentSnackBar();
+                return;
+              }
+              // A startup redirect may still be replacing splash with login.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted || _authBloc.state.failure != state.failure) {
+                  return;
+                }
+                _showFailure(state.failure!);
+              });
+            },
+          ),
+          BlocListener<CartBloc, CartState>(
+            listenWhen: (_, current) =>
+                current.status == CartStatus.ready && current.failure != null,
+            listener: (context, state) {
+              if (_checkoutBloc.state.status == CheckoutStatus.success &&
+                  _router.routeInformationProvider.value.uri.path ==
+                      AppRoutes.checkout) {
+                // Checkout shows its own recovery action for a saved order.
+                return;
+              }
+              _showFailure(state.failure!);
+            },
+          ),
+          BlocListener<FavoritesBloc, FavoritesState>(
+            listenWhen: (_, current) =>
+                current.status == FavoritesStatus.ready &&
+                current.failure != null,
+            listener: (context, state) => _showFailure(state.failure!),
+          ),
+        ],
+        child: BlocSelector<SettingsCubit, SettingsState, AppThemeMode>(
+          selector: (state) => state.mode,
           builder: (context, mode) => MaterialApp.router(
             title: 'ShopLite',
             debugShowCheckedModeBanner: false,

@@ -15,6 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$CartState {
   CartStatus get status;
   List<CartItem> get items;
+  AppFailure? get failure;
 
   @override
   bool operator ==(Object other) {
@@ -22,7 +23,8 @@ mixin _$CartState {
         (other.runtimeType == runtimeType &&
             other is CartState &&
             (identical(other.status, status) || other.status == status) &&
-            const DeepCollectionEquality().equals(other.items, items));
+            const DeepCollectionEquality().equals(other.items, items) &&
+            (identical(other.failure, failure) || other.failure == failure));
   }
 
   @override
@@ -30,10 +32,11 @@ mixin _$CartState {
     runtimeType,
     status,
     const DeepCollectionEquality().hash(items),
+    failure,
   );
 
   @override
   String toString() {
-    return 'CartState(status: $status, items: $items)';
+    return 'CartState(status: $status, items: $items, failure: $failure)';
   }
 }

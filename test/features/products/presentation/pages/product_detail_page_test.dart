@@ -83,6 +83,48 @@ void main() {
     expect(repository.detailRequests, [1, 1]);
   });
 
+  for (final failure in [const TimeoutFailure(), const ServerFailure(503)]) {
+    testWidgets('detail Retry recovers from ${failure.runtimeType}', (
+      tester,
+    ) async {
+      var calls = 0;
+      final repository = FakeProductRepository(
+        onGetProductById: (_) async {
+          if (++calls == 1) throw failure;
+          return _product(10);
+        },
+      );
+      await _show(tester, repository);
+      await tester.pumpAndSettle();
+      expect(find.text(failure.message), findsOneWidget);
+      expect(find.byType(LoadingView), findsNothing);
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Adjustable desk lamp'), findsOneWidget);
+      expect(repository.detailRequests, [1, 1]);
+    });
+  }
+
+  for (final (error, failure) in [
+    (const ParseFailure(), const ParseFailure()),
+    (StateError('private detail'), const UnknownFailure()),
+  ]) {
+    testWidgets('detail ${failure.runtimeType} ends loading without Retry', (
+      tester,
+    ) async {
+      await _show(
+        tester,
+        FakeProductRepository(onGetProductById: (_) async => throw error),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(failure.message), findsOneWidget);
+      expect(find.byType(LoadingView), findsNothing);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('private detail'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final stock in [0, 10, 11]) {
     testWidgets('stock $stock controls the badge and cart button', (
       tester,

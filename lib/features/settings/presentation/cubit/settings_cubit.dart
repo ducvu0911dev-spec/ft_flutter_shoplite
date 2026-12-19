@@ -1,16 +1,19 @@
 import 'package:bloc/bloc.dart';
-import 'package:flutter/foundation.dart';
 
+import '../../../../core/error/app_error_reporter.dart';
+import '../../../../core/error/app_failure.dart';
 import '../../domain/entities/app_theme_mode.dart';
 import '../../domain/repositories/settings_repository.dart';
 
-final class SettingsCubit extends Cubit<AppThemeMode> {
+typedef SettingsState = ({AppThemeMode mode, AppFailure? failure});
+
+final class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit({
     required SettingsRepository repository,
     required AppThemeMode initialMode,
   }) : _repository = repository,
        _savedMode = initialMode,
-       super(initialMode);
+       super((mode: initialMode, failure: null));
 
   final SettingsRepository _repository;
   AppThemeMode _savedMode;
@@ -18,18 +21,18 @@ final class SettingsCubit extends Cubit<AppThemeMode> {
   int _latestSelection = 0;
 
   Future<void> setThemeMode(AppThemeMode mode) {
-    if (state == mode) return _pendingSave;
+    if (state.mode == mode) return _pendingSave;
 
     final selection = ++_latestSelection;
-    emit(mode);
+    emit((mode: mode, failure: null));
     _pendingSave = _pendingSave.then((_) async {
       try {
         await _repository.saveThemeMode(mode);
         _savedMode = mode;
-      } catch (error) {
-        if (!isClosed && selection == _latestSelection) emit(_savedMode);
-        if (kDebugMode) {
-          debugPrint('Theme preference save failed (${error.runtimeType}).');
+      } catch (error, stackTrace) {
+        final failure = reportUnexpectedFailure(error, stackTrace);
+        if (!isClosed && selection == _latestSelection) {
+          emit((mode: _savedMode, failure: failure));
         }
       }
     });

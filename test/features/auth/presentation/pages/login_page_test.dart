@@ -252,6 +252,7 @@ void main() {
     const InvalidCredentialsFailure(),
     const NetworkFailure(),
     const TimeoutFailure(),
+    const ServerFailure(503),
   ]) {
     testWidgets(
       '${failure.runtimeType} shows a SnackBar and allows editing/retry',
@@ -263,6 +264,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(SnackBar), findsOneWidget);
         expect(find.text(failure.message), findsOneWidget);
+        expect(
+          find.widgetWithText(SnackBarAction, 'Retry'),
+          failure.isRecoverable ? findsOneWidget : findsNothing,
+        );
         expect(
           tester.widget<TextField>(find.byType(TextField).at(1)).enabled,
           true,
@@ -285,7 +290,9 @@ void main() {
           find.byType(TextFormField).at(1),
           ' Changed Password ',
         );
-        await tester.tap(find.text('Sign in'));
+        await tester.tap(
+          find.text(failure.isRecoverable ? 'Retry' : 'Sign in'),
+        );
         await tester.pumpAndSettle();
         expect(bloc.state.status, AuthStatus.authenticated);
         expect(repository.loginCalls, 2);

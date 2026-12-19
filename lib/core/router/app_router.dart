@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../error/app_failure.dart';
 import '../widgets/app_button.dart';
 import '../widgets/error_view.dart';
 import '../widgets/splash_page.dart';
@@ -77,7 +78,9 @@ GoRouter createAppRouter({
               if (id == null || id <= 0) {
                 return Scaffold(
                   appBar: AppBar(title: const Text('Product details')),
-                  body: const ErrorView(message: 'Invalid product ID'),
+                  body: const ErrorView.fromFailure(
+                    InvalidProductLinkFailure(),
+                  ),
                 );
               }
               return productDetailBuilder(context, id);
@@ -96,11 +99,7 @@ GoRouter createAppRouter({
       appBar: AppBar(title: const Text('Page not found')),
       body: Column(
         children: [
-          const Expanded(
-            child: ErrorView(
-              message: 'The page you requested could not be found.',
-            ),
-          ),
+          const Expanded(child: ErrorView.fromFailure(PageNotFoundFailure())),
           Padding(
             padding: const EdgeInsets.all(24),
             child: AppButton(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/features/products/domain/entities/category.dart';
@@ -149,17 +150,24 @@ void main() {
     });
   }
 
-  test('maps unexpected errors to a safe failure', () async {
+  test('reports an unexpected error once and exits catalog loading', () async {
+    final originalDebugPrint = debugPrint;
+    addTearDown(() => debugPrint = originalDebugPrint);
+    final reports = <String>[];
+    debugPrint = (message, {wrapWidth}) => reports.add(message!);
     final bloc = createBloc(
-      _RecordingRepository((_) async => throw StateError('Unexpected error')),
+      _RecordingRepository((_) async => throw StateError('private detail')),
     );
-    final failure = bloc.stream.firstWhere(
-      (state) => state.status == ProductStatus.failure,
-    );
+    final states = bloc.stream.take(2).toList();
 
     bloc.add(const ProductsStarted());
 
-    expect((await failure).failure, isA<UnknownFailure>());
+    final [loading, failed] = await states;
+    expect(loading.status, ProductStatus.loading);
+    expect(failed.status, ProductStatus.failure);
+    expect(failed.failure, const UnknownFailure());
+    expect(reports.single, contains('ShopLite error: StateError\n#0'));
+    expect(reports.single, isNot(contains('private detail')));
   });
 
   test(

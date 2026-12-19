@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:flutter/foundation.dart';
 
+import '../../../../core/error/app_error_reporter.dart';
 import '../../domain/entities/cart_item.dart';
 import '../../domain/repositories/cart_repository.dart';
 import 'cart_event.dart';
@@ -18,7 +18,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
   Future<void> _onEvent(CartEvent event, Emitter<CartState> emit) async {
     if (event is CartStarted) {
-      if (state.status == CartStatus.loading) await _restore(emit);
+      if (state.status != CartStatus.ready) await _restore(emit);
       return;
     }
     final onCleared = event is CartCleared ? event.onComplete : null;
@@ -27,38 +27,49 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       return;
     }
 
-    final items = switch (event) {
-      CartItemAdded() => _addItem(event),
-      CartQuantityDecremented(:final productId) => _decrement(productId),
-      CartItemRemoved(:final productId) => _remove(productId),
-      CartCleared() when state.items.isNotEmpty => const <CartItem>[],
-      _ => null,
-    };
-    if (items == null) {
-      onCleared?.call(true);
-      return;
-    }
-
-    final updated = CartState(status: CartStatus.ready, items: items);
     try {
-      await _repository.saveCart(updated.items);
-    } catch (error) {
-      if (kDebugMode) debugPrint('Cart save failed (${error.runtimeType}).');
+      final items = switch (event) {
+        CartItemAdded() => _addItem(event),
+        CartQuantityDecremented(:final productId) => _decrement(productId),
+        CartItemRemoved(:final productId) => _remove(productId),
+        CartCleared() when state.items.isNotEmpty => const <CartItem>[],
+        _ => null,
+      };
+      if (items != null) {
+        if (state.failure != null) {
+          emit(CartState(status: CartStatus.ready, items: state.items));
+        }
+        final updated = CartState(status: CartStatus.ready, items: items);
+        await _repository.saveCart(updated.items);
+        if (!emit.isDone) emit(updated);
+      }
+    } catch (error, stackTrace) {
+      final failure = reportUnexpectedFailure(error, stackTrace);
+      if (emit.isDone) return;
+      emit(
+        CartState(
+          status: CartStatus.ready,
+          items: state.items,
+          failure: failure,
+        ),
+      );
       onCleared?.call(false);
       return;
     }
-    emit(updated);
-    onCleared?.call(true);
+    if (!emit.isDone) onCleared?.call(true);
   }
 
   Future<void> _restore(Emitter<CartState> emit) async {
-    List<CartItem> items = const [];
+    if (state.status == CartStatus.failure) emit(CartState());
     try {
-      items = await _repository.loadCart();
-    } catch (error) {
-      if (kDebugMode) debugPrint('Cart restore failed (${error.runtimeType}).');
+      final items = await _repository.loadCart();
+      if (!emit.isDone) emit(CartState(status: CartStatus.ready, items: items));
+    } catch (error, stackTrace) {
+      final failure = reportUnexpectedFailure(error, stackTrace);
+      if (!emit.isDone) {
+        emit(CartState(status: CartStatus.failure, failure: failure));
+      }
     }
-    emit(CartState(status: CartStatus.ready, items: items));
   }
 
   List<CartItem>? _addItem(CartItemAdded event) {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/error/app_failure.dart';
 import '../../../../core/formatting/vnd_price.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -47,8 +46,6 @@ class ProductDetailPage extends StatelessWidget {
               ProductDetailSuccess(:final product) => _ProductBody(
                 product: product,
               ),
-              ProductDetailFailure(failure: ServerFailure(statusCode: 404)) =>
-                const ErrorView(message: 'Product not found'),
               ProductDetailFailure(:final failure) => ErrorView.fromFailure(
                 failure,
                 onRetry: context.read<ProductDetailCubit>().retry,

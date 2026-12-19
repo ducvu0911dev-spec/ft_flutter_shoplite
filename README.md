@@ -1129,11 +1129,13 @@ treated as a miss.
 | HTTP 4xx or parse failure | Show the error even if a saved response exists. |
 
 The list and grid pin **Offline – showing saved data** above stale results.
-Pull-to-refresh and the banner's **Retry** force an HTTP attempt. An offline
-refresh keeps the displayed products and their pagination position. A fresh
-first page replaces the results and clears the banner. Restarting within the
-TTL uses saved data immediately with no banner. Restart after expiry to
-demonstrate offline fallback, or pull to refresh after opening the app offline.
+Pull-to-refresh and the banner's **Retry** force an HTTP attempt. A failed
+refresh keeps the displayed products and their pagination position. When
+there's no cached fallback, the failure appears in a SnackBar. A failed next
+page shows its error in the footer. A fresh first page replaces the results and
+clears the banner. Restarting within the TTL uses saved data immediately with no
+banner. Restart after expiry to demonstrate offline fallback, or pull to
+refresh after opening the app offline.
 
 ```sh
 flutter test test/features/products
@@ -1151,8 +1153,9 @@ summary shares the cart's integer-hundredths calculation. Payment is cash on
 delivery. An empty cart offers **Browse products**.
 
 **Place order** shows a loading indicator while the request is pending.
-`CheckoutBloc` drops overlapping submissions. An API failure shows a
-SnackBar and keeps the cart and shipping form available for retry.
+`CheckoutBloc` drops overlapping submissions. An API failure shows a message
+above the order button and preserves the cart and shipping form. Network,
+timeout, and service failures offer **Retry** from the same screen.
 After success, a checkout listener waits for the cart clear to be saved
 before opening `/order-success`. If saving fails, **Retry clearing cart**
 retries the local write. The confirmation shows the order ID, item count,
@@ -1180,6 +1183,26 @@ flutter test test/features/checkout
 ```
 
 ### Error simulation (SHOP-18)
+
+ShopLite keeps user-facing failure messages in `AppFailure`. Unexpected
+Bloc and Cubit errors end loading, report a debug stack trace, and use the
+generic message. A failed local cart or favorites restore shows an error
+screen. A failed cart or favorites edit keeps the previous items, and a
+failed theme save restores the previous selection.
+
+| Failure | Message | Retry |
+| --- | --- | --- |
+| `NetworkFailure` | Unable to connect. Check your internet connection. | Yes |
+| `TimeoutFailure` | The request took too long. Please try again. | Yes |
+| `ServerFailure` for 5xx | The service is temporarily unavailable. Please try again later. | Yes |
+| Other `ServerFailure` | The request could not be completed. | No |
+| `InvalidCredentialsFailure` | The email or password is incorrect. | No |
+| `ProductNotFoundFailure` | Product not found | No |
+| `ParseFailure` | The service returned data we could not read. | No |
+| `UnknownFailure` | Something went wrong. Please try again later. | No |
+| `InvalidProductLinkFailure` | This product link is invalid. | No |
+| `PageNotFoundFailure` | The page you requested could not be found. | No |
+| `CartClearFailure` | Order placed. The cart could not be cleared. | Yes, retry the local cart clear |
 
 In a debug run, sign in and open **Settings → Developer tools**. The
 **Network fault mode** applies to requests on the shared Dio client. It

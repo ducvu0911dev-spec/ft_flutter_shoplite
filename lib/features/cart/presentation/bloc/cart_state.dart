@@ -1,10 +1,11 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../../core/error/app_failure.dart';
 import '../../domain/entities/cart_item.dart';
 
 part 'cart_state.freezed.dart';
 
-enum CartStatus { loading, ready }
+enum CartStatus { loading, ready, failure }
 
 @Freezed(
   copyWith: false,
@@ -12,14 +13,20 @@ enum CartStatus { loading, ready }
   when: FreezedWhenOptions.none,
 )
 final class CartState with _$CartState {
-  CartState({this.status = CartStatus.loading, List<CartItem> items = const []})
-    : items = List<CartItem>.unmodifiable(items);
+  CartState({
+    this.status = CartStatus.loading,
+    List<CartItem> items = const [],
+    this.failure,
+  }) : items = List<CartItem>.unmodifiable(items);
 
   @override
   final CartStatus status;
 
   @override
   final List<CartItem> items;
+
+  @override
+  final AppFailure? failure;
 
   CartItem? itemForProduct(int productId) {
     for (final item in items) {

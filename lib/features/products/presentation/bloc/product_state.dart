@@ -38,5 +38,6 @@ abstract class ProductState with _$ProductState {
       canRefresh &&
       hasMore &&
       !isRefreshing &&
-      loadMoreStatus != LoadMoreStatus.loading;
+      loadMoreStatus != LoadMoreStatus.loading &&
+      loadMoreFailure?.isRecoverable != false;
 }
