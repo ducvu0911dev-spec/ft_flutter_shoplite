@@ -586,6 +586,7 @@ void main() {
       await tester.pumpAndSettle();
       final sportsChip = _chip(tester, 'Sports');
       final results = tester.element(_resultsList);
+      final retainedCard = tester.widget<ProductCard>(find.byType(ProductCard));
 
       await tester.enterText(_searchField, 'ball');
       await tester.pump();
@@ -595,6 +596,10 @@ void main() {
       expect(find.text(original.title), findsOneWidget);
       expect(_chip(tester, 'Sports'), same(sportsChip));
       expect(tester.element(_resultsList), same(results));
+      expect(
+        tester.widget<ProductCard>(find.byType(ProductCard)),
+        same(retainedCard),
+      );
 
       await tester.pump(const Duration(milliseconds: 400));
       expect(repository.requests.last, (

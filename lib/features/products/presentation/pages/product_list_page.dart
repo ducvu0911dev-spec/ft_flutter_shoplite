@@ -11,6 +11,7 @@ import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../core/widgets/offline_banner.dart';
 import '../../../cart/presentation/widgets/cart_badge_button.dart';
+import '../../domain/entities/product.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../bloc/product_bloc.dart';
 import '../bloc/product_event.dart';
@@ -261,7 +262,6 @@ class _ProductResults extends StatefulWidget {
 }
 
 class _ProductResultsState extends State<_ProductResults> {
-  static const _spacing = 12.0;
   static const _loadMoreThreshold = 300.0;
   late final ScrollController _scrollController;
 
@@ -333,9 +333,15 @@ class _ProductResultsState extends State<_ProductResults> {
                 ),
               ),
             if (showEmpty)
-              SliverFillRemaining(hasScrollBody: false, child: _emptyView())
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: _CatalogEmptyView(
+                  state: state,
+                  onClearFilters: widget.onClearFilters,
+                ),
+              )
             else ...[
-              if (state.products.isNotEmpty) _productSliver(mode),
+              if (state.products.isNotEmpty) const _ProductSliver(),
               if (state.canRefresh)
                 SliverToBoxAdapter(
                   child: _PaginationFooter(
@@ -351,9 +357,16 @@ class _ProductResultsState extends State<_ProductResults> {
       ),
     );
   }
+}
 
-  Widget _emptyView() {
-    final state = widget.state;
+class _CatalogEmptyView extends StatelessWidget {
+  const _CatalogEmptyView({required this.state, this.onClearFilters});
+
+  final ProductState state;
+  final VoidCallback? onClearFilters;
+
+  @override
+  Widget build(BuildContext context) {
     return EmptyView(
       icon: Icons.shopping_bag_outlined,
       message: switch (state) {
@@ -364,13 +377,23 @@ class _ProductResultsState extends State<_ProductResults> {
         _ => 'No products available.',
       },
       action: state.query.isNotEmpty || state.selectedCategory != null
-          ? AppButton(label: 'Clear filters', onPressed: widget.onClearFilters)
+          ? AppButton(label: 'Clear filters', onPressed: onClearFilters)
           : null,
     );
   }
+}
 
-  Widget _productSliver(ViewMode mode) {
-    final products = widget.state.products;
+class _ProductSliver extends StatelessWidget {
+  const _ProductSliver();
+
+  static const _spacing = 12.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final products = context.select<ProductBloc, List<Product>>(
+      (bloc) => bloc.state.products,
+    );
+    final mode = context.watch<ViewModeCubit>().state;
     return SliverPadding(
       padding: mode == ViewMode.list
           ? const EdgeInsets.fromLTRB(16, 16, 16, 4)
