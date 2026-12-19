@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/error/app_failure.dart';
 import '../../../../core/formatting/vnd_price.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_view.dart';
+import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../cart/presentation/bloc/cart_bloc.dart';
@@ -36,6 +38,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final _addressFocus = FocusNode();
   final _cityFocus = FocusNode();
   bool _clearingCart = false;
+  CartClearFailure? _cartClearFailure;
 
   @override
   void initState() {
@@ -95,7 +98,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
       return;
     }
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    setState(() => _clearingCart = true);
+    setState(() {
+      _clearingCart = true;
+      _cartClearFailure = null;
+    });
     context.read<CartBloc>().add(
       CartCleared(
         onComplete: (cleared) {
@@ -106,17 +112,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
             context.go(AppRoutes.orderSuccess);
             return;
           }
-          setState(() => _clearingCart = false);
-          _showMessage('Order placed. The cart could not be cleared.');
+          setState(() {
+            _clearingCart = false;
+            _cartClearFailure = const CartClearFailure();
+          });
         },
       ),
     );
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -125,8 +127,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
       listener: (context, state) {
         if (state.status == CheckoutStatus.success) {
           _clearCartAndFinish();
-        } else if (state.failure case final failure?) {
-          _showMessage(failure.message);
         }
       },
       child: BlocBuilder<CheckoutBloc, CheckoutState>(
@@ -134,6 +134,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           final submitting = state.status == CheckoutStatus.submitting;
           final placed = state.status == CheckoutStatus.success;
           final busy = submitting || _clearingCart;
+          final failure = state.failure ?? _cartClearFailure;
           return PopScope(
             canPop: !busy,
             child: BlocBuilder<CartBloc, CartState>(
@@ -155,17 +156,35 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           heightFactor: 1,
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 608),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: AppButton(
-                                label: placed && !busy
-                                    ? 'Retry clearing cart'
-                                    : 'Place order',
-                                onPressed: placed
-                                    ? _clearCartAndFinish
-                                    : _submit,
-                                isLoading: busy,
-                              ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (failure != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: Semantics(
+                                      liveRegion: true,
+                                      child: Text(
+                                        failure.message,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ),
+                                AppButton(
+                                  label: switch (failure) {
+                                    CartClearFailure() => 'Retry clearing cart',
+                                    AppFailure(isRecoverable: true) => 'Retry',
+                                    _ => 'Place order',
+                                  },
+                                  onPressed: failure?.isRecoverable == false
+                                      ? null
+                                      : placed
+                                      ? _clearCartAndFinish
+                                      : _submit,
+                                  isLoading: busy,
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -185,6 +204,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }) {
     if (cart.status == CartStatus.loading) {
       return const LoadingView(message: 'Loading cart…');
+    }
+    if (cart.status == CartStatus.failure) {
+      return ErrorView.fromFailure(
+        cart.failure!,
+        onRetry: () => context.read<CartBloc>().add(const CartStarted()),
+      );
     }
     if (cart.items.isEmpty && !busy) {
       return EmptyView(

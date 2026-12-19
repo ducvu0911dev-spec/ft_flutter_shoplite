@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:shoplite/features/settings/presentation/cubit/settings_cubit.dart';
 
@@ -26,10 +27,10 @@ void main() {
     addTearDown(cubit.close);
 
     final dark = cubit.setThemeMode(AppThemeMode.dark);
-    expect(cubit.state, AppThemeMode.dark);
+    expect(cubit.state.mode, AppThemeMode.dark);
     await firstStarted.future;
     final light = cubit.setThemeMode(AppThemeMode.light);
-    expect(cubit.state, AppThemeMode.light);
+    expect(cubit.state.mode, AppThemeMode.light);
     expect(saves, [AppThemeMode.dark]);
 
     firstSave.complete();
@@ -57,11 +58,15 @@ void main() {
     final light = cubit.setThemeMode(AppThemeMode.light);
     await dark;
     await newerStarted.future;
-    expect(cubit.state, AppThemeMode.light);
+    expect(cubit.state.mode, AppThemeMode.light);
+    expect(cubit.state.failure, isNull);
 
     newerSave.completeError(StateError('Save failed'));
     await light;
-    expect(cubit.state, AppThemeMode.system);
+    expect(cubit.state, (
+      mode: AppThemeMode.system,
+      failure: const UnknownFailure(),
+    ));
     expect(repository.loadThemeMode(), AppThemeMode.system);
   });
 }

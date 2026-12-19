@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../../../core/error/app_error_reporter.dart';
 import '../../../../core/error/app_failure.dart';
 import '../models/login_response_dto.dart';
 
@@ -67,9 +68,8 @@ class AuthLocalDataSource {
       throw const ParseFailure();
     } on TypeError {
       throw const ParseFailure();
-    } catch (_) {
-      // Platform storage errors must not leak through the domain boundary.
-      throw const UnknownFailure();
+    } catch (error, stackTrace) {
+      throw reportUnexpectedFailure(error, stackTrace);
     }
   }
 }

@@ -17,6 +17,10 @@ void main() {
       const ParseFailure(): false,
       const UnknownFailure(): false,
       const InvalidCredentialsFailure(): false,
+      const ProductNotFoundFailure(): false,
+      const InvalidProductLinkFailure(): false,
+      const PageNotFoundFailure(): false,
+      const CartClearFailure(): true,
     };
     for (final entry in cases.entries) {
       expect(entry.key.isRecoverable, entry.value);

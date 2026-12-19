@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 
-import '../../../../core/error/app_failure.dart';
+import '../../../../core/error/app_error_reporter.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -33,13 +33,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           failure: null,
         ),
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      final failure = reportUnexpectedFailure(error, stackTrace);
       if (emit.isDone || state.status != AuthStatus.unknown) return;
       emit(
         state.copyWith(
           status: AuthStatus.failure,
           user: null,
-          failure: _appFailure(error),
+          failure: failure,
         ),
       );
     }
@@ -67,13 +68,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           failure: null,
         ),
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      final failure = reportUnexpectedFailure(error, stackTrace);
       if (emit.isDone) return;
       emit(
         state.copyWith(
           status: AuthStatus.failure,
           user: null,
-          failure: _appFailure(error),
+          failure: failure,
         ),
       );
     }
@@ -95,7 +97,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           failure: null,
         ),
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      final failure = reportUnexpectedFailure(error, stackTrace);
       if (emit.isDone) return;
       // A failed clear must not claim that an existing session was removed.
       emit(
@@ -103,14 +106,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           status: state.user == null
               ? AuthStatus.failure
               : AuthStatus.authenticated,
-          failure: _appFailure(error),
+          failure: failure,
         ),
       );
     }
   }
-
-  // Repository failures are already mapped. Unexpected implementation errors
-  // still produce a safe state, without exposing or logging their details.
-  AppFailure _appFailure(Object error) =>
-      error is AppFailure ? error : const UnknownFailure();
 }

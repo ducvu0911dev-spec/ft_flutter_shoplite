@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
 class OfflineBanner extends StatelessWidget {
-  const OfflineBanner({super.key, required this.onRetry});
+  const OfflineBanner({
+    super.key,
+    required this.onRetry,
+    this.showRetry = true,
+  });
 
   final VoidCallback? onRetry;
+  final bool showRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -28,14 +33,16 @@ class OfflineBanner extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            TextButton(
-              onPressed: onRetry,
-              style: TextButton.styleFrom(
-                foregroundColor: colors.onSecondaryContainer,
+            if (showRetry) ...[
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: onRetry,
+                style: TextButton.styleFrom(
+                  foregroundColor: colors.onSecondaryContainer,
+                ),
+                child: const Text('Retry'),
               ),
-              child: const Text('Retry'),
-            ),
+            ],
           ],
         ),
       ),

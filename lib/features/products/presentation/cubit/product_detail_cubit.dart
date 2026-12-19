@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/error/app_error_reporter.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/repositories/product_repository.dart';
@@ -38,16 +39,24 @@ final class ProductDetailCubit extends Cubit<ProductDetailState> {
   final int _id;
 
   Future<void> retry() async {
-    if (isClosed || state is! ProductDetailFailure) return;
-    emit(const ProductDetailLoading());
-    await _load();
+    if (isClosed) return;
+    if (state case ProductDetailFailure(
+      :final failure,
+    ) when failure.isRecoverable) {
+      emit(const ProductDetailLoading());
+      await _load();
+    }
   }
 
   Future<void> _load() async {
     try {
       final product = await _repository.getProductById(_id);
       if (!isClosed) emit(ProductDetailSuccess(product));
-    } on AppFailure catch (failure) {
+    } catch (error, stackTrace) {
+      final failure = switch (error) {
+        ServerFailure(statusCode: 404) => const ProductNotFoundFailure(),
+        _ => reportUnexpectedFailure(error, stackTrace),
+      };
       if (!isClosed) emit(ProductDetailFailure(failure));
     }
   }

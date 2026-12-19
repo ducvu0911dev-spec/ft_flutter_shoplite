@@ -403,7 +403,10 @@ void main() {
     _router(tester).go('/product/abc');
     await tester.pumpAndSettle();
     expect(find.byType(ErrorView), findsOneWidget);
-    expect(find.text('Invalid product ID'), findsOneWidget);
+    expect(
+      find.text(const InvalidProductLinkFailure().message),
+      findsOneWidget,
+    );
     expect(products.detailRequests, isEmpty);
   });
 
@@ -621,6 +624,36 @@ void main() {
     expect(_router(tester).state.uri.path, AppRoutes.favorites);
     expect(find.text('You have no favorites yet.'), findsOneWidget);
   });
+
+  testWidgets(
+    'cart and favorites show restore errors instead of empty states',
+    (tester) async {
+      final cart = FakeCartRepository()
+        ..onLoad = () async => throw const NetworkFailure();
+      final favorites = FakeFavoritesRepository()
+        ..onLoad = () async => throw const UnknownFailure();
+      await _showApp(
+        tester,
+        FakeAuthRepository(user: authTestUser),
+        location: AppRoutes.cart,
+        cart: cart,
+        favorites: favorites,
+      );
+      expect(find.text(const NetworkFailure().message), findsOneWidget);
+      expect(find.text('Your cart is empty.'), findsNothing);
+      cart.onLoad = null;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Your cart is empty.'), findsOneWidget);
+
+      _router(tester).go(AppRoutes.favorites);
+      await tester.pumpAndSettle();
+      expect(find.text(const UnknownFailure().message), findsOneWidget);
+      expect(find.text('You have no favorites yet.'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.byType(LoadingView), findsNothing);
+    },
+  );
 
   testWidgets('favorites show restored products offline and can be emptied', (
     tester,

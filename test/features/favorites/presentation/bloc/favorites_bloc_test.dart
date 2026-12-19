@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:shoplite/features/favorites/presentation/bloc/favorites_event.dart';
 import 'package:shoplite/features/favorites/presentation/bloc/favorites_state.dart';
@@ -70,7 +71,8 @@ void main() {
     bloc.add(FavoriteToggled(product));
     final [selected, rolledBack] = await changes;
     expect(selected.items, [product]);
-    expect(rolledBack, same(previous));
+    expect(rolledBack.items, previous.items);
+    expect(rolledBack.failure, const UnknownFailure());
     expect(await repository.loadFavorites(), isEmpty);
 
     final saved = Completer<void>();
@@ -79,5 +81,18 @@ void main() {
     bloc.add(FavoriteToggled(product));
     expect((await retried).items, [product]);
     await saved.future;
+  });
+
+  test('a failed restore is distinct from an empty favorites list', () async {
+    final repository = FakeFavoritesRepository()
+      ..onLoad = () async => throw StateError('storage unavailable');
+    final bloc = FavoritesBloc(repository: repository);
+    addTearDown(bloc.close);
+    final failure = bloc.stream.first;
+    bloc.add(const FavoritesStarted());
+
+    final failed = await failure;
+    expect(failed.status, FavoritesStatus.failure);
+    expect(failed.failure, const UnknownFailure());
   });
 }

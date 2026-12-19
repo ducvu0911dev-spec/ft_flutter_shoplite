@@ -57,6 +57,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _submit() {
+    if (!mounted) return;
     final bloc = context.read<AuthBloc>();
     if (bloc.state.status == AuthStatus.authenticating ||
         bloc.state.status == AuthStatus.authenticated) {
@@ -80,9 +81,17 @@ class _LoginPageState extends State<LoginPage> {
           current.status == AuthStatus.failure &&
           current.failure != null,
       listener: (context, state) {
+        final failure = state.failure!;
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(state.failure!.message)));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(failure.message),
+              action: failure.isRecoverable
+                  ? SnackBarAction(label: 'Retry', onPressed: _submit)
+                  : null,
+            ),
+          );
       },
       child: Scaffold(
         appBar: AppBar(

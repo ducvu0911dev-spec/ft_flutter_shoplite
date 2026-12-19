@@ -1,9 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shoplite/core/error/app_error_handlers.dart';
+import 'package:shoplite/core/error/app_failure.dart';
+import 'package:shoplite/core/network/dio_client.dart';
+import 'package:shoplite/core/network/fault_injection_interceptor.dart';
 import 'package:shoplite/core/widgets/empty_view.dart';
 import 'package:shoplite/core/widgets/splash_page.dart';
 import 'package:shoplite/features/auth/domain/entities/auth_user.dart';
@@ -12,6 +17,7 @@ import 'package:shoplite/features/products/presentation/pages/product_list_page.
 import 'package:shoplite/features/settings/data/datasources/settings_storage.dart';
 import 'package:shoplite/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:shoplite/features/settings/presentation/pages/settings_page.dart';
+import 'package:shoplite/features/settings/presentation/widgets/settings_debug_tools.dart';
 import 'package:shoplite/main.dart';
 
 import 'support/fake_auth_repository.dart';
@@ -22,6 +28,66 @@ import 'support/fake_product_repository.dart';
 import 'support/fake_settings_repository.dart';
 
 void main() {
+  testWidgets(
+    'debug Settings controls share Dio mode and report widget errors',
+    (tester) async {
+      final networkClient = DioClient(tokenProvider: () => null);
+      addTearDown(() => networkClient.dio.close(force: true));
+      final faults = networkClient.faultInjection!;
+      await tester.pumpWidget(
+        ShopLiteApp(
+          authRepository: FakeAuthRepository(user: authTestUser),
+          productRepository: FakeProductRepository(),
+          cartRepository: FakeCartRepository(),
+          orderRepository: FakeOrderRepository(),
+          favoritesRepository: FakeFavoritesRepository(),
+          settingsRepository: FakeSettingsRepository(),
+          initialThemeMode: AppThemeMode.system,
+          settingsDebugTools: SettingsDebugTools(faultInjection: faults),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Open settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('none'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('http500').last);
+      await tester.pumpAndSettle();
+      expect(faults.mode, FaultInjectionMode.http500);
+
+      final logs = <String>[];
+      final debugPrintBefore = debugPrint;
+      final flutterHookBefore = FlutterError.onError;
+      final dispatcher = PlatformDispatcher.instance;
+      final platformHookBefore = dispatcher.onError;
+      final errorWidgetBefore = ErrorWidget.builder;
+      try {
+        debugPrint = (message, {wrapWidth}) => logs.add(message!);
+        installAppErrorHandlers();
+        await tester.tap(find.text('Throw sync error'));
+        await tester.pumpAndSettle();
+        expect(find.text(const UnknownFailure().message), findsOneWidget);
+        expect(find.text('Debug sync build error'), findsNothing);
+        expect(logs.single, contains('_SyncErrorProbeState.build'));
+
+        logs.clear();
+        final stack = StackTrace.current;
+        expect(
+          dispatcher.onError!(StateError('private detail'), stack),
+          isTrue,
+        );
+        expect(logs.single, contains(stack.toString()));
+        expect(logs.single, isNot(contains('private detail')));
+      } finally {
+        debugPrint = debugPrintBefore;
+        FlutterError.onError = flutterHookBefore;
+        dispatcher.onError = platformHookBefore;
+        ErrorWidget.builder = errorWidgetBefore;
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('product list follows the device light and dark theme', (
     tester,
   ) async {

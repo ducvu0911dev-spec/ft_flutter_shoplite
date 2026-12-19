@@ -189,7 +189,8 @@ void main() {
     firstOrder.completeError(const NetworkFailure());
     await tester.pumpAndSettle();
     expect(find.text(const NetworkFailure().message), findsOneWidget);
-    expect(tester.widget<AppButton>(_placeOrder()).isLoading, false);
+    final retry = find.widgetWithText(AppButton, 'Retry');
+    expect(tester.widget<AppButton>(retry).isLoading, false);
     expect(
       tester.widget<TextField>(_field('Full name')).controller!.text,
       ' Alex Nguyen ',
@@ -209,7 +210,7 @@ void main() {
     expect(cart.items, [_item]);
     expect(cart.saves, isEmpty);
 
-    await tester.tap(_placeOrder());
+    await tester.tap(retry);
     await tester.pump();
     expect(orders.requests, hasLength(2));
     final request = orders.requests.last;
@@ -258,6 +259,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your cart is empty.'), findsOneWidget);
   });
+
+  for (final failure in [
+    const TimeoutFailure(),
+    const ServerFailure(503),
+    const ParseFailure(),
+  ]) {
+    testWidgets('checkout shows safe recovery for ${failure.runtimeType}', (
+      tester,
+    ) async {
+      var attempts = 0;
+      final orders = FakeOrderRepository(
+        onPlaceOrder: (request) async {
+          if (++attempts == 1) throw failure;
+          return OrderConfirmation(
+            orderId: 812,
+            itemCount: request.itemCount,
+            totalInHundredths: request.totalInHundredths,
+            shippingName: request.shipping.fullName,
+          );
+        },
+      );
+      final cart = FakeCartRepository(items: [_item]);
+      await _mount(
+        tester,
+        location: AppRoutes.checkout,
+        orders: orders,
+        cart: cart,
+      );
+      await _fillShipping(tester);
+      await _showSubmit(tester);
+      await tester.tap(_placeOrder());
+      await tester.pumpAndSettle();
+
+      expect(find.text(failure.message), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(cart.items, [_item]);
+      expect(cart.saves, isEmpty);
+      final retry = find.widgetWithText(AppButton, 'Retry');
+      if (failure.isRecoverable) {
+        await tester.tap(retry);
+        await tester.pumpAndSettle();
+        expect(orders.requests, hasLength(2));
+        expect(find.byType(OrderSuccessPage), findsOneWidget);
+      } else {
+        expect(retry, findsNothing);
+        expect(tester.widget<AppButton>(_placeOrder()).onPressed, isNull);
+        expect(orders.requests, hasLength(1));
+      }
+    });
+  }
 
   testWidgets('a cart save failure can be retried without a second order', (
     tester,

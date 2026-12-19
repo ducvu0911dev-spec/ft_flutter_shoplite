@@ -6,8 +6,10 @@ import '../../../../core/formatting/vnd_price.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_view.dart';
+import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../bloc/cart_bloc.dart';
+import '../bloc/cart_event.dart';
 import '../bloc/cart_state.dart';
 import '../widgets/cart_item_tile.dart';
 
@@ -27,6 +29,13 @@ class CartPage extends StatelessWidget {
               builder: (context, state) {
                 if (state.status == CartStatus.loading) {
                   return const LoadingView(message: 'Loading cart…');
+                }
+                if (state.status == CartStatus.failure) {
+                  return ErrorView.fromFailure(
+                    state.failure!,
+                    onRetry: () =>
+                        context.read<CartBloc>().add(const CartStarted()),
+                  );
                 }
                 if (state.items.isEmpty) {
                   return EmptyView(

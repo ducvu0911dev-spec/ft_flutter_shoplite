@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 
+import '../../../../core/error/app_error_reporter.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_page.dart';
@@ -52,10 +53,11 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
           result.page,
         ).copyWith(categories: result.categories, hasLoadedCatalog: true),
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      final failure = reportUnexpectedFailure(error, stackTrace);
       if (emit.isDone) return;
 
-      _emitFailure(error, emit);
+      _emitFailure(failure, emit);
     }
   }
 
@@ -104,9 +106,10 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       if (emit.isDone) return;
 
       emit(_withFirstPage(page));
-    } catch (error) {
+    } catch (error, stackTrace) {
+      final failure = reportUnexpectedFailure(error, stackTrace);
       if (emit.isDone) return;
-      _emitFailure(error, emit);
+      _emitFailure(failure, emit);
     }
   }
 
@@ -128,7 +131,6 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       state.copyWith(
         loadMoreStatus: LoadMoreStatus.loading,
         loadMoreFailure: null,
-        refreshFailure: null,
       ),
     );
 
@@ -154,12 +156,13 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
           loadMoreStatus: LoadMoreStatus.idle,
         ),
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      final failure = reportUnexpectedFailure(error, stackTrace);
       if (!isCurrent()) return;
       emit(
         state.copyWith(
           loadMoreStatus: LoadMoreStatus.failure,
-          loadMoreFailure: _failureFor(error),
+          loadMoreFailure: failure,
         ),
       );
     } finally {
@@ -204,13 +207,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
               ? state.copyWith(isRefreshing: false, isStale: true)
               : _withFirstPage(page),
         );
-      } catch (error) {
+      } catch (error, stackTrace) {
+        final failure = reportUnexpectedFailure(error, stackTrace);
         if (emit.isDone || !identical(_pendingRefresh, request)) return;
-        final failure = _failureFor(error);
-        if (!failure.isRecoverable) {
-          _emitFailure(failure, emit);
-          return;
-        }
         emit(state.copyWith(isRefreshing: false, refreshFailure: failure));
       } finally {
         if (identical(_pendingRefresh, request)) _pendingRefresh = null;
@@ -268,17 +267,14 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   ProductStatus _resultStatus(List<Product> products) =>
       products.isEmpty ? ProductStatus.empty : ProductStatus.success;
 
-  void _emitFailure(Object error, Emitter<ProductState> emit) {
+  void _emitFailure(AppFailure failure, Emitter<ProductState> emit) {
     emit(
       state.copyWith(
         status: ProductStatus.failure,
-        failure: _failureFor(error),
+        failure: failure,
         isRefreshing: false,
         isStale: false,
       ),
     );
   }
-
-  AppFailure _failureFor(Object error) =>
-      error is AppFailure ? error : const UnknownFailure();
 }

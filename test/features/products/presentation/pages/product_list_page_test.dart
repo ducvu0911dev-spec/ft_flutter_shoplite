@@ -227,29 +227,33 @@ void main() {
   );
 
   for (final failure in [const ServerFailure(404), const ParseFailure()]) {
-    testWidgets('banner Retry shows ${failure.runtimeType} as an error', (
-      tester,
-    ) async {
-      var calls = 0;
-      final repository = FakeProductRepository(
-        onGetProducts: () async {
-          if (++calls == 1) return catalogPage([], isStale: true);
-          throw failure;
-        },
-      );
-      await _showPage(tester, repository);
-      await tester.pumpAndSettle();
-      expect(find.byType(EmptyView), findsOneWidget);
-      expect(_offlineRetry, findsOneWidget);
+    testWidgets(
+      'banner Retry preserves cached results on ${failure.runtimeType}',
+      (tester) async {
+        var calls = 0;
+        final repository = FakeProductRepository(
+          onGetProducts: () async {
+            if (++calls == 1) {
+              return catalogPage([catalogProduct()], isStale: true);
+            }
+            throw failure;
+          },
+        );
+        await _showPage(tester, repository);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey(1)), findsOneWidget);
+        expect(_offlineRetry, findsOneWidget);
 
-      await tester.tap(_offlineRetry);
-      await tester.pumpAndSettle();
-      expect(repository.forceRefreshFlags, [false, true]);
-      expect(find.byType(ErrorView), findsOneWidget);
-      expect(find.text(failure.message), findsOneWidget);
-      expect(find.byType(EmptyView), findsNothing);
-      expect(_offlineBanner, findsNothing);
-    });
+        await tester.tap(_offlineRetry);
+        await tester.pumpAndSettle();
+        expect(repository.forceRefreshFlags, [false, true]);
+        expect(find.byType(ErrorView), findsNothing);
+        expect(find.text(failure.message), findsOneWidget);
+        expect(find.byKey(const ValueKey(1)), findsOneWidget);
+        expect(_offlineBanner, findsOneWidget);
+        expect(_offlineRetry, findsNothing);
+      },
+    );
   }
 
   testWidgets('retry replaces an offline error with the product list', (
@@ -308,6 +312,28 @@ void main() {
     expect(find.text(const ParseFailure().message), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
   });
+
+  for (final failure in [const TimeoutFailure(), const ServerFailure(503)]) {
+    testWidgets('catalog Retry recovers from ${failure.runtimeType}', (
+      tester,
+    ) async {
+      var calls = 0;
+      final repository = FakeProductRepository(
+        onGetProducts: () async {
+          if (++calls == 1) throw failure;
+          return catalogPage([catalogProduct()]);
+        },
+      );
+      await _showPage(tester, repository);
+      await tester.pumpAndSettle();
+      expect(find.text(failure.message), findsOneWidget);
+      expect(find.byType(LoadingView), findsNothing);
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProductCard), findsOneWidget);
+      expect(repository.productCalls, 2);
+    });
+  }
 
   testWidgets('switches layouts without emitting product state or reloading', (
     tester,
@@ -930,7 +956,8 @@ void main() {
         findsOneWidget,
       );
 
-      await pullToRefresh();
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Retry'));
+      await tester.pump();
       expect(repository.productCalls, 5);
       successfulRefresh.complete(catalogPage([catalogProduct(id: 2)]));
       await tester.pumpAndSettle();
@@ -939,6 +966,31 @@ void main() {
       expect(find.byKey(const ValueKey(2)), findsOneWidget);
     },
   );
+
+  testWidgets('a pagination parse failure preserves results and hides Retry', (
+    tester,
+  ) async {
+    var calls = 0;
+    final repository = FakeProductRepository(
+      onGetProducts: () async {
+        if (++calls > 1) throw const ParseFailure();
+        return ProductPage(
+          items: [catalogProduct()],
+          total: 21,
+          skip: 0,
+          limit: 20,
+        );
+      },
+    );
+    await _showPage(tester, repository);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey(1)), findsOneWidget);
+    expect(find.text(const ParseFailure().message), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(repository.requests.map((request) => request.skip), [0, 20]);
+  });
 
   testWidgets('an empty catalog can be pulled to refresh', (tester) async {
     var firstLoad = true;

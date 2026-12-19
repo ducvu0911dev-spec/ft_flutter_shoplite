@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,9 +6,10 @@ import '../../domain/entities/app_theme_mode.dart';
 import '../cubit/settings_cubit.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.onLogout});
+  const SettingsPage({super.key, required this.onLogout, this.debugTools});
 
   final VoidCallback onLogout;
+  final Widget? debugTools;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +36,7 @@ class SettingsPage extends StatelessWidget {
                     label: const Text('Log out'),
                   ),
                 ),
+                if (kDebugMode && debugTools != null) debugTools!,
               ],
             ),
           ),
@@ -48,16 +51,27 @@ class _ThemeControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mode = context.watch<SettingsCubit>().state;
-    return SegmentedButton<AppThemeMode>(
-      segments: const [
-        ButtonSegment(value: AppThemeMode.system, label: Text('System')),
-        ButtonSegment(value: AppThemeMode.light, label: Text('Light')),
-        ButtonSegment(value: AppThemeMode.dark, label: Text('Dark')),
+    final cubit = context.watch<SettingsCubit>();
+    final (:mode, :failure) = cubit.state;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegmentedButton<AppThemeMode>(
+          segments: const [
+            ButtonSegment(value: AppThemeMode.system, label: Text('System')),
+            ButtonSegment(value: AppThemeMode.light, label: Text('Light')),
+            ButtonSegment(value: AppThemeMode.dark, label: Text('Dark')),
+          ],
+          selected: {mode},
+          onSelectionChanged: (selection) =>
+              cubit.setThemeMode(selection.single),
+        ),
+        if (failure != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Semantics(liveRegion: true, child: Text(failure.message)),
+          ),
       ],
-      selected: {mode},
-      onSelectionChanged: (selection) =>
-          context.read<SettingsCubit>().setThemeMode(selection.single),
     );
   }
 }

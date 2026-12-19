@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
+import '../error/app_error_reporter.dart';
 import '../error/app_failure.dart';
 
 /// Extend only from feature data-layer remote data sources.
@@ -22,8 +23,8 @@ abstract class BaseRemoteDataSource {
       throw const ParseFailure();
     } on TypeError {
       throw const ParseFailure();
-    } catch (_) {
-      throw const UnknownFailure();
+    } catch (error, stackTrace) {
+      throw reportUnexpectedFailure(error, stackTrace);
     }
   }
 
@@ -44,7 +45,8 @@ abstract class BaseRemoteDataSource {
       AppFailure failure => failure,
       FormatException() || TypeError() => const ParseFailure(),
       TimeoutException() => const TimeoutFailure(),
-      _ => const UnknownFailure(),
+      final cause? => reportUnexpectedFailure(cause, error.stackTrace),
+      null => const UnknownFailure(),
     },
     DioExceptionType.badCertificate ||
     DioExceptionType.cancel => const UnknownFailure(),

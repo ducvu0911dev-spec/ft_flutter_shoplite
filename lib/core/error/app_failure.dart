@@ -75,3 +75,43 @@ final class InvalidCredentialsFailure extends AppFailure {
   @override
   bool get isRecoverable => false;
 }
+
+final class ProductNotFoundFailure extends AppFailure {
+  const ProductNotFoundFailure();
+
+  @override
+  String get message => 'Product not found';
+
+  @override
+  bool get isRecoverable => false;
+}
+
+final class InvalidProductLinkFailure extends AppFailure {
+  const InvalidProductLinkFailure();
+
+  @override
+  String get message => 'This product link is invalid.';
+
+  @override
+  bool get isRecoverable => false;
+}
+
+final class PageNotFoundFailure extends AppFailure {
+  const PageNotFoundFailure();
+
+  @override
+  String get message => 'The page you requested could not be found.';
+
+  @override
+  bool get isRecoverable => false;
+}
+
+final class CartClearFailure extends AppFailure {
+  const CartClearFailure();
+
+  @override
+  String get message => 'Order placed. The cart could not be cleared.';
+
+  @override
+  bool get isRecoverable => true;
+}

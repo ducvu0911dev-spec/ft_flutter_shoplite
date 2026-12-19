@@ -1,0 +1,107 @@
+SHOP-18 verification
+2026-12-19 · Flutter 3.35.7 · Dart 3.9.2 · Android 16 emulator
+
+Automated checks
+
+Dart format checked all 41 Dart files changed against main. No changes needed.
+flutter analyze --no-pub: No issues found.
+flutter test --no-pub --concurrency=1 --reporter expanded: 304 passed, 8 opt-in skips.
+flutter build apk --debug --no-pub and flutter build apk --release --no-pub succeeded.
+
+Test log excerpts
+
+R identifies repository or network checks. B identifies Bloc or Cubit checks.
+W identifies widget or routed app checks. Directory prefixes were shortened.
+
+[R01] 00:28 +197: test/features/auth/auth_repository_test.dart: HTTP 400 maps only login 400 to invalid credentials
+[R02] 00:28 +200: test/features/auth/auth_repository_test.dart: HTTP 503 maps only login 400 to invalid credentials
+[R03] 00:12 +114: test/features/products/product_repository_test.dart: expired product and category entries restore catalog startup after reopening Hive
+[R04] 00:00 +13: test/core/network/network_test.dart: malformed HTTP JSON maps to ParseFailure
+[R05] 00:12 +110: test/features/products/product_repository_test.dart: detail preserves the 404 status and backend error code
+[R06] 00:34 +270: test/features/checkout/data/order_repository_test.dart: connectionError becomes a recoverable checkout failure
+[R07] 00:34 +271: test/features/checkout/data/order_repository_test.dart: receiveTimeout becomes a recoverable checkout failure
+[R08] 00:33 +269: test/features/checkout/data/order_repository_test.dart: HTTP 503 becomes a recoverable ServerFailure
+[B01] 00:24 +183: test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+[B02] 00:10 +80: test/features/settings/presentation/settings_cubit_test.dart: a failed save rolls back only when its selection is current
+[B03] 00:22 +178: test/features/products/presentation/bloc/product_bloc_test.dart: reports an unexpected error once and exits catalog loading
+[W01] 00:30 +223: test/features/auth/presentation/pages/login_page_test.dart: NetworkFailure shows a SnackBar and allows editing/retry
+[W02] 00:30 +224: test/features/auth/presentation/pages/login_page_test.dart: TimeoutFailure shows a SnackBar and allows editing/retry
+[W03] 00:30 +222: test/features/auth/presentation/pages/login_page_test.dart: InvalidCredentialsFailure shows a SnackBar and allows editing/retry
+[W04] 00:30 +225: test/features/auth/presentation/pages/login_page_test.dart: ServerFailure shows a SnackBar and allows editing/retry
+[W05] 00:16 +153: test/features/products/presentation/pages/product_list_page_test.dart: retry replaces an offline error with the product list
+[W06] 00:16 +150: test/features/products/presentation/pages/product_list_page_test.dart: cached filters and pages show the banner and an uncached page can retry
+[W07] 00:17 +155: test/features/products/presentation/pages/product_list_page_test.dart: catalog Retry recovers from TimeoutFailure
+[W08] 00:17 +156: test/features/products/presentation/pages/product_list_page_test.dart: catalog Retry recovers from ServerFailure
+[W09] 00:17 +154: test/features/products/presentation/pages/product_list_page_test.dart: non-recoverable failures hide retry
+[W10] 00:18 +163: test/features/products/presentation/pages/product_list_page_test.dart: empty results show the query and clear both filters with one load
+[W11] 00:19 +166: test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
+[W12] 00:19 +167: test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
+[W13] 00:20 +170: test/features/products/presentation/pages/product_list_page_test.dart: a pagination parse failure preserves results and hides Retry
+[W14] 00:20 +169: test/features/products/presentation/pages/product_list_page_test.dart: pull-to-refresh waits, reports failure, and replaces on success
+[W15] 00:16 +149: test/features/products/presentation/pages/product_list_page_test.dart: offline pull-to-refresh and Retry keep products until recovery
+[W16] 00:16 +152: test/features/products/presentation/pages/product_list_page_test.dart: banner Retry preserves cached results on ParseFailure
+[W17] 00:13 +137: test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
+[W18] 00:14 +138: test/features/products/presentation/pages/product_detail_page_test.dart: detail Retry recovers from TimeoutFailure
+[W19] 00:06 +55: test/core/router/app_router_test.dart: missing product shows a 404 message without retry
+[W20] 00:14 +139: test/features/products/presentation/pages/product_detail_page_test.dart: detail Retry recovers from ServerFailure
+[W21] 00:14 +140: test/features/products/presentation/pages/product_detail_page_test.dart: detail ParseFailure ends loading without Retry
+[W22] 00:36 +274: test/features/checkout/presentation/pages/checkout_flow_test.dart: retry preserves shipping, saves the clear, then shows success
+[W23] 00:36 +275: test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout shows safe recovery for TimeoutFailure
+[W24] 00:36 +276: test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout shows safe recovery for ServerFailure
+[W25] 00:37 +277: test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout shows safe recovery for ParseFailure
+[W26] 00:34 +272: test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+[W27] 00:37 +278: test/features/checkout/presentation/pages/checkout_flow_test.dart: a cart save failure can be retried without a second order
+[W28] 00:08 +66: test/core/router/app_router_test.dart: cart push pops to detail and Browse products goes to the list
+[W29] 00:07 +62: test/core/router/app_router_test.dart: favorites show restored products offline and can be emptied
+[W30] 00:07 +61: test/core/router/app_router_test.dart: cart and favorites show restore errors instead of empty states
+[W31] 00:05 +46: test/core/router/app_router_test.dart: restoration failure resolves splash and shows a safe SnackBar
+[W32] 00:42 +301: test/app_test.dart: debug Settings controls share Dio mode and report widget errors
+[W33] 00:30 +221: test/features/auth/presentation/pages/login_page_test.dart: double submit sends one request and shows a disabled loading button
+[W34] 00:04 +39: test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+[W35] 00:15 +148: test/features/products/presentation/pages/product_list_page_test.dart: empty results render the shared empty state
+[W36] 00:08 +65: test/core/router/app_router_test.dart: cart shows loading, then restored items and badge
+[W37] 00:44 +303: test/app_test.dart: saved theme is applied on the first frame and changes persist
+[W38] 00:03 +38: test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+[W39] 00:05 +47: test/core/router/app_router_test.dart: logout failure keeps settings open and surfaces its error
+00:45 +304 ~8: All tests passed!
+
+Android device excerpts
+
+D01 and D02 use the demo product link. The first scenario uses the debug
+offline interceptor. The second resets the mode to none and uses a local
+fixture that returns HTTP 503 once and HTTP 200 on the same request.
+
+[D01] 012.5s  Product details showed the connection message and Try again. The offline request never reached the fixture.
+I/flutter ( 4858): HTTP error connectionError status=null
+
+[D02] 024.0s  Product details showed the service-unavailable message and Try again
+028.4s  Try again loaded Desk lamp and enabled Add to cart
+Detail attempt 1: GET /api/v1/products/7001 -> HTTP 503
+Detail attempt 2: GET /api/v1/products/7001 -> HTTP 200
+
+[D03] 033.5s  Throw sync error rendered the friendly fallback. The Settings controls stayed visible.
+I/flutter ( 4858): #0      _SyncErrorProbeState.build (package:shoplite/features/settings/presentation/widgets/settings_debug_tools.dart:73:5)
+
+[D04] 039.8s  Throw async error left Settings visible. PID 4858 was unchanged across both probes.
+I/flutter ( 4858): #0      _SettingsDebugToolsState._throwAsyncError.<anonymous closure> (package:shoplite/features/settings/presentation/widgets/settings_debug_tools.dart:21:36)
+Logcat contained exactly two ShopLite error reports, one for each probe.
+
+[D05] Android release Settings labels: Back, Settings, Theme, System, Light, Dark, Log out
+lib/arm64-v8a/libapp.so contains the friendly fallback and omits all eight debug fault markers.
+lib/armeabi-v7a/libapp.so contains the friendly fallback and omits all eight debug fault markers.
+lib/x86_64/libapp.so contains the friendly fallback and omits all eight debug fault markers.
+
+Mentor clip
+
+docs/demos/shop-18-error-handling.mp4 is 32 seconds at 720 × 1600.
+Around 0:08, the offline message and Try again appear on Product details.
+Around 0:20, the service-unavailable message appears. Try again loads
+Desk lamp by 0:24. Around 0:28, Throw sync error shows the friendly fallback
+while Settings remains open. The async probe was checked after recording.
+
+PR handoff
+
+Suggested PR title — SHOP-18: Harden error handling across screens.
+Include the matrix, clip, and this log. Use the local fixture for the
+walkthrough. Checkout failure and cart preservation use deterministic tests
+against the existing provisional order contract.

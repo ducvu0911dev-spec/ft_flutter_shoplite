@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/features/cart/domain/entities/cart_item.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_event.dart';
@@ -167,14 +168,20 @@ void main() {
       await _start(bloc);
 
       final originalState = bloc.state;
-      final nextState = bloc.stream.first;
+      final failure = bloc.stream.firstWhere((state) => state.failure != null);
       bloc.add(const CartItemRemoved(1));
       await saveStarted.future;
       expect(bloc.state, same(originalState));
       expect(repository.items.single, same(original));
 
       firstSave.completeError(StateError('failed write'));
+      final failed = await failure;
+      expect(failed.failure, const UnknownFailure());
+      expect(failed.items, [original]);
       repository.onSave = null;
+      final nextState = bloc.stream.firstWhere(
+        (state) => state.totalQuantity == 1,
+      );
       bloc.add(const CartQuantityDecremented(1));
       expect((await nextState).totalQuantity, 1);
       expect(repository.saves, hasLength(2));
@@ -182,6 +189,25 @@ void main() {
       expect(repository.items.single.quantity, 1);
     },
   );
+
+  test('a failed restore protects the saved cart from edits', () async {
+    final original = CartItem.fromProduct(_product());
+    final repository = FakeCartRepository(items: [original])
+      ..onLoad = () async => throw const NetworkFailure();
+    final bloc = CartBloc(repository: repository);
+    addTearDown(bloc.close);
+    final failure = bloc.stream.firstWhere((state) => state.failure != null);
+    bloc.add(const CartStarted());
+    final failed = await failure;
+    expect(failed.status, CartStatus.failure);
+    expect(failed.failure, const NetworkFailure());
+
+    bloc.add(CartItemAdded(_product()));
+    repository.onLoad = null;
+    final restored = await _start(bloc);
+    expect(restored.items, [original]);
+    expect(repository.saves, isEmpty);
+  });
 }
 
 Future<List<CartState>> _runCart(List<CartEvent> events) async {

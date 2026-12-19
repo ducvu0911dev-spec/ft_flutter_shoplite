@@ -164,9 +164,26 @@ class _CatalogContent extends StatelessWidget {
       listenWhen: (previous, current) =>
           previous.isRefreshing && current.refreshFailure != null,
       listener: (context, state) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(state.refreshFailure!.message)));
+        final failure = state.refreshFailure!;
+        final bloc = context.read<ProductBloc>();
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(failure.message),
+              action: failure.isRecoverable && !state.isStale
+                  ? SnackBarAction(
+                      label: 'Retry',
+                      onPressed: () {
+                        if (!bloc.isClosed &&
+                            bloc.state.refreshFailure == failure) {
+                          bloc.add(const ProductsRefreshed());
+                        }
+                      },
+                    )
+                  : null,
+            ),
+          );
       },
       child: BlocBuilder<ProductBloc, ProductState>(
         builder: (context, state) => switch (state.status) {
@@ -307,6 +324,7 @@ class _ProductResultsState extends State<_ProductResults> {
             if (state.isStale)
               PinnedHeaderSliver(
                 child: OfflineBanner(
+                  showRetry: state.refreshFailure?.isRecoverable != false,
                   onRetry: state.canRefresh && !state.isRefreshing
                       ? () => context.read<ProductBloc>().add(
                           const ProductsRefreshed(),
@@ -418,10 +436,11 @@ class _PaginationFooter extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: Text(state.loadMoreFailure!.message)),
-            TextButton(
-              onPressed: state.canLoadMore ? onRetry : null,
-              child: const Text('Retry'),
-            ),
+            if (state.loadMoreFailure!.isRecoverable)
+              TextButton(
+                onPressed: state.canLoadMore ? onRetry : null,
+                child: const Text('Retry'),
+              ),
           ],
         ),
       ),

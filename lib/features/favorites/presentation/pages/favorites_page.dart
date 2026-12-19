@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_view.dart';
+import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../products/presentation/widgets/product_card.dart';
 import '../bloc/favorites_bloc.dart';
+import '../bloc/favorites_event.dart';
 import '../bloc/favorites_state.dart';
 
 class FavoritesPage extends StatelessWidget {
@@ -26,6 +28,14 @@ class FavoritesPage extends StatelessWidget {
               builder: (context, state) {
                 if (state.status == FavoritesStatus.loading) {
                   return const LoadingView(message: 'Loading favorites…');
+                }
+                if (state.status == FavoritesStatus.failure) {
+                  return ErrorView.fromFailure(
+                    state.failure!,
+                    onRetry: () => context.read<FavoritesBloc>().add(
+                      const FavoritesStarted(),
+                    ),
+                  );
                 }
                 if (state.items.isEmpty) {
                   return EmptyView(
