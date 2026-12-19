@@ -1218,7 +1218,9 @@ reported error type and stack trace. The build failure shows a friendly
 message in place of the failing widget. Release and profile builds omit the
 fault controls and interceptor.
 
-[SHOP-18 Phase 1 verification](docs/evidence/SHOP-18-phase-1-verification.txt)
+[SHOP-18 error handling matrix](docs/error-handling-matrix.md) ·
+[Android mentor clip](docs/demos/shop-18-error-handling.mp4) ·
+[Verification log](docs/evidence/SHOP-18-verification.txt)
 
 ### Showcase and verification
 
@@ -1282,9 +1284,9 @@ Git hosting settings; repository files alone do not enforce branch protection.
 ## AI usage log
 
 The local [docs/ai_usage_log.md](docs/ai_usage_log.md) records tasks, prompt
-summaries, changes accepted, and suggestions rejected. The design note,
-screenshots, and text evidence can be tracked. Other Markdown under
-`docs/`, including the AI usage log, is ignored by Git.
+summaries, changes accepted, and suggestions rejected. The design note, error
+handling matrix, screenshots, and text evidence can be tracked. Git ignores
+other Markdown under `docs/`, including the AI usage log.
 
 ## Known issues and limitations
 
