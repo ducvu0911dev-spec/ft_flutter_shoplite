@@ -1,0 +1,21 @@
+PASS list success shows catalog products and list/grid action
+PASS grid success preserves catalog and exposes return to list
+PASS favorite heart selects Desk lamp and Favorites shows it
+PASS favorite heart deselects and restores original catalog selection
+PASS category filter and debounced search return matching products
+PASS clearing search restores unfiltered results
+PASS cart quantity changes update item, line total, badge/summary and restore original total
+PASS stock cap disables first increment at 12 and preserves quantity on tap, restored to one
+PASS removing cart rows reaches empty state and Browse products action
+PASS restored the original five cart products and quantities through normal UI
+MANUAL GROUP 1 COMPLETE
+PASS delayed search settles into empty state with Clear filters
+PASS simulated HTTP 503 displays friendly error and Try again
+PASS Retry recovers from HTTP 503 into the real empty search response
+PASS clearing search returns to normal success state
+RESTORED normal USB backend mapping and cleared temporary proxy fault mode
+MANUAL GROUP 2 COMPLETE; loading screenshot requires visual review
+PASS loading screenshot visually reviewed, progress bar and retained products visible during delayed search
+PASS error, empty cart, empty search, grid, favorite and restored-cart screenshots visually reviewed
+PASS dark-theme settled scroll runs recorded 28/28/28 ProductCard builds
+RESTORED original System theme preference and verified it is selected

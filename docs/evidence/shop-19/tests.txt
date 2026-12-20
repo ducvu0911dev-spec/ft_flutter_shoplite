@@ -1,5 +1,5 @@
 00:00 +0: loading /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart
-00:00 +0: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: client uses central configuration and JSON headers
+00:00 +0: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/formatting/vnd_price_test.dart: formats whole đồng with periods between digit groups
 00:00 +1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: client uses central configuration and JSON headers
 00:00 +2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: guard returns the parsed result of a successful HTTP call
 HTTP request GET
@@ -77,26 +77,21 @@ ShopLite error: StateError
 #19     _Timer._handleMessage (dart:isolate-patch/timer_impl.dart:454:5)
 #20     _RawReceivePort._handleMessage (dart:isolate-patch/isolate_patch.dart:193:12)
 
-00:00 +20: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: logging enabled=true omits all sensitive request/response data
-00:00 +21: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: logging enabled=false omits all sensitive request/response data
+00:00 +20: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +21: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +22: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
 00:00 +22: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: guard preserves status/code without exposing backend messages
 HTTP request GET
 HTTP error badResponse status=422
-00:00 +23: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/network_test.dart: malformed error envelopes preserve HTTP failure without a code
-00:00 +24: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: light theme button supports enabled, disabled, and loading states
+00:00 +23: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +24: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
 00:00 +25: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
 00:00 +26: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
 00:00 +27: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
 00:00 +28: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
 00:00 +29: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
 00:00 +30: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:00 +31: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:00 +32: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:00 +33: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:00 +34: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:00 +35: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:00 +36: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:00 +36: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/settings/presentation/settings_cubit_test.dart: a failed save rolls back only when its selection is current
+00:00 +30: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/settings/presentation/settings_cubit_test.dart: a failed save rolls back only when its selection is current
 ShopLite error: StateError
 #0      main.<anonymous closure>.<anonymous closure> (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/settings/presentation/settings_cubit_test.dart:47:40)
 #1      FakeSettingsRepository.saveThemeMode (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/support/fake_settings_repository.dart:15:19)
@@ -106,8 +101,6 @@ ShopLite error: StateError
 #5      StackZoneSpecification._registerUnaryCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:127:24)
 #6      _rootRunUnary (dart:async/zone.dart:1538:47)
 #7      _CustomZone.runUnary (dart:async/zone.dart:1429:19)
-00:00 +37: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:00 +37: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/settings/presentation/settings_cubit_test.dart: a failed save rolls back only when its selection is current
 <asynchronous suspension>
 #8      main.<anonymous closure> (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/settings/presentation/settings_cubit_test.dart:59:5)
 <asynchronous suspension>
@@ -118,9 +111,14 @@ ShopLite error: StateError
 #11     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:282:9)
 <asynchronous suspension>
 
-00:00 +38: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:00 +39: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:00 +39: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/settings/presentation/settings_cubit_test.dart: a failed save rolls back only when its selection is current
+00:00 +31: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +32: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +33: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +34: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +35: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +36: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +37: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +37: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/settings/presentation/settings_cubit_test.dart: a failed save rolls back only when its selection is current
 ShopLite error: StateError
 dart:async/future_impl.dart 21:26                                   _interceptError
 dart:async/future_impl.dart 52:23                                   _interceptUserError
@@ -239,15 +237,17 @@ dart:async/stream_controller.dart 798:19                            _SyncStreamC
 dart:async/stream_controller.dart 663:7                             _StreamController._add
 dart:async/stream_controller.dart 618:5                             _StreamController.add
 dart:io-patch/socket_patch.dart 2331:31                             new _RawSocket.<fn>
-00:01 +40: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:01 +41: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:01 +42: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:01 +43: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:01 +44: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:01 +45: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:01 +46: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:01 +47: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
-00:01 +48: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: dark theme showcase renders all states without overflow at width 320.0
+00:00 +38: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +39: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +40: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unknown status shows splash until restoration completes
+00:00 +41: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: light theme showcase renders all states without overflow at width 320.0
+00:00 +42: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:00 +43: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:00 +44: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:00 +45: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:00 +46: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:00 +47: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
+00:01 +48: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
 00:01 +49: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
 00:01 +50: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
 00:01 +51: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
@@ -276,38 +276,39 @@ dart:io-patch/socket_patch.dart 2331:31                             new _RawSock
 00:01 +74: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
 00:01 +75: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
 00:01 +76: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
-00:01 +77: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
-00:01 +77: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: list translates skip to offset and preserves API prefix
+00:01 +77: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/widgets/shared_widgets_test.dart: dark theme showcase renders all states without overflow at width 1200.0
+00:01 +78: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
+00:01 +78: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: list translates skip to offset and preserves API prefix
 HTTP request GET
 HTTP response 200
-00:01 +78: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
-00:01 +78: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: detail decodes a single product object without a collection envelope
+00:01 +79: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
+00:01 +79: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: detail decodes a single product object without a collection envelope
 HTTP request GET
 HTTP response 200
-00:01 +79: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
-00:01 +79: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: detail preserves the 404 status and backend error code
+00:01 +80: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
+00:01 +80: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: detail preserves the 404 status and backend error code
 HTTP request GET
 HTTP error badResponse status=404
-00:01 +80: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
-00:01 +80: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: empty query/category share the default fresh cache entry
+00:01 +81: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
+00:01 +81: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: empty query/category share the default fresh cache entry
 HTTP request GET
 HTTP response 200
-00:01 +81: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
-00:01 +81: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: the TTL boundary is fresh and expiry replaces the raw response
+00:01 +82: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
+00:01 +82: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: the TTL boundary is fresh and expiry replaces the raw response
 HTTP request GET
 HTTP response 200
 HTTP request GET
 HTTP response 200
-00:01 +82: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
-00:01 +82: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: forced refresh tries the network and only fallback is stale
+00:01 +83: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
+00:01 +83: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: forced refresh tries the network and only fallback is stale
 HTTP request GET
 HTTP response 200
 HTTP request GET
 HTTP error connectionError status=null
 HTTP request GET
 HTTP response 200
-00:01 +83: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
-00:01 +83: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: expired product and category entries restore catalog startup after reopening Hive
+00:01 +84: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
+00:01 +84: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: expired product and category entries restore catalog startup after reopening Hive
 HTTP request GET
 HTTP request GET
 HTTP response 200
@@ -316,8 +317,8 @@ HTTP request GET
 HTTP request GET
 HTTP error connectionError status=null
 HTTP error connectionError status=null
-00:01 +84: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
-00:01 +84: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: search, category, pagination and limit identify distinct entries
+00:01 +85: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
+00:01 +85: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: search, category, pagination and limit identify distinct entries
 HTTP request GET
 HTTP response 200
 HTTP request GET
@@ -336,19 +337,19 @@ HTTP request GET
 HTTP error badResponse status=503
 HTTP request GET
 HTTP error badResponse status=503
-00:01 +85: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: successful login redirects home without a login back entry
-00:01 +85: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: a timeout can fall back but a 4xx or parse failure is rethrown
-HTTP request GET
-HTTP response 200
-HTTP request GET
-HTTP error receiveTimeout status=null
-HTTP request GET
+00:01 +86: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
 00:01 +86: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: a timeout can fall back but a 4xx or parse failure is rethrown
+HTTP request GET
+HTTP response 200
+00:01 +87: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: a timeout can fall back but a 4xx or parse failure is rethrown
+HTTP request GET
+HTTP error receiveTimeout status=null
+HTTP request GET
 HTTP error badResponse status=404
 HTTP request GET
 HTTP response 200
-00:01 +87: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +87: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: corrupt cache entries are deleted before the HTTP request
+00:01 +88: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unauthenticated navigation to protected paths always reaches login
+00:01 +88: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: corrupt cache entries are deleted before the HTTP request
 HTTP request GET
 HTTP response 200
 HTTP request GET
@@ -359,67 +360,67 @@ HTTP request GET
 HTTP response 200
 HTTP request GET
 HTTP response 200
-00:01 +88: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +88: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: search trims query and encodes literal reserved characters
+00:01 +89: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unauthenticated navigation to protected paths always reaches login
+00:01 +89: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: search trims query and encodes literal reserved characters
 HTTP request GET
 HTTP response 200
-00:01 +89: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +89: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: category trims slug and uses category endpoint without query
+00:01 +90: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unauthenticated navigation to protected paths always reaches login
+00:01 +90: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: category trims slug and uses category endpoint without query
+HTTP request GET
+00:01 +91: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unauthenticated navigation to protected paths always reaches login
+00:01 +91: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: category trims slug and uses category endpoint without query
+HTTP response 200
+00:01 +92: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unauthenticated navigation to protected paths always reaches login
+00:01 +93: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unauthenticated navigation to protected paths always reaches login
+00:01 +93: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: category path values cannot inject path or query segments
 HTTP request GET
 HTTP response 200
-00:01 +90: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +90: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: category path values cannot inject path or query segments
+00:01 +94: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unauthenticated navigation to protected paths always reaches login
+00:01 +95: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: unauthenticated navigation to protected paths always reaches login
+00:01 +95: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: search wins and local filtering preserves server page metadata
 HTTP request GET
 HTTP response 200
-00:01 +91: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +91: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: search wins and local filtering preserves server page metadata
+00:01 +96: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: search wins and local filtering preserves server page metadata
+00:01 +97: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /login goes home
+00:01 +97: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: local filtering can empty the final search page and pagination still ends
 HTTP request GET
 HTTP response 200
-00:01 +92: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +92: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: local filtering can empty the final search page and pagination still ends
+00:01 +98: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /login goes home
+00:01 +98: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: categories consume object array without pagination parameters
 HTTP request GET
 HTTP response 200
-00:01 +93: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +93: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: categories consume object array without pagination parameters
-HTTP request GET
-HTTP response 200
-00:01 +94: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +94: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: empty products and categories are successful results
-HTTP request GET
-HTTP response 200
-HTTP request GET
-HTTP response 200
-00:01 +95: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +95: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: malformed product responses never escape as raw exceptions
-HTTP request GET
-HTTP response 200
+00:01 +99: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /login goes home
+00:01 +99: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: empty products and categories are successful results
 HTTP request GET
 HTTP response 200
 HTTP request GET
 HTTP response 200
+00:01 +100: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /login goes home
+00:01 +100: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: malformed product responses never escape as raw exceptions
 HTTP request GET
 HTTP response 200
 HTTP request GET
 HTTP response 200
-00:01 +96: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +97: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +97: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: non-list, string categories and malformed objects are ParseFailure
 HTTP request GET
 HTTP response 200
 HTTP request GET
 HTTP response 200
-00:01 +98: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +98: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: non-list, string categories and malformed objects are ParseFailure
 HTTP request GET
 HTTP response 200
-00:01 +99: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +99: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: non-list, string categories and malformed objects are ParseFailure
+00:01 +101: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /login goes home
+00:01 +101: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: non-list, string categories and malformed objects are ParseFailure
 HTTP request GET
 HTTP response 200
 HTTP request GET
 HTTP response 200
-00:01 +100: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:01 +100: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: DioExceptionType.connectionError maps at every remote operation
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+00:01 +102: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /login goes home
+00:01 +102: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: DioExceptionType.connectionError maps at every remote operation
 HTTP request GET
 HTTP error connectionError status=null
 HTTP request GET
@@ -428,18 +429,19 @@ HTTP request GET
 HTTP error connectionError status=null
 HTTP request GET
 HTTP error connectionError status=null
-00:02 +101: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:02 +101: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: DioExceptionType.connectionTimeout maps at every remote operation
+00:01 +103: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /login goes home
+00:01 +103: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: DioExceptionType.connectionTimeout maps at every remote operation
 HTTP request GET
 HTTP error connectionTimeout status=null
 HTTP request GET
 HTTP error connectionTimeout status=null
 HTTP request GET
 HTTP error connectionTimeout status=null
+00:01 +104: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: DioExceptionType.connectionTimeout maps at every remote operation
 HTTP request GET
 HTTP error connectionTimeout status=null
-00:02 +102: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:02 +102: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: DioExceptionType.sendTimeout maps at every remote operation
+00:01 +105: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /splash goes home
+00:01 +105: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: DioExceptionType.sendTimeout maps at every remote operation
 HTTP request GET
 HTTP error sendTimeout status=null
 HTTP request GET
@@ -448,8 +450,8 @@ HTTP request GET
 HTTP error sendTimeout status=null
 HTTP request GET
 HTTP error sendTimeout status=null
-00:02 +103: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:02 +103: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: DioExceptionType.receiveTimeout maps at every remote operation
+00:01 +106: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /splash goes home
+00:01 +106: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: DioExceptionType.receiveTimeout maps at every remote operation
 HTTP request GET
 HTTP error receiveTimeout status=null
 HTTP request GET
@@ -458,38 +460,37 @@ HTTP request GET
 HTTP error receiveTimeout status=null
 HTTP request GET
 HTTP error receiveTimeout status=null
-00:02 +104: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:02 +104: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: 404 category preserves status and backend error code
+00:01 +107: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /splash goes home
+00:01 +107: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: 404 category preserves status and backend error code
 HTTP request GET
 HTTP error badResponse status=404
-00:02 +105: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:02 +105: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: invalid pagination retains backend validation failure
+00:01 +108: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /splash goes home
+00:01 +108: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: invalid pagination retains backend validation failure
 HTTP request GET
 HTTP error badResponse status=422
-00:02 +106: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:02 +106: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: composition root exposes repository and reuses its configured client
+00:01 +109: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /splash goes home
+00:01 +109: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/product_repository_test.dart: composition root exposes repository and reuses its configured client
 HTTP request GET
 HTTP response 200
-00:02 +107: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: logout from settings redirects login without a protected back entry
-00:02 +108: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
-00:02 +109: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
-00:02 +110: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
-00:02 +111: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
-00:02 +112: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
+00:01 +110: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: authenticated user opening /splash goes home
+00:01 +111: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: settings deep link survives authenticated startup
+00:01 +112: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
 00:02 +113: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
 00:02 +114: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
 00:02 +115: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
 00:02 +116: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
 00:02 +117: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
 00:02 +118: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
-00:02 +119: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: empty results render the shared empty state
-00:02 +120: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: empty results render the shared empty state
-00:02 +121: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/widgets/product_card_test.dart: both cards truncate long titles at 1.3× text scale
-00:02 +122: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/widgets/product_card_test.dart: both cards truncate long titles at 1.3× text scale
+00:02 +119: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
+00:02 +120: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: loading and offline error transition to success on retry
+00:02 +121: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: empty results render the shared empty state
+00:02 +122: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: empty results render the shared empty state
 00:02 +123: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/widgets/product_card_test.dart: both cards truncate long titles at 1.3× text scale
 00:02 +124: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/widgets/product_card_test.dart: both cards truncate long titles at 1.3× text scale
 00:02 +125: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/widgets/product_card_test.dart: both cards truncate long titles at 1.3× text scale
-00:03 +125: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: detail UnknownFailure ends loading without Retry
+00:02 +126: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/widgets/product_card_test.dart: both cards truncate long titles at 1.3× text scale
+00:02 +127: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: debounces three quick edits into one search and one success
+00:02 +127: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart: detail UnknownFailure ends loading without Retry
 ShopLite error: StateError
 #0      main.<anonymous closure>.<anonymous closure> (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_detail_page_test.dart:117:62)
 #1      FakeProductRepository.getProductById (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/support/fake_product_repository.dart:41:30)
@@ -1531,79 +1532,81 @@ ShopLite error: StateError
 #1035   StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
 <asynchronous suspension>
 
-00:03 +126: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: debounces three quick edits into one search and one success
-00:03 +127: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: debounces three quick edits into one search and one success
-00:03 +128: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: offline pull-to-refresh and Retry keep products until recovery
-00:03 +129: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: offline pull-to-refresh and Retry keep products until recovery
-00:03 +130: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: offline pull-to-refresh and Retry keep products until recovery
-00:03 +131: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: offline pull-to-refresh and Retry keep products until recovery
-00:03 +132: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: offline pull-to-refresh and Retry keep products until recovery
-00:03 +133: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: offline pull-to-refresh and Retry keep products until recovery
-00:03 +134: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
-00:03 +135: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
-00:03 +136: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
-00:03 +137: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
-00:03 +138: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
-00:03 +139: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
-00:03 +140: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
-00:03 +141: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
-00:03 +142: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:02 +128: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: debounces three quick edits into one search and one success
+00:02 +129: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: debounces three quick edits into one search and one success
+00:02 +130: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: debounces three quick edits into one search and one success
+00:02 +131: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: offline pull-to-refresh and Retry keep products until recovery
+00:02 +132: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: offline pull-to-refresh and Retry keep products until recovery
+00:02 +133: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: offline pull-to-refresh and Retry keep products until recovery
+00:02 +134: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: offline pull-to-refresh and Retry keep products until recovery
+00:02 +135: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:02 +136: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:02 +137: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:02 +138: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:02 +139: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:02 +140: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:02 +141: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:02 +142: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
 00:03 +143: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
 00:03 +144: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
-00:03 +145: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: nested product link works with go and system Back
-00:03 +146: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: nested product link works with go and system Back
-00:03 +147: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: nested product link works with go and system Back
-00:03 +148: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: nested product link works with go and system Back
-00:03 +149: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: nested product link works with go and system Back
-00:03 +150: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: nested product link works with go and system Back
-00:03 +151: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:03 +152: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:03 +153: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +153: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: login persists user/token, injects bearer, and logout removes both
+00:03 +145: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:03 +146: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:03 +147: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:03 +148: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:03 +149: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:03 +150: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:03 +151: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:03 +152: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:03 +153: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a newer search hides a superseded in-flight search result
+00:03 +153: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: login persists user/token, injects bearer, and logout removes both
 HTTP request POST
 HTTP response 200
 HTTP request GET
 HTTP response 200
+00:03 +154: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: catalog Retry recovers from TimeoutFailure
+00:03 +155: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: login persists user/token, injects bearer, and logout removes both
 HTTP request GET
 HTTP response 200
-00:04 +154: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +154: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 400 maps only login 400 to invalid credentials
+00:03 +156: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: missing product shows a 404 message without retry
+00:03 +156: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 400 maps only login 400 to invalid credentials
 HTTP request POST
 HTTP error badResponse status=400
-00:04 +155: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +155: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 401 maps only login 400 to invalid credentials
+00:03 +157: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: missing product shows a 404 message without retry
+00:03 +157: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 401 maps only login 400 to invalid credentials
 HTTP request POST
 HTTP error badResponse status=401
-00:04 +156: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +156: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 404 maps only login 400 to invalid credentials
+00:03 +158: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: missing product shows a 404 message without retry
+00:03 +158: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 404 maps only login 400 to invalid credentials
 HTTP request POST
 HTTP error badResponse status=404
-00:04 +157: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +158: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +158: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 503 maps only login 400 to invalid credentials
+00:03 +159: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: missing product shows a 404 message without retry
+00:03 +159: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: HTTP 503 maps only login 400 to invalid credentials
 HTTP request POST
 HTTP error badResponse status=503
-00:04 +159: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +159: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: connectionError remains an app failure
+00:03 +160: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: missing product shows a 404 message without retry
+00:03 +160: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: connectionError remains an app failure
 HTTP request POST
 HTTP error connectionError status=null
-00:04 +160: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +160: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: connectionTimeout remains an app failure
+00:03 +161: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: missing product shows a 404 message without retry
+00:03 +161: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: connectionTimeout remains an app failure
 HTTP request POST
 HTTP error connectionTimeout status=null
-00:04 +161: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +161: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: sendTimeout remains an app failure
+00:03 +162: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: catalog Retry recovers from ServerFailure
+00:03 +163: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: catalog Retry recovers from ServerFailure
+00:03 +163: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: sendTimeout remains an app failure
 HTTP request POST
 HTTP error sendTimeout status=null
-00:04 +162: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +162: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: receiveTimeout remains an app failure
+00:03 +164: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: catalog Retry recovers from ServerFailure
+00:03 +164: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: receiveTimeout remains an app failure
 HTTP request POST
 HTTP error receiveTimeout status=null
-00:04 +163: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +163: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: invalid login payloads map to ParseFailure without saving
+00:03 +165: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: catalog Retry recovers from ServerFailure
+00:03 +165: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: invalid login payloads map to ParseFailure without saving
 HTTP request POST
 HTTP error unknown status=null
 HTTP request POST
+00:03 +166: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
+00:03 +166: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: invalid login payloads map to ParseFailure without saving
 HTTP response 200
 HTTP request POST
 HTTP response 200
@@ -1614,15 +1617,13 @@ HTTP response 200
 HTTP request POST
 HTTP response 200
 HTTP request POST
-00:04 +164: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +164: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: invalid login payloads map to ParseFailure without saving
 HTTP response 200
-00:04 +165: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +165: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: failed login leaves a previously saved session intact
+00:03 +167: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
+00:03 +167: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: failed login leaves a previously saved session intact
 HTTP request POST
 HTTP error badResponse status=400
-00:04 +166: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +166: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: storage failures map to UnknownFailure for every repository operation
+00:03 +168: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
+00:03 +168: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: storage failures map to UnknownFailure for every repository operation
 ShopLite error: PlatformException
 #0      _UnavailableStorage.delete (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart:51:15)
 #1      AuthLocalDataSource.saveSession.<anonymous closure> (package:shoplite/features/auth/data/datasources/auth_local_data_source.dart:25:22)
@@ -1677,17 +1678,16 @@ ShopLite error: PlatformException
 #8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:282:9)
 <asynchronous suspension>
 
-00:04 +167: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +168: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +168: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: 400 without INVALID_CREDENTIALS remains a generic server failure
+00:03 +169: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
+00:03 +170: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
+00:03 +170: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: 400 without INVALID_CREDENTIALS remains a generic server failure
 HTTP request POST
 HTTP error badResponse status=400
 HTTP request POST
 HTTP error badResponse status=400
-00:04 +169: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +170: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +171: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +171: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: session data written before a storage failure is cleared
+00:03 +171: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
+00:03 +172: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
+00:03 +172: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/auth_repository_test.dart: session data written before a storage failure is cleared
 HTTP request POST
 HTTP response 200
 ShopLite error: PlatformException
@@ -1716,17 +1716,16 @@ ShopLite error: PlatformException
 #11     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:282:9)
 <asynchronous suspension>
 
-00:04 +172: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +173: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
-00:04 +174: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: cart quantity updates only the badge and caps its label
-00:04 +175: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: missing product shows a 404 message without retry
-00:04 +176: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +177: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +178: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +179: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +180: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +181: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +181: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart: unexpected restore exception becomes UnknownFailure
+00:03 +173: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
+00:03 +174: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
+00:03 +175: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: a category selection supersedes an in-flight search
+00:03 +176: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +177: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +178: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +179: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +180: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +181: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +181: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart: unexpected restore exception becomes UnknownFailure
 ShopLite error: StateError
 #0      main.<anonymous closure>.<anonymous closure> (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart:147:9)
 #1      _Repository.restoreSession (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart:31:23)
@@ -1777,12 +1776,12 @@ ShopLite error: StateError
 #46     _microtaskLoop (dart:async/schedule_microtask.dart:40:35)
 #47     _startMicrotaskLoop (dart:async/schedule_microtask.dart:49:5)
 
-00:04 +182: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +183: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +184: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +185: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +186: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +186: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart: unexpected login exception becomes UnknownFailure
+00:03 +182: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +183: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +184: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +185: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +186: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +186: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart: unexpected login exception becomes UnknownFailure
 ShopLite error: StateError
 #0      main.<anonymous closure>.<anonymous closure> (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart:194:9)
 #1      _Repository.login (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart:37:46)
@@ -1833,12 +1832,12 @@ ShopLite error: StateError
 #46     _microtaskLoop (dart:async/schedule_microtask.dart:40:35)
 #47     _startMicrotaskLoop (dart:async/schedule_microtask.dart:49:5)
 
-00:04 +187: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +188: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +189: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +190: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +191: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +191: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart: unexpected logout error without a user produces safe failure
+00:03 +187: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +188: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +189: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +190: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +191: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +191: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart: unexpected logout error without a user produces safe failure
 ShopLite error: StateError
 #0      main.<anonymous closure>.<anonymous closure> (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart:294:11)
 #1      _Repository.logout (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_test.dart:43:21)
@@ -1880,40 +1879,40 @@ ShopLite error: StateError
 #37     _CustomZone.run (dart:async/zone.dart:1422:19)
 #38     _CustomZone.runGuarded (dart:async/zone.dart:1321:7)
 #39     _CustomZone.bindCallbackGuarded.<anonymous closure> (dart:async/zone.dart:1362:23)
-00:04 +192: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +193: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +194: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +195: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +196: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +197: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:04 +198: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:05 +199: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:05 +200: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
-00:05 +201: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
-00:05 +202: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: combined search retains results until the filtered page arrives
-00:05 +203: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: whitespace-only email is invalid even with a password
-00:05 +204: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
-00:05 +205: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
-00:05 +206: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
-00:05 +207: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
-00:05 +208: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
-00:05 +209: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
-00:05 +210: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
-00:05 +211: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
-00:05 +212: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
-00:05 +213: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
-00:05 +214: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: invalid email formats show a field error without a request
-00:05 +215: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: invalid email formats show a field error without a request
-00:05 +216: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: invalid email formats show a field error without a request
-00:05 +217: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: empty results show the query and clear both filters with one load
-00:05 +218: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
-00:05 +219: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
-00:05 +220: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
-00:05 +221: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
-00:05 +222: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
-00:05 +223: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
-00:05 +224: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
-00:05 +224: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/favorites/presentation/bloc/favorites_bloc_test.dart: rolls back a failed save and accepts the next toggle
+00:03 +192: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +193: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +194: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +195: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +196: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:03 +197: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list push and app bar Back preserve the filtered second page
+00:04 +198: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: both layouts lazily build keyed products and fit scaled text
+00:04 +199: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:04 +200: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: empty fields show required errors and make no request
+00:04 +201: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +202: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +203: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +204: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +205: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +206: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +207: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +208: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +209: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +210: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +211: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +212: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: retry keeps both filters and a blank query keeps its category
+00:04 +213: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
+00:04 +214: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
+00:04 +215: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
+00:04 +216: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +217: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +218: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +219: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +220: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +221: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +222: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +223: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +224: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +224: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/favorites/presentation/bloc/favorites_bloc_test.dart: rolls back a failed save and accepts the next toggle
 ShopLite error: StateError
 #0      main.<anonymous closure>.<anonymous closure> (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/favorites/presentation/bloc/favorites_bloc_test.dart:62:31)
 #1      FakeFavoritesRepository.saveFavorites (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/support/fake_favorites_repository.dart:21:19)
@@ -1965,8 +1964,9 @@ ShopLite error: StateError
 #47     _microtaskLoop (dart:async/schedule_microtask.dart:40:35)
 #48     _startMicrotaskLoop (dart:async/schedule_microtask.dart:49:5)
 
-00:05 +225: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
-00:05 +225: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/favorites/presentation/bloc/favorites_bloc_test.dart: a failed restore is distinct from an empty favorites list
+00:04 +225: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +226: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +226: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/favorites/presentation/bloc/favorites_bloc_test.dart: a failed restore is distinct from an empty favorites list
 ShopLite error: StateError
 #0      main.<anonymous closure>.<anonymous closure> (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/favorites/presentation/bloc/favorites_bloc_test.dart:88:30)
 #1      FakeFavoritesRepository.loadFavorites (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/support/fake_favorites_repository.dart:16:20)
@@ -2018,74 +2018,73 @@ ShopLite error: StateError
 #47     _microtaskLoop (dart:async/schedule_microtask.dart:40:35)
 #48     _startMicrotaskLoop (dart:async/schedule_microtask.dart:49:5)
 
-00:05 +226: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
-00:05 +227: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: list, grid and detail hearts stay in sync and keep their route
-00:05 +228: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
-00:05 +229: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
-00:05 +230: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
-00:05 +231: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
-00:05 +232: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
+00:04 +227: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +228: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: clear filters cancels a pending debounce and reloads once
+00:04 +229: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: favorites show restored products offline and can be emptied
+00:04 +230: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: favorites show restored products offline and can be emptied
+00:04 +231: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: favorites show restored products offline and can be emptied
+00:04 +232: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
 00:05 +233: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
-00:06 +234: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
-00:06 +235: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
-00:06 +236: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: refresh retains items and replaces the first page on success
-00:06 +237: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: refresh retains items and replaces the first page on success
-00:06 +238: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: refresh retains items and replaces the first page on success
-00:06 +239: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: refresh retains items and replaces the first page on success
-00:06 +240: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: refresh retains items and replaces the first page on success
-00:06 +241: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +242: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +243: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +244: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +245: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +246: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +247: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +248: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +249: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +250: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +251: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +252: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +253: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +254: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
-00:06 +255: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: NetworkFailure shows a SnackBar and allows editing/retry
-00:06 +256: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: cart shows loading, then restored items and badge
-00:06 +257: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: a short landscape grid loads again after an empty page
-00:06 +258: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: TimeoutFailure shows a SnackBar and allows editing/retry
-00:06 +259: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: cart push pops to detail and Browse products goes to the list
-00:06 +260: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: pull-to-refresh waits, reports failure, and replaces on success
-00:06 +261: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: ServerFailure shows a SnackBar and allows editing/retry
-00:06 +262: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
-00:06 +263: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
-00:06 +264: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
-00:06 +265: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
-00:07 +266: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
-00:07 +267: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
-00:07 +268: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
-00:07 +269: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
-00:07 +270: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +271: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +272: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +273: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +274: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +275: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +276: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +277: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +278: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +279: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +280: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +281: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +282: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +283: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
-00:07 +284: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:07 +285: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:07 +286: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:07 +287: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:07 +288: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:07 +289: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:07 +290: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:07 +291: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:07 +292: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:07 +292: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/cart/presentation/bloc/cart_bloc_test.dart: a failed save keeps the previous cart and allows the next edit
+00:05 +234: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
+00:05 +235: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
+00:05 +236: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in list
+00:05 +237: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +238: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +239: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +240: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +241: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +242: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +243: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +244: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +245: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +246: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +247: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +248: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +249: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: combined filters can page through empty search results
+00:05 +250: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
+00:05 +251: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
+00:05 +252: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/pages/product_list_page_test.dart: paginates with a full-width footer and retries in grid
+00:05 +253: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: cart push pops to detail and Browse products goes to the list
+00:05 +254: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: NetworkFailure shows a SnackBar and allows editing/retry
+00:05 +255: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: refresh retains items and replaces the first page on success
+00:05 +256: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: refresh retains items and replaces the first page on success
+00:05 +257: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: refresh retains items and replaces the first page on success
+00:05 +258: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_test.dart: refresh retains items and replaces the first page on success
+00:05 +259: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
+00:05 +260: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
+00:05 +261: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
+00:05 +262: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
+00:05 +263: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/router/app_router_test.dart: the app shares a cart across routes and keeps it on logout
+00:05 +264: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: the same failure can be shown again on a new attempt
+00:05 +265: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/pages/login_page_test.dart: the same failure can be shown again on a new attempt
+00:05 +266: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +267: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +268: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +269: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +270: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +271: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +272: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +273: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +274: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +275: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +276: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +277: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +278: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +279: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +280: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +281: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout deep link is guarded and empty carts can browse
+00:06 +282: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/cart/data/cart_persistence_test.dart: each cart mutation persists through reopening storage
+00:06 +283: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:06 +284: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:06 +285: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:06 +286: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:06 +287: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:06 +288: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:06 +289: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:06 +290: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:06 +291: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:06 +292: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:06 +292: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/cart/presentation/bloc/cart_bloc_test.dart: a failed save keeps the previous cart and allows the next edit
 ShopLite error: StateError
 dart:async/future_impl.dart 21:26                                _interceptError
 dart:async/future_impl.dart 52:23                                _interceptUserError
@@ -2208,24 +2207,24 @@ dart:io-patch/socket_patch.dart 1655:14                          _NativeSocket.i
 dart:async/schedule_microtask.dart 40:35                         _microtaskLoop
 dart:async/schedule_microtask.dart 49:5                          _startMicrotaskLoop
 
-00:07 +293: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:06 +293: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
 00:07 +294: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:08 +294 ~1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:08 +294 ~2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:08 +294 ~3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:08 +294 ~4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:08 +294 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
-00:08 +295 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/cart/presentation/pages/cart_page_test.dart: updates quantities, stock controls, line totals and summary
-00:08 +295 ~6: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/cart/presentation/pages/cart_page_test.dart: updates quantities, stock controls, line totals and summary
-00:08 +295 ~7: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/cart/presentation/pages/cart_page_test.dart: updates quantities, stock controls, line totals and summary
-00:08 +295 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/cart/presentation/pages/cart_page_test.dart: updates quantities, stock controls, line totals and summary
-00:08 +296 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: debug Settings controls share Dio mode and report widget errors
-00:08 +297 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: debug Settings controls share Dio mode and report widget errors
-00:08 +298 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: debug Settings controls share Dio mode and report widget errors
-00:09 +299 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: debug Settings controls share Dio mode and report widget errors
-00:09 +300 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout shows safe recovery for ParseFailure
-00:09 +301 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: product list follows the device light and dark theme
-00:09 +301 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: a cart save failure can be retried without a second order
+00:07 +294 ~1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:07 +294 ~2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:07 +294 ~3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:07 +294 ~4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:07 +294 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: validates every field and advances focus with Next
+00:07 +295 ~5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/cart/presentation/pages/cart_page_test.dart: updates quantities, stock controls, line totals and summary
+00:07 +295 ~6: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/cart/presentation/pages/cart_page_test.dart: updates quantities, stock controls, line totals and summary
+00:07 +295 ~7: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/cart/presentation/pages/cart_page_test.dart: updates quantities, stock controls, line totals and summary
+00:07 +295 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/cart/presentation/pages/cart_page_test.dart: updates quantities, stock controls, line totals and summary
+00:07 +296 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: debug Settings controls share Dio mode and report widget errors
+00:07 +297 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: debug Settings controls share Dio mode and report widget errors
+00:07 +298 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: debug Settings controls share Dio mode and report widget errors
+00:08 +299 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: checkout shows safe recovery for ServerFailure
+00:08 +300 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: product list follows the device light and dark theme
+00:08 +301 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: product list follows the device light and dark theme
+00:08 +302 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: a cart save failure can be retried without a second order
 ShopLite error: StateError
 #0      main.<anonymous closure>.<anonymous closure> (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart:318:31)
 #1      FakeCartRepository.saveCart (file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/support/fake_cart_repository.dart:24:19)
@@ -2289,6 +2288,5 @@ ShopLite error: StateError
 #59     _microtaskLoop (dart:async/schedule_microtask.dart:40:35)
 #60     _startMicrotaskLoop (dart:async/schedule_microtask.dart:49:5)
 
-00:09 +302 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/checkout/presentation/pages/checkout_flow_test.dart: a cart save failure can be retried without a second order
-00:09 +303 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: saved theme is applied on the first frame and changes persist
-00:09 +304 ~8: All tests passed!
+00:08 +303 ~8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/app_test.dart: saved theme is applied on the first frame and changes persist
+00:08 +304 ~8: All tests passed!

@@ -2,13 +2,20 @@
 
 ## Device and measurement method
 
-Measurements were captured on 2026-12-19 using the same physical Samsung Galaxy
+Baseline, hotspot, and profile measurements were captured on 2026-12-19.
+Debug scroll remeasurement and manual regression checks were completed on
+2026-12-20 using the same physical Samsung Galaxy
 A52 (SM-A525F), Android 14 (API 34), in portrait at 1080 × 2400 pixels, density
-420 dpi, system text scale 1.0, system dark theme, and active refresh rate 90 Hz.
+420 dpi, system text scale 1.0, dark theme for the rebuild/frame captures, and
+active refresh rate 90 Hz.
 The frame budget is approximately 11.11 ms. The phone remained USB connected and
 charging. Flutter is 3.35.7 stable (`adc9010625`), Dart 3.9.2, DevTools 2.48.0,
 with Impeller Vulkan rendering. The host is a MacBook Pro Mac16,1 running macOS
 27.0 (26A428).
+
+The daytime Phase 3 screen checks used the System setting, which resolved to
+light. The final debug scroll remeasurement temporarily selected Dark in the
+app to match the baseline appearance, then restored the original System setting.
 
 The baseline source revision is `5ba40b834fc6ca5a06e5667711884dfb4c3f3c53`.
 All baseline actions and the baseline profile APK were captured before application
@@ -122,9 +129,27 @@ ADB process overhead makes the swipe start interval slightly longer than 800 ms.
 
 | Debug widget count | Before runs 1 / 2 / 3 | After |
 | --- | --- | --- |
-| ProductCard | 28 / 28 / 28 | Pending Phase 3 debug remeasurement |
-| ProductThumbnail | 28 / 28 / 28 | Pending Phase 3 debug remeasurement |
-| _ProductResults | 1 / 1 / 1 | Pending Phase 3 debug remeasurement |
+| ProductCard | 28 / 28 / 28 | 28 / 28 / 28 |
+| ProductThumbnail | 28 / 28 / 28 | 28 / 28 / 28 |
+| _ProductResults | 1 / 1 / 1 | 1 / 1 / 1 |
+
+The scroll action's rebuild counts stayed equal to baseline. The cart quantity
+and search debounce fixes improved their targeted actions. During this scroll,
+pagination changes the product list and therefore still rebuilds its sliver.
+The after captures also show one `_ProductSliver` build per run. The device's
+display mode and text scale and the backend's complete 24-product response were
+checked against the baseline before repeating the sequence.
+
+An additional capture started immediately after the warm-up reset recorded
+36 card builds, three results builds, and two sliver builds. It is retained as
+an unsettled-start result. The final comparison uses a one-second settling
+interval after the warm-up reset and between runs. The higher count remains
+available in the [raw capture](evidence/shop-19/scroll-debug-after-unsettled.txt)
+and [screenshot](screenshots/shop-19/scroll-debug-after-unsettled.png).
+
+![Debug scroll before](screenshots/shop-19/scroll-debug-before.png)
+
+![Debug scroll after](screenshots/shop-19/scroll-debug-after.png)
 
 | Profile metric | Before runs 1 / 2 / 3 | After |
 | --- | --- | --- |
@@ -159,13 +184,53 @@ Changed Dart files were formatted. `flutter analyze` reports no issues.
 opt-in tests skipped. Existing tests exercise list and grid layouts, search and
 category behavior, retained results, pagination, refresh, error retry, favorites,
 cart stock controls, removal, and loading, success, error, and empty states.
-Live device verification so far covers successful search and cart quantity
-changes. The broader manual screen regression check remains in Phase 3.
+The physical-device regression checks on 2026-12-20 passed for list/grid
+switching, category filtering, search and clear, favorite selection/removal,
+cart quantity changes, stock limits, removal, empty states, and error retry.
+The first cart item stopped at its stock cap of 12, with its increment control
+disabled. Removing all rows displayed the empty cart and Browse products action.
+The original five products were subsequently restored to quantity one each,
+with the original total of 3.855.000 ₫. The favorite selection was also restored.
+
+A temporary host-side proxy forwarded the real backend's GET responses. For a
+unique search it added a five-second delay, allowing the progress indicator and
+retained results to be captured. It then returned HTTP 503 for another unique
+search. The friendly error and Try again appeared. Removing the fault and
+retrying produced the backend's real empty response, and clearing search returned
+to the normal catalog. These are controlled fault-injection checks. The normal
+USB backend mapping was restored after capture. Initial LoadingView behavior
+and cart restore failures are additionally covered by the automated tests.
+
+The [manual check log](evidence/shop-19/manual-checks.txt) records the results.
+Representative captures show [grid success](screenshots/shop-19/manual-grid.png),
+[favorites](screenshots/shop-19/manual-favorites.png),
+[loading with retained products](screenshots/shop-19/manual-loading.png),
+[empty search](screenshots/shop-19/manual-search-empty.png),
+[HTTP 503](screenshots/shop-19/manual-error.png),
+[empty cart](screenshots/shop-19/manual-cart-empty.png), and
+[restored cart](screenshots/shop-19/manual-cart-restored.png).
+
 No dependencies or application rebuild logging were added. The touched files
 contain no widget-returning private helper methods or const-constructor hints.
 
-Phase 3 still includes debug scroll count remeasurement and the broader manual
-regression check. Phase 4 includes the PR, 10-minute walkthrough, mentor approval, and merge.
+## Acceptance review
+
+| Requirement | Verification |
+| --- | --- |
+| Device, versions, modes, and three baseline scenarios | Environment and S1–S3 tables |
+| Two hotspots with causes and course techniques | S1 row selectors and S2 const sliver selector |
+| Separate commits with measured before/after numbers | `aff5a6e` and `ca9f460` |
+| At least 50% fewer affected widget builds | Cart 80%, search 50%, three runs each |
+| DevTools before/after screenshots for each hotspot | S1 and S2 screenshots |
+| Same-device profile scroll comparison | S3 frame records and summary, no observed regression |
+| Behavior and loading/success/error/empty states | Physical-device checks and 304 passing tests |
+| Const hints, helper methods, formatting, analysis | Source audit, format check, clean analyzer |
+| Three concrete follow-up checks | Final section below |
+| README report link and AI usage log | Updated |
+
+Phase 3 technical verification is complete. Phase 4 still requires the PR,
+10-minute mentor walkthrough, review and approval, and merge to main. The mentor
+demonstration and delivery approval remain outstanding Definition of Done items.
 
 ## What I would check next
 
