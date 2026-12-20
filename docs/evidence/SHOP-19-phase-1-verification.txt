@@ -1,0 +1,75 @@
+SHOP-19 Phase 1 setup evidence — 2026-12-19
+
+Branch: feature/SHOP-19-profile-rebuilds
+Source baseline: 5ba40b834fc6ca5a06e5667711884dfb4c3f3c53
+Initial working tree: clean
+git switch main: passed
+git pull --ff-only: passed, 2b917e9 -> 5ba40b8
+Ticket branch created from updated main: passed
+
+flutter --version
+Flutter 3.35.7 stable
+Framework adc9010625
+Engine 6b24e1b529bc46df7ff397667502719a2a8b6b72
+Dart 3.9.2
+DevTools 2.48.0
+
+flutter devices
+macOS desktop, darwin-arm64, macOS 27.0 26A428
+Chrome web, Google Chrome 159.0.8154.112
+No wireless devices found.
+
+adb devices -l
+List of devices attached
+(empty)
+
+xcrun xctrace list devices
+Physical devices: development Mac only
+iOS simulators available; no physical iPhone or iPad listed
+
+Backend prerequisite
+GET http://127.0.0.1:8000/health returned {"status":"ok"}
+Phone reachability and profile-compatible HTTPS endpoint remain unverified.
+
+Measurement status
+Physical mobile device baseline: blocked awaiting device connection
+Debug DevTools rebuild counts: pending
+Profile scroll timing: pending
+DevTools screenshots and trace exports: pending
+Application source edits: none
+Flutter analysis and tests: not run for this documentation-only preparation
+
+Phase 1 is incomplete until actual baseline evidence is captured.
+
+Follow-up after user connected an iOS device
+flutter devices: Finn-Phone 15 Pro Max, iOS 27.2.1 (24B156)
+xcrun devicectl list devices: iPhone 15 Pro Max (iPhone16,2), connected (no DDI)
+security find-identity -v -p codesigning: 0 valid identities found
+flutter run --debug targeting the phone: exit 1 before build
+Flutter requested Developer Mode in Settings > Privacy & Security.
+Device discovery is resolved. Launch is blocked by Developer Mode, with signing
+setup also pending. No baseline measurements or application source edits made.
+
+Follow-up after user connected an Android device
+adb devices: SM_A525F, authorized device
+Android release: 14; API level: 34
+Display active mode: 1080 x 2400 at 90 Hz
+adb reverse tcp:8000 tcp:8000: passed
+flutter run --debug with API_BASE_URL=http://127.0.0.1:8000/api/v1/: passed
+Debug APK built and installed; app launched with Vulkan Impeller.
+DevTools 2.48.0 connected to the debug VM service.
+Available counter: Performance > Rebuild Stats > Count widget builds
+In-app browser unavailable; local Chrome via temporary Playwright fallback used.
+Phone screen: Login. Asked user to sign in before catalog/cart baseline capture.
+No baseline action counts or profile frame timing captured yet.
+
+Baseline completion on Android before source edits
+Three search keystroke runs: ProductCard 10/10/10, _ProductResults 2/2/2.
+Three first-cart-item increment runs: CartItemTile 5/5/5, _CartSummary 1/1/1.
+Three debug scroll runs: ProductCard 28/28/28, _ProductResults 1/1/1.
+Three profile scroll exports: 357/357/356 frames.
+Average build ms: 1.294616/1.292423/1.237570.
+Worst build ms: 13.513/6.525/6.129.
+Janky frames at 90 Hz: 6/2/5.
+Baseline source and APK were preserved before application source edits.
+See performance-report.md and the shop-19 evidence directory for the final method.

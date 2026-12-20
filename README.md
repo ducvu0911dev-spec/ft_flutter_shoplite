@@ -1254,6 +1254,10 @@ separate delivery steps.
 
 ## Testing and code quality
 
+The [SHOP-19 performance report](docs/performance-report.md) records physical
+Android baseline measurements and DevTools evidence for the cart and search
+rebuild improvements.
+
 ```sh
 dart format .
 flutter analyze

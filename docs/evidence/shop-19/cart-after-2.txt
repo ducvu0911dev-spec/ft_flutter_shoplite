@@ -1,0 +1,144 @@
+Hot reload
+Hot restart
+Settings
+DevTools Extensions
+Report feedback
+About DevTools
+You are running your app in debug mode. Debug mode performance is not indicative of release performance, but you may use debug mode to gain visibility into the work the system performs (e.g. building widgets, calculating layouts, rasterizing scenes, etc.). For precise measurement of performance, relaunch your application in
+profile mode
+.
+Flutter frames
+Clear all
+3457
+3459
+3461
+3463
+3465
+3467
+3469
+3471
+3473
+3475
+3477
+3479
+3481
+3483
+3485
+3487
+3489
+3491
+3493
+3495
+3497
+Engine: Impeller
+Frame Time (UI)
+Frame Time (Raster)
+Jank (slow frame)
+74 FPS (average)
+Clear
+Widget
+Latest frame
+Overall
+Location
+_CartSummary
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/pages/cart_page.dart:77 cart_page.dart:77
+Text
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/pages/cart_page.dart:125 cart_page.dart:125
+Text
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/pages/cart_page.dart:126 cart_page.dart:126
+AppButton
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/pages/cart_page.dart:133 cart_page.dart:133
+FilledButton
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/core/widgets/app_button.dart:17 app_button.dart:17
+Flexible
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/core/widgets/app_button.dart:33 app_button.dart:33
+Text
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/core/widgets/app_button.dart:33 app_button.dart:33
+BlocSelector
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/pages/cart_page.dart:96 cart_page.dart:96
+CartItemTile
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/pages/cart_page.dart:100 cart_page.dart:100
+Card
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_item_tile.dart:20 cart_item_tile.dart:20
+ProductThumbnail
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_item_tile.dart:31 cart_item_tile.dart:31
+Image
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_thumbnail.dart:15 product_thumbnail.dart:15
+Expanded
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_item_tile.dart:35 cart_item_tile.dart:35
+Text
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_item_tile.dart:39 cart_item_tile.dart:39
+Text
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_item_tile.dart:40 cart_item_tile.dart:40
+IconButton
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_item_tile.dart:46 cart_item_tile.dart:46
+IconButton
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_item_tile.dart:62 cart_item_tile.dart:62
+Text
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_item_tile.dart:68 cart_item_tile.dart:68
+IconButton
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_item_tile.dart:72 cart_item_tile.dart:72
+Text
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_item_tile.dart:83 cart_item_tile.dart:83
+BlocSelector
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_badge_button.dart:17 cart_badge_button.dart:17
+PositionedDirectional
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_badge_button.dart:23 cart_badge_button.dart:23
+Badge
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_badge_button.dart:26 cart_badge_button.dart:26
+Text
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/cart/presentation/widgets/cart_badge_button.dart:28 cart_badge_button.dart:28
+Read docs
+•
+Watch tutorial
+•
+Connected device arm64 (64 bit) android
+What's new in DevTools? Stay tuned for updates.
