@@ -1,0 +1,50 @@
+[
+  {
+    "phase": "before",
+    "run": 1,
+    "frames": 357,
+    "averageBuildMs": 1.2946162464985993,
+    "worstBuildMs": 13.513,
+    "jankyFrames": 6
+  },
+  {
+    "phase": "before",
+    "run": 2,
+    "frames": 357,
+    "averageBuildMs": 1.2924229691876752,
+    "worstBuildMs": 6.525,
+    "jankyFrames": 2
+  },
+  {
+    "phase": "before",
+    "run": 3,
+    "frames": 356,
+    "averageBuildMs": 1.2375702247191012,
+    "worstBuildMs": 6.129,
+    "jankyFrames": 5
+  },
+  {
+    "phase": "after",
+    "run": 1,
+    "frames": 371,
+    "averageBuildMs": 1.2269245283018868,
+    "worstBuildMs": 5.508,
+    "jankyFrames": 4
+  },
+  {
+    "phase": "after",
+    "run": 2,
+    "frames": 358,
+    "averageBuildMs": 1.2135865921787707,
+    "worstBuildMs": 5.925,
+    "jankyFrames": 5
+  },
+  {
+    "phase": "after",
+    "run": 3,
+    "frames": 360,
+    "averageBuildMs": 1.194625,
+    "worstBuildMs": 6.059,
+    "jankyFrames": 4
+  }
+]

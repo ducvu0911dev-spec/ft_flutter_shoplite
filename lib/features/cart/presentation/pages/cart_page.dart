@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
+import '../../domain/entities/cart_item.dart';
 import '../bloc/cart_bloc.dart';
 import '../bloc/cart_event.dart';
 import '../bloc/cart_state.dart';
@@ -26,6 +28,13 @@ class CartPage extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: BlocBuilder<CartBloc, CartState>(
+              buildWhen: (previous, current) =>
+                  previous.status != current.status ||
+                  previous.failure != current.failure ||
+                  !listEquals(
+                    previous.items.map((item) => item.productId).toList(),
+                    current.items.map((item) => item.productId).toList(),
+                  ),
               builder: (context, state) {
                 if (state.status == CartStatus.loading) {
                   return const LoadingView(message: 'Loading cart…');
@@ -57,18 +66,15 @@ class CartPage extends StatelessWidget {
                         itemCount: state.items.length,
                         itemBuilder: (context, index) {
                           final item = state.items[index];
-                          return CartItemTile(
-                            key: ValueKey(item.productId),
-                            item: item,
+                          return _CartRow(
+                            key: ValueKey('cart-row-${item.productId}'),
+                            productId: item.productId,
                           );
                         },
                       ),
                     ),
                     const Divider(height: 1),
-                    _CartSummary(
-                      totalQuantity: state.totalQuantity,
-                      totalInHundredths: state.grandTotalInHundredths,
-                    ),
+                    const _CartSummary(),
                   ],
                 );
               },
@@ -80,17 +86,31 @@ class CartPage extends StatelessWidget {
   }
 }
 
-class _CartSummary extends StatelessWidget {
-  const _CartSummary({
-    required this.totalQuantity,
-    required this.totalInHundredths,
-  });
+class _CartRow extends StatelessWidget {
+  const _CartRow({super.key, required this.productId});
 
-  final int totalQuantity;
-  final int totalInHundredths;
+  final int productId;
 
   @override
   Widget build(BuildContext context) {
+    return BlocSelector<CartBloc, CartState, CartItem?>(
+      selector: (state) => state.itemForProduct(productId),
+      builder: (context, item) => item == null
+          ? const SizedBox.shrink()
+          : CartItemTile(key: ValueKey(productId), item: item),
+    );
+  }
+}
+
+class _CartSummary extends StatelessWidget {
+  const _CartSummary();
+
+  @override
+  Widget build(BuildContext context) {
+    final (totalQuantity, totalInHundredths) = context.select(
+      (CartBloc bloc) =>
+          (bloc.state.totalQuantity, bloc.state.grandTotalInHundredths),
+    );
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.all(16),

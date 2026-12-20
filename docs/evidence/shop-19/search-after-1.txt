@@ -1,0 +1,176 @@
+Hot reload
+Hot restart
+Settings
+DevTools Extensions
+Report feedback
+About DevTools
+You are running your app in debug mode. Debug mode performance is not indicative of release performance, but you may use debug mode to gain visibility into the work the system performs (e.g. building widgets, calculating layouts, rasterizing scenes, etc.). For precise measurement of performance, relaunch your application in
+profile mode
+.
+Flutter frames
+Clear all
+3107
+3109
+3111
+3113
+3115
+3117
+3119
+3121
+3123
+3125
+3127
+3129
+3131
+3133
+3135
+3137
+3139
+3141
+3143
+3145
+3147
+Engine: Impeller
+Frame Time (UI)
+Frame Time (Raster)
+Jank (slow frame)
+74 FPS (average)
+Clear
+Widget
+Latest frame
+Overall
+Location
+_ViewModeToggle
+0
+2
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:51 product_list_page.dart:51
+IconButton
+0
+2
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:242 product_list_page.dart:242
+_FilterProgress
+0
+2
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:135 product_list_page.dart:135
+LinearProgressIndicator
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:152 product_list_page.dart:152
+BlocBuilder
+0
+2
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:189 product_list_page.dart:189
+_ProductResults
+0
+2
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:203 product_list_page.dart:203
+NotificationListener
+0
+2
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:310 product_list_page.dart:310
+RefreshIndicator
+0
+2
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:315 product_list_page.dart:315
+CustomScrollView
+0
+2
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:319 product_list_page.dart:319
+ValueListenableBuilder
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_search_field.dart:39 product_search_field.dart:39
+IconButton
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_search_field.dart:43 product_search_field.dart:43
+Icon
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_search_field.dart:45 product_search_field.dart:45
+Icon
+0
+24
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:247 product_list_page.dart:247
+_PaginationFooter
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:347 product_list_page.dart:347
+_ProductSliver
+0
+1
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:344 product_list_page.dart:344
+ProductCard
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/pages/product_list_page.dart:406 product_list_page.dart:406
+Card
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_card.dart:18 product_card.dart:18
+Expanded
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_card.dart:23 product_card.dart:23
+InkWell
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_card.dart:24 product_card.dart:24
+ProductThumbnail
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_card.dart:30 product_card.dart:30
+Image
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_thumbnail.dart:15 product_thumbnail.dart:15
+Expanded
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_card.dart:32 product_card.dart:32
+Text
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_card.dart:41 product_card.dart:41
+Text
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_card.dart:48 product_card.dart:48
+ProductPriceRating
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_card.dart:57 product_card.dart:57
+Text
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_price_rating.dart:25 product_price_rating.dart:25
+Icon
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_price_rating.dart:34 product_price_rating.dart:34
+Flexible
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_price_rating.dart:40 product_price_rating.dart:40
+Text
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_price_rating.dart:41 product_price_rating.dart:41
+FavoriteButton
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/products/presentation/widgets/product_card.dart:69 product_card.dart:69
+BlocSelector
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/favorites/presentation/widgets/favorite_button.dart:16 favorite_button.dart:16
+IconButton
+0
+5
+file:///Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/lib/features/favorites/presentation/widgets/favorite_button.dart:25 favorite_button.dart:25
+Read docs
+•
+Watch tutorial
+•
+Connected device arm64 (64 bit) android
+What's new in DevTools? Stay tuned for updates.

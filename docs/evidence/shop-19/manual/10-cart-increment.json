@@ -1,0 +1,90 @@
+[
+  [
+    "Back",
+    "[11,99][146,234]"
+  ],
+  [
+    "Cart",
+    "[203,127][319,206]"
+  ],
+  [
+    "Desk lamp\n250.000 ₫ each\nQuantity 2\nLine total 500.000 ₫",
+    "[34,279][1046,707]"
+  ],
+  [
+    "Remove item",
+    "[866,347][1001,482]"
+  ],
+  [
+    "Decrease quantity",
+    "[79,527][214,662]"
+  ],
+  [
+    "Increase quantity",
+    "[237,527][372,662]"
+  ],
+  [
+    "Demo phone\n3.000.000 ₫ each\nQuantity 1\nLine total 3.000.000 ₫",
+    "[34,707][1046,1134]"
+  ],
+  [
+    "Remove item",
+    "[866,774][1001,909]"
+  ],
+  [
+    "Decrease quantity",
+    "[79,954][214,1089]"
+  ],
+  [
+    "Increase quantity",
+    "[237,954][372,1089]"
+  ],
+  [
+    "Phone lamp\n100.000 ₫ each\nQuantity 1\nLine total 100.000 ₫",
+    "[34,1134][1046,1562]"
+  ],
+  [
+    "Remove item",
+    "[866,1202][1001,1337]"
+  ],
+  [
+    "Decrease quantity",
+    "[79,1382][214,1517]"
+  ],
+  [
+    "Increase quantity",
+    "[237,1382][372,1517]"
+  ],
+  [
+    "Ceramic vase\n185.000 ₫ each\nQuantity 1\nLine total 185.000 ₫",
+    "[34,1562][1046,1989]"
+  ],
+  [
+    "Remove item",
+    "[866,1629][1001,1764]"
+  ],
+  [
+    "Decrease quantity",
+    "[79,1809][214,1944]"
+  ],
+  [
+    "Increase quantity",
+    "[237,1809][372,1944]"
+  ],
+  [
+    "Wall clock\n320.000 ₫ each\nQuantity 1\nLine total 320.000 ₫",
+    "[34,1989][1046,2040]"
+  ],
+  [
+    "6 items",
+    "[45,2094][180,2150]"
+  ],
+  [
+    "Total 4.105.000 ₫",
+    "[675,2088][1035,2156]"
+  ],
+  [
+    "Checkout",
+    "[45,2178][1035,2313]"
+  ]
+]

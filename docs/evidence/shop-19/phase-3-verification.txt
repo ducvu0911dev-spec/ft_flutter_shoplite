@@ -1,0 +1,68 @@
+SHOP-19 Phase 3 verification — 2026-12-20
+
+Branch: feature/SHOP-19-profile-rebuilds
+Application source: unchanged from aff5a6e and ca9f460.
+Device: same physical Samsung SM-A525F, Android 14/API 34.
+Display: active 90 Hz mode, 1080 x 2400, density 420, text scale 1.0.
+Backend: all 24 products match the baseline JSON response exactly.
+
+Debug scroll remeasurement
+Same five upward swipes, coordinates, duration, and pause as the baseline.
+Dark theme selected temporarily to match the baseline appearance.
+Rebuild tracking enabled in DevTools 2.48.0 and verified through its service getter.
+Counter cleared after reset/settling and before each action.
+ProductCard: before 28/28/28, after 28/28/28.
+ProductThumbnail: before 28/28/28, after 28/28/28.
+_ProductResults: before 1/1/1, after 1/1/1.
+_ProductSliver: after 1/1/1.
+No rebuild-count improvement for the scroll action.
+
+Additional unsettled-start capture
+The first dark-mode capture started immediately after the warm-up reset.
+It recorded 36 ProductCard builds, three results builds, and two sliver builds.
+Retained as scroll-debug-after-unsettled.txt and a matching screenshot.
+Final comparison waits one second after warm-up and between runs.
+An incomplete capture with disabled counting was rejected before collecting the
+final three settled runs.
+
+Profile timing
+Reviewed the three before/after physical-device profile exports and their
+summary from Phase 2. No application source changed in Phase 3.
+Before average build ms: 1.295/1.292/1.238, janky frames 6/2/5.
+After average build ms: 1.227/1.214/1.195, janky frames 4/5/4.
+No observed regression in those short runs. More runs would be needed to claim
+statistical significance for an improvement.
+
+Physical-device regression
+List and grid switching, categories, debounced search and clear: passed.
+Favorite selection, display on Favorites, and deselection: passed.
+Cart quantity increase/decrease, line total and summary: passed.
+Stock cap at 12, disabled increment, and suppressed extra tap: passed.
+Removing all rows, empty cart, and Browse products: passed.
+Original five products restored to quantity one, total 3.855.000 VND: passed.
+Delayed search progress with retained products: screenshot visually verified.
+Empty search and Clear filters: passed.
+Controlled HTTP 503 friendly message and Try again: passed.
+Retry after removing the fault returns the real empty response: passed.
+Clearing search restores catalog success: passed.
+See manual-checks.txt and manual/*.json for the per-action evidence.
+
+Fault method
+Temporary localhost proxy forwarded real backend GET responses and injected
+only a five-second search delay or HTTP 503. It ran outside the repository.
+Normal USB forwarding was restored after testing.
+Initial LoadingView and cart restore failure states are also covered by tests.
+
+Quality
+Dart format verification: four files, zero changes.
+flutter analyze: no issues found.
+flutter test --reporter expanded: 304 passed, eight opt-in skips.
+Touched production files have no widget-returning private helpers or added
+rebuild logging. Phase 3 changes are documentation and evidence.
+Performance report includes screenshots, tables, root causes, fixes, acceptance
+review, limitations, and three concrete follow-up checks. README link updated.
+AI usage log updated locally as required by the repository convention.
+
+Delivery
+Phase 4 still requires PR delivery, the mentor walkthrough, review/approval,
+and merge to main. Phase 3 does not establish mentor approval.

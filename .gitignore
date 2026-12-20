@@ -59,6 +59,7 @@ android/key.properties
 /docs/**/*.md
 !/docs/design-note.md
 !/docs/error-handling-matrix.md
+!/docs/performance-report.md
 
 # Local agent instructions
 /AGENTS.md
