@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:hive/hive.dart';
 
-final class ProductLocalDataSource {
+class ProductLocalDataSource {
   const ProductLocalDataSource(this._box);
 
   static const boxName = 'products_cache';

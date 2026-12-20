@@ -8,7 +8,7 @@ import '../models/category_dto.dart';
 import '../models/product_dto.dart';
 import '../models/product_page_dto.dart';
 
-final class ProductRemoteDataSource extends BaseRemoteDataSource {
+class ProductRemoteDataSource extends BaseRemoteDataSource {
   const ProductRemoteDataSource(this._dio);
 
   static const _productsPath = 'products';

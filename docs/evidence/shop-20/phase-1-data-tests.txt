@@ -1,0 +1,14 @@
+Shuffling test order with --test-randomize-ordering-seed=20
+00:00 +0: loading /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/data/repositories/product_repository_impl_test.dart
+00:00 +0: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/data/repositories/product_repository_impl_test.dart: (setUpAll)
+00:00 +0: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/data/repositories/product_repository_impl_test.dart: returns stored products marked stale when the network fails
+00:00 +1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/data/repositories/product_repository_impl_test.dart: propagates NetworkFailure when no stored cache exists
+00:00 +2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/data/repositories/product_repository_impl_test.dart: returns mapped products and caches the remote response on success
+00:00 +3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/data/repositories/product_repository_impl_test.dart: (tearDownAll)
+00:00 +3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/data/models/product_dto_test.dart: defaults an omitted optional brand to null
+00:00 +4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/base_remote_data_source_test.dart: maps a Dio receive timeout to TimeoutFailure
+00:00 +5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/base_remote_data_source_test.dart: maps a Dio receive timeout to TimeoutFailure
+00:00 +6: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/base_remote_data_source_test.dart: maps a Dio receive timeout to TimeoutFailure
+00:00 +7: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/base_remote_data_source_test.dart: maps HTTP 500 to ServerFailure with the original status
+00:00 +8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/core/network/base_remote_data_source_test.dart: maps an asynchronous timeout to TimeoutFailure
+00:00 +9: All tests passed!

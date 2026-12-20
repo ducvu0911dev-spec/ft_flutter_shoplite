@@ -392,9 +392,11 @@ flutter test
 
 SHOP-5's proposed generated-source convention is to **commit** `.freezed.dart`
 and `.g.dart` alongside the DTO, while keeping `.dart_tool` and build artifacts
-ignored. Confirm this convention during mentor review. The resolved build_runner
-2.15.1 accepts the command above but reports that `--delete-conflicting-outputs`
-has been removed and ignores that flag; generation still succeeds.
+ignored. Confirm this convention during mentor review. SHOP-20 pins
+build_runner 2.5.4, Freezed 3.1.0, json_serializable 6.9.5, and their matching
+annotation versions so bloc_test resolves with Flutter 3.35.7's pinned test API.
+This build_runner version supports `--delete-conflicting-outputs`. Generation
+and generated-source analysis were verified in an isolated project copy.
 
 The resolver selected flutter_secure_storage **10.3.4**, compatible with this
 project's SDK. Its [versioned README](https://pub.dev/packages/flutter_secure_storage/versions/10.3.4)
@@ -1275,6 +1277,16 @@ flutter test
 Analysis must report zero issues. `analysis_options.yaml` includes `flutter_lints`
 and explicitly enables `prefer_const_constructors` and
 `prefer_const_literals_to_create_immutables`.
+
+SHOP-20's focused data-layer tests use Mocktail for remote/cache boundaries and
+in-memory JSON fixtures. The focused suite supports a fixed random seed.
+
+```sh
+flutter test test/features/products/data test/core/network/base_remote_data_source_test.dart --test-randomize-ordering-seed=20
+```
+
+They cover product mapping and optional brand defaults, repository success,
+stale-cache fallback, cache misses, timeout mapping, and HTTP 500 mapping.
 
 The widget test verifies that the product list responds to device appearance
 changes in both directions. On Android, switch the device between light and
