@@ -1,0 +1,38 @@
+SHOP-20 Phase 2 — 2026-12-20
+
+Phase 1 committed as 7f54218, SHOP-20: Add isolated data-layer tests and
+compatible test tooling. Phase 2 stays on the same SHOP-20 implementation branch.
+
+Five bloc_test cases, real Blocs and mocked repository boundaries
+Auth success emits exactly authenticating -> authenticated(user).
+Invalid credentials emit exactly authenticating -> failure(InvalidCredentials),
+with null user and no authenticated emission.
+Product initial success emits exactly loading -> success(items, categories),
+including hasLoadedCatalog and nextSkip metadata.
+Product network failure emits exactly loading -> failure(NetworkFailure).
+Empty product page emits exactly loading -> empty with categories and loaded
+catalog metadata.
+
+expect compares full Freezed state objects, including default fields.
+verify checks one login call with the fixture email/password, or one product
+request and one category request. verifyNoMoreInteractions rejects additional
+repository calls. Fresh mocks are created for each test. In-memory fixtures use
+example.invalid and explicitly fake credentials. No network or storage access,
+new skips, print statements, or production changes were introduced in Phase 2.
+
+An initial product-failure stub threw synchronously, stopping construction of the
+concurrent startup requests before getCategories was invoked. The call-count
+assertion caught this. Replaced it with an asynchronously failed Future to model
+the real repository behavior. This setup correction is distinct from the planned
+production-mutation demonstration in Phase 4.
+
+Checks
+Focused tests with random seed 20: five passed, zero skips.
+Full flutter test --reporter expanded: 320 passed, eight existing opt-in skips.
+flutter analyze: no issues found.
+Changed Dart test files formatted. Git whitespace check passed.
+README focused commands and local AI usage log updated.
+
+Remaining phases
+Tracked AI retrospective, snippet explanation, mutation demonstration, full-suite
+offline/skip cleanup, and mentor/PR delivery remain for later phases.

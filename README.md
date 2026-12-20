@@ -1288,6 +1288,17 @@ flutter test test/features/products/data test/core/network/base_remote_data_sour
 They cover product mapping and optional brand defaults, repository success,
 stale-cache fallback, cache misses, timeout mapping, and HTTP 500 mapping.
 
+The SHOP-20 Bloc sequence tests assert complete states and repository call
+counts for login success/invalid credentials and catalog success/error/empty
+results. Run the focused cases with the following command.
+
+```sh
+flutter test \
+  test/features/auth/presentation/bloc/auth_bloc_sequence_test.dart \
+  test/features/products/presentation/bloc/product_bloc_sequence_test.dart \
+  --test-randomize-ordering-seed=20
+```
+
 The widget test verifies that the product list responds to device appearance
 changes in both directions. On Android, switch the device between light and
 dark mode in Android Settings to see the theme update. Build an Android debug
