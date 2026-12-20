@@ -1261,7 +1261,7 @@ showcase tests use bounded `pump` calls rather than `pumpAndSettle`.
 Mentor review, attaching these captures to a SHOP-4 PR, approval, and merge remain
 separate delivery steps.
 
-## Testing and code quality
+## Running tests
 
 The [SHOP-19 performance report](docs/performance-report.md) records physical
 Android baseline measurements and DevTools evidence for the cart and search
@@ -1269,10 +1269,17 @@ rebuild improvements, the profile scroll comparison, and device regression
 checks for loading, success, error, and empty states.
 
 ```sh
+flutter pub get
 dart format .
 flutter analyze
 flutter test
 ```
+
+The [AI usage log and retrospective](docs/ai-usage-log.md) records the dated
+SHOP-2–19 work, current SHOP-20 work, accepted and revised AI output, and a
+line-by-line explanation of a cart selector. SHOP-1 is excluded as requested.
+The existing opt-in live probes currently account for eight skips in the full
+suite. SHOP-20's new data and Bloc cases use isolated mocked boundaries.
 
 Analysis must report zero issues. `analysis_options.yaml` includes `flutter_lints`
 and explicitly enables `prefer_const_constructors` and
@@ -1318,10 +1325,12 @@ Git hosting settings; repository files alone do not enforce branch protection.
 
 ## AI usage log
 
-The local [docs/ai_usage_log.md](docs/ai_usage_log.md) records tasks, prompt
-summaries, changes accepted, and suggestions rejected. The design note, error
-handling matrix, screenshots, and text evidence can be tracked. Git ignores
-other Markdown under `docs/`, including the AI usage log.
+The tracked [AI usage log](docs/ai-usage-log.md) records dates, tasks, tools,
+prompt summaries, accepted output, and changed or rejected suggestions with
+reasons. It includes the retrospective and a line-by-line snippet explanation.
+Add subsequent entries to this file. The earlier underscore-named log remains a
+local historical source. Selected documentation files have explicit Git ignore
+exceptions so their links work after a clean checkout.
 
 ## Known issues and limitations
 
