@@ -7,6 +7,7 @@ import '../widgets/app_button.dart';
 import '../widgets/error_view.dart';
 import '../widgets/splash_page.dart';
 import '../widgets/widget_showcase_page.dart';
+import 'app_navigation_shell.dart';
 import 'app_routes.dart';
 import 'auth_route_guard.dart';
 
@@ -26,8 +27,10 @@ GoRouter createAppRouter({
 }) {
   // Pushed routes remain directly addressable.
   GoRouter.optionURLReflectsImperativeAPIs = true;
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
   Uri? linkDuringRestore;
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation,
     refreshListenable: refreshListenable,
     redirect: (context, state) {
@@ -57,34 +60,62 @@ GoRouter createAppRouter({
         path: AppRoutes.splash,
         builder: (context, state) => const SplashPage(),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: homeBuilder,
-        routes: [
-          GoRoute(path: AppRoutes.cartSegment, builder: cartBuilder),
-          GoRoute(path: AppRoutes.checkoutSegment, builder: checkoutBuilder),
-          GoRoute(
-            path: AppRoutes.orderSuccessSegment,
-            redirect: (context, state) =>
-                hasRecentOrder() ? null : AppRoutes.home,
-            builder: orderSuccessBuilder,
-          ),
-          GoRoute(path: AppRoutes.favoritesSegment, builder: favoritesBuilder),
-          GoRoute(path: AppRoutes.settingsSegment, builder: settingsBuilder),
-          GoRoute(
-            path: AppRoutes.productDetail,
-            builder: (context, state) {
-              final id = int.tryParse(state.pathParameters['id'] ?? '');
-              if (id == null || id <= 0) {
-                return Scaffold(
-                  appBar: AppBar(title: const Text('Product details')),
-                  body: const ErrorView.fromFailure(
-                    InvalidProductLinkFailure(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppNavigationShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                builder: homeBuilder,
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.cartSegment,
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: cartBuilder,
                   ),
-                );
-              }
-              return productDetailBuilder(context, id);
-            },
+                  GoRoute(
+                    path: AppRoutes.checkoutSegment,
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: checkoutBuilder,
+                  ),
+                  GoRoute(
+                    path: AppRoutes.orderSuccessSegment,
+                    parentNavigatorKey: rootNavigatorKey,
+                    redirect: (context, state) =>
+                        hasRecentOrder() ? null : AppRoutes.home,
+                    builder: orderSuccessBuilder,
+                  ),
+                  GoRoute(
+                    path: AppRoutes.productDetail,
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) {
+                      final id = int.tryParse(state.pathParameters['id'] ?? '');
+                      if (id == null || id <= 0) {
+                        return Scaffold(
+                          appBar: AppBar(title: const Text('Product details')),
+                          body: const ErrorView.fromFailure(
+                            InvalidProductLinkFailure(),
+                          ),
+                        );
+                      }
+                      return productDetailBuilder(context, id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: AppRoutes.favorites, builder: favoritesBuilder),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: AppRoutes.settings, builder: settingsBuilder),
+            ],
           ),
         ],
       ),

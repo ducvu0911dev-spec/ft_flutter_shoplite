@@ -1077,16 +1077,23 @@ sequential queue. Each toggle updates the in-memory state before saving. A
 failed save restores the previous state.
 
 Use the heart on a list card, grid tile, or product detail page to toggle a
-favorite. Each heart subscribes to its product's selection state. The catalog
-app bar opens the guarded `/favorites` route, which displays saved product
-cards from local storage. Removing the last favorite shows **Browse products**
+favorite. Each heart subscribes to its product's selection state. The
+**Favorite** bottom tab opens the guarded `/favorites` route, which displays
+saved product cards from local storage. Removing the last favorite shows **Browse products**
 to return to the catalog.
 
 ### Theme settings (SHOP-15)
 
-The catalog gear opens the guarded `/settings` route. The **System**,
+The **Setting** bottom tab opens the guarded `/settings` route. The **System**,
 **Light**, and **Dark** segments apply app-wide. **Log out** clears the
 current session through AuthBloc, and the route guard returns to sign-in.
+
+The Material 3 bottom navigation contains **Home**, **Favorite**, and **Setting**.
+Each tab retains its screen state. Returning Home restores the search, category,
+list/grid choice, and scroll position. Android Back from Favorite or Setting
+returns Home. Product details, cart, checkout, and order confirmation open as
+full-screen routes above the tab navigation. The cart badge and view toggle
+remain in the Home app bar.
 
 The theme is one string in SharedPreferences, which fits a single scalar
 preference. `main()` reads it before `runApp()` so the first frame uses the
