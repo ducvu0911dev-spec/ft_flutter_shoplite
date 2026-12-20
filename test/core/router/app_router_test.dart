@@ -90,7 +90,7 @@ Future<void> _openShowcase(WidgetTester tester) async {
 }
 
 Future<void> _openSettings(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Open settings'));
+  await tester.tap(find.widgetWithText(NavigationDestination, 'Setting'));
   await tester.pumpAndSettle();
   expect(find.byType(SettingsPage), findsOneWidget);
 }
@@ -226,6 +226,69 @@ void main() {
     );
     expect(_router(tester).state.uri.path, AppRoutes.settings);
     expect(find.byType(SettingsPage), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      2,
+    );
+  });
+
+  testWidgets('tabs retain grid mode and system Back returns Home', (
+    tester,
+  ) async {
+    final products = FakeProductRepository(
+      onGetProducts: () async => catalogPage([catalogProduct()]),
+    );
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      products: products,
+    );
+    await tester.tap(find.byTooltip('Switch to grid view'));
+    await tester.pumpAndSettle();
+    final home = tester.element(find.byType(ProductListPage));
+    final calls = products.productCalls;
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Favorite'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FavoritesPage), findsOneWidget);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Setting'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(tester.element(find.byType(ProductListPage)), same(home));
+    expect(find.byType(ProductGridItem), findsOneWidget);
+    expect(products.productCalls, calls);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      0,
+    );
+  });
+
+  testWidgets('product opened from Favorite returns to the Favorite tab', (
+    tester,
+  ) async {
+    await _showApp(
+      tester,
+      FakeAuthRepository(user: authTestUser),
+      favorites: FakeFavoritesRepository(products: [catalogProduct()]),
+      products: FakeProductRepository(
+        onGetProductById: (id) async => catalogProduct(id: id),
+      ),
+    );
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Favorite'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ProductCard));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductDetailPage), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(FavoritesPage), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      1,
+    );
   });
 
   testWidgets(
@@ -276,7 +339,7 @@ void main() {
     expect(find.byType(SettingsPage), findsOneWidget);
     expect(find.text(const UnknownFailure().message), findsOneWidget);
     expect(repository.user, same(authTestUser));
-    expect(_router(tester).canPop(), true);
+    expect(_router(tester).canPop(), false);
     repository.onLogout = null;
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
@@ -426,7 +489,7 @@ void main() {
     expect(products.detailRequests, [99999]);
   });
 
-  testWidgets('list push and app bar Back preserve the filtered second page', (
+  testWidgets('tabs and detail Back preserve the filtered second page', (
     tester,
   ) async {
     final pages = FakeProductRepository(
@@ -467,6 +530,18 @@ void main() {
     final offset = controller.offset;
     final calls = pages.productCalls;
     expect(pages.requests.last.skip, 20);
+
+    for (final label in ['Favorite', 'Setting', 'Home']) {
+      await tester.tap(find.widgetWithText(NavigationDestination, label));
+      await tester.pumpAndSettle();
+    }
+    expect(
+      tester.widget<CustomScrollView>(results).controller,
+      same(controller),
+    );
+    expect(controller.offset, offset);
+    expect(pages.productCalls, calls);
+    expect(tester.widget<TextField>(search).controller!.text, 'Football');
 
     await tester.tap(card);
     await tester.pumpAndSettle();
@@ -669,7 +744,7 @@ void main() {
       products: products,
       favorites: favorites,
     );
-    await tester.tap(find.byTooltip('Open favorites'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Favorite'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(FavoritesPage), findsOneWidget);

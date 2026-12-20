@@ -47,7 +47,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Open settings'));
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Setting'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('none'));
       await tester.pumpAndSettle();
@@ -116,7 +116,8 @@ void main() {
     expect(find.byType(ProductListPage), findsOneWidget);
     expect(find.byType(EmptyView), findsOneWidget);
 
-    ThemeData currentTheme() => Theme.of(tester.element(find.byType(Scaffold)));
+    ThemeData currentTheme() =>
+        Theme.of(tester.element(find.byType(ProductListPage)));
 
     expect(currentTheme().useMaterial3, isTrue);
     expect(currentTheme().brightness, Brightness.light);
@@ -180,7 +181,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(brightnessOf(ProductListPage), Brightness.dark);
 
-    await tester.tap(find.byTooltip('Open settings'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Setting'));
     await tester.pumpAndSettle();
     expect(brightnessOf(SettingsPage), Brightness.dark);
     expect(
@@ -212,7 +213,7 @@ void main() {
     restoredAuth.complete(authTestUser);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Open settings'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Setting'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('System'));
     await tester.pumpAndSettle();
