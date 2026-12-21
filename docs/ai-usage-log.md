@@ -176,14 +176,14 @@ Codex tools and are distinct from mentor review or the learner's live walkthroug
 - **Accepted** Measured on the physical Samsung SM-A525F. Cart tile builds fell from five to one and search card builds from ten to five. Added selectors, a const sliver, screenshots, reports, and state-preserving tabs.
 - **Changed or rejected and why** Rejected stale-location and counting-disabled captures, then repeated from a fresh build. Retained a separate 36-build unsettled scroll result. Settled scroll counts stayed 28. Used profile mode for frame timing. Tab UI verification followed the earlier performance captures.
 
-## SHOP-20 — Tests and retrospective, Phases 1–3
+## SHOP-20 — Tests and retrospective, Phases 1–4
 
-- **Day** 2026-12-20.
-- **Task** Tests and retrospective, Phases 1–3.
+- **Day** 2026-12-20 to 2026-12-21.
+- **Task** Tests and retrospective, Phases 1–4.
 - **Tool** Codex.
 - **Prompt summary** Commit completed phases, add isolated data/Bloc tests, and consolidate the AI usage retrospective.
-- **Accepted** Added nine data tests and five bloc_test cases with real subjects and mocked boundaries. Committed Phase 1 as 7f54218 and Phase 2 as b091d11. Added this tracked log, retrospective, snippet explanation, and test guidance.
-- **Changed or rejected and why** Changed generator/annotation versions to resolve the existing SDK constraints and made two datasource classes mockable. Replaced a synchronous product-failure mock with a failed Future after verify caught a missing category call. Full-suite skip cleanup and the production-mutation demonstration remain for Phase 4.
+- **Accepted** Added nine data tests and five bloc_test cases with real subjects and mocked boundaries. Committed Phase 1 as 7f54218 and Phase 2 as b091d11. Added this tracked log, retrospective, snippet explanation, and test guidance. Phase 4 demonstrated a failing price-mapping test and restored it, separated existing storage/live checks from default discovery, and verified 280 default tests, 40 storage checks, and seven explicit live checks. A fresh export passed 280 default tests with seed 21 after offline dependency resolution.
+- **Changed or rejected and why** Changed generator/annotation versions to resolve the existing SDK constraints and made two datasource classes mockable. Replaced a synchronous product-failure mock with a failed Future after verify caught a missing category call. Replaced unused real Hive setup in auth tests with a mock, and file reads in mapping tests with in-memory fixtures, to meet isolation requirements. Preserved legacy real-storage/network checks through explicit verification commands. An initial audit missed the indirect auth cache dependency, which analysis exposed and the zero-interaction mock resolved. Actual-host-offline probing remains a separate manual action. Mentor approval and PR delivery remain pending.
 
 ## Retrospective
 
@@ -259,7 +259,20 @@ requirements.
 
 ## Verification status
 
-Phase 2 passed 320 tests with eight existing opt-in skips and clean analysis.
-Phase 3 adds documentation. Phase 4 still includes the deliberate red-test
-mutation and revert, full-suite offline/skip cleanup, final verification, and
-mentor/PR delivery. Those activities are not claimed complete by this log.
+Phase 4 technical checks passed on 2026-12-21. Default `flutter test` passed
+280 tests with zero skips in normal order and with seed 20. A fresh project export
+resolved dependencies offline and passed those 280 tests with seed 21. The 40
+existing Hive persistence checks passed separately, preserving all 320 previously
+enabled tests across the two suites. Seven existing live checks passed against
+the local backend. The actual-host-offline check remains an explicit manual
+probe and was not run because it requires disconnecting the test machine.
+
+The deliberate price mutation produced expected 250000 versus actual 2500.0.
+The production file was restored byte-for-byte and its three DTO tests passed.
+Analysis is clean. This phase introduces test/documentation changes. The small
+production testability/annotation changes and toolchain pins from Phase 1 are
+listed in the prepared PR description.
+
+The retrospective remains a first-person draft for the learner to review. The
+live test/mock/AI-case explanation, independent snippet explanation without notes,
+mentor approval, PR delivery, and merge are delivery requirements still pending.

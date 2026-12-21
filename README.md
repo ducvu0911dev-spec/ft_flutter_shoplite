@@ -277,9 +277,9 @@ and all Dio exception types. Live scenarios are opt-in so normal tests need no
 network access:
 
 ```sh
-flutter test test/manual/network_scenarios_test.dart \
+flutter test verification/live/network_scenarios_test.dart \
   --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1/ \
-  --dart-define=SHOP3_LIVE_NETWORK=true --reporter expanded
+  --reporter expanded
 ```
 
 Historical [SHOP-3 console evidence](docs/evidence/SHOP-3-network-scenarios.txt)
@@ -297,8 +297,7 @@ On the test machine, disconnect Wi-Fi/Ethernet and run only the offline case,
 then reconnect:
 
 ```sh
-flutter test test/manual/network_scenarios_test.dart \
-  --dart-define=SHOP3_DEVICE_OFFLINE=true \
+flutter test verification/live/device_offline_test.dart \
   --plain-name 'actual device offline' --reporter expanded
 ```
 
@@ -704,7 +703,7 @@ no API request. The composition root passes the repository to
 Run deterministic repository checks with:
 
 ```sh
-flutter test test/features/products/product_repository_test.dart
+flutter test verification/storage/features/products/product_repository_test.dart
 ```
 
 Read-only live checks require a running, migrated backend populated with its demo
@@ -713,8 +712,7 @@ backend project). The live fixture assertions expect that seed; the regular
 suite needs no server. Use an explicitly chosen host URL:
 
 ```sh
-flutter test test/manual/products_live_test.dart \
-  --dart-define=SHOP7_LIVE_CATALOG=true \
+flutter test verification/live/products_live_test.dart \
   --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1/ \
   --reporter expanded
 ```
@@ -1278,8 +1276,28 @@ flutter test
 The [AI usage log and retrospective](docs/ai-usage-log.md) records the dated
 SHOP-2–19 work, current SHOP-20 work, accepted and revised AI output, and a
 line-by-line explanation of a cart selector. SHOP-1 is excluded as requested.
-The existing opt-in live probes currently account for eight skips in the full
-suite. SHOP-20's new data and Bloc cases use isolated mocked boundaries.
+The default suite uses in-memory fixtures and mocked external boundaries, with
+zero skips and no application network or storage access. Existing disk-backed
+Hive checks are retained under `verification/storage`, and live probes under
+`verification/live`. These suites run through explicit commands and retain their
+real-storage/network purpose. The default command discovers only `test/`.
+
+```sh
+flutter test --test-randomize-ordering-seed=20
+flutter test verification/storage --test-randomize-ordering-seed=20
+```
+
+The storage command creates disposable Hive directories and removes them through
+teardown. Live checks require the backend described in their feature sections.
+Run `verification/live/device_offline_test.dart` separately while the test
+machine is offline. The online and offline-machine probes require different
+network conditions.
+
+The SHOP-20 [red/green evidence](docs/evidence/shop-20/phase-4-red.txt)
+shows a deliberately incorrect price mapping caught by its test. The
+[green result](docs/evidence/shop-20/phase-4-green.txt) was recorded after
+restoring the production file. The [final verification notes](docs/evidence/shop-20/phase-4-verification.txt)
+record suite counts, isolation, and outstanding mentor requirements.
 
 Analysis must report zero issues. `analysis_options.yaml` includes `flutter_lints`
 and explicitly enables `prefer_const_constructors` and

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shoplite/core/error/app_failure.dart';
@@ -10,6 +9,8 @@ import 'package:shoplite/features/products/data/models/product_page_dto.dart';
 import 'package:shoplite/features/products/domain/entities/product.dart';
 import 'package:shoplite/features/products/domain/entities/product_page.dart';
 
+import '../../support/catalog_json_fixtures.dart';
+
 // A test-only boundary verifies parsing failures without adding Phase 2's
 // remote data source or making API requests.
 final class _ParsingBoundary extends BaseRemoteDataSource {
@@ -18,10 +19,7 @@ final class _ParsingBoundary extends BaseRemoteDataSource {
 }
 
 Map<String, dynamic> pageJson() =>
-    jsonDecode(
-          File('test/fixtures/products/product_page.json').readAsStringSync(),
-        )
-        as Map<String, dynamic>;
+    jsonDecode(productPageJsonFixture) as Map<String, dynamic>;
 
 Map<String, dynamic> productJson() =>
     (pageJson()['items'] as List).single as Map<String, dynamic>;
@@ -109,11 +107,7 @@ void main() {
   });
 
   test('maps category object slugs and display names', () {
-    final json =
-        jsonDecode(
-              File('test/fixtures/products/categories.json').readAsStringSync(),
-            )
-            as List;
+    final json = jsonDecode(categoriesJsonFixture) as List;
     final categories = json
         .map(
           (item) =>

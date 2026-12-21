@@ -1,0 +1,41 @@
+SHOP-20: Add isolated data and Bloc tests and AI retrospective
+
+Adds nine data-layer tests for product mapping, repository success/stale fallback,
+cache misses, timeouts, and HTTP 500. Adds five bloc_test cases with real AuthBloc
+and ProductBloc instances, exact emitted states, and mocked repository call-count
+verification. The AI log covers SHOP-2–19 and current SHOP-20 work, a 257-word
+retrospective, and a line-by-line cart selector explanation.
+
+The default suite runs 280 tests with zero skips and isolated application
+boundaries. Forty existing real-Hive checks remain runnable under
+verification/storage. Seven online live probes and the separate host-offline
+probe remain under verification/live. This preserves the previous 320 enabled
+tests across default and storage suites and makes external prerequisites explicit.
+
+Production and dependency changes for review
+- ProductRemoteDataSource and ProductLocalDataSource are implementable by mocks
+  after removing final from their class declarations.
+- Four Freezed DTO files carry file-scoped invalid_annotation_target comments
+  for the compatible annotation package's constructor-target declarations.
+- Flutter 3.35.7 pins test_api 0.7.6. Adding bloc_test required compatible
+  generator/annotation pins. The selected versions and isolated code-generation
+  check are recorded in phase-1-verification.txt.
+- Phase 4's deliberate price mutation was reverted byte-for-byte after the red
+  test. The mapping's production behavior is preserved.
+
+Verification
+- dart format checks pass and flutter analyze is clean.
+- Default suite passes 280 tests, zero skips, normally and with random seed 20.
+- A fresh export resolves dependencies offline and passes 280 tests with seed 21.
+- Explicit randomized storage suite passes 40 tests with disposable Hive boxes.
+- Seven live probes pass against the local seeded backend.
+- The host-offline probe requires a disconnected machine and remains manual.
+- Mutation evidence shows expected 250000 versus actual 2500.0, followed by a
+  restored production mapping and three passing DTO cases.
+
+Mentor handoff
+Run the default test suite live. Explain one full-state Bloc test, its repository
+mock and verify calls, and one incorrect AI-output case from the retrospective.
+Explain the cart selector without notes. The first-person retrospective is an
+evidence-based draft for learner review. Mentor demonstration, approval, and
+merge remain pending. References SHOP-20.

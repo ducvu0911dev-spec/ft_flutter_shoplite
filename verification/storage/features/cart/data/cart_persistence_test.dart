@@ -8,7 +8,7 @@ import 'package:shoplite/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_event.dart';
 import 'package:shoplite/features/cart/presentation/bloc/cart_state.dart';
 
-import '../../../support/fake_product_repository.dart';
+import '../../../../../test/support/fake_product_repository.dart';
 
 void main() {
   late Box<String> box;

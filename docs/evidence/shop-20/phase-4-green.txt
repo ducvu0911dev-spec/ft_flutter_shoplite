@@ -1,0 +1,5 @@
+00:00 +0: loading /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/data/models/product_dto_test.dart
+00:00 +0: maps a full JSON payload to every product entity field
+00:00 +1: defaults an omitted optional brand to null
+00:00 +2: rejects a negative price instead of constructing a product
+00:00 +3: All tests passed!

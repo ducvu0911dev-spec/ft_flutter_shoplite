@@ -1,0 +1,13 @@
+diff --git a/lib/features/products/data/models/product_dto.dart b/lib/features/products/data/models/product_dto.dart
+index ea23be4..d038182 100644
+--- a/lib/features/products/data/models/product_dto.dart
++++ b/lib/features/products/data/models/product_dto.dart
+@@ -38,7 +38,7 @@ abstract class ProductDto with _$ProductDto {
+       title: title,
+       description: description,
+       category: category,
+-      price: priceMinor.toDouble(),
++      price: priceMinor.toDouble() / 100,
+       rating: rating,
+       stock: stock,
+       thumbnail: thumbnail,

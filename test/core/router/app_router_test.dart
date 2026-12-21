@@ -361,29 +361,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ProductListPage), findsOneWidget);
     expect(router.canPop(), false);
-  }, skip: !kDebugMode);
+  });
 
-  testWidgets(
-    'logout also removes a pushed protected showcase from history',
-    (tester) async {
-      await _showApp(tester, FakeAuthRepository(user: authTestUser));
-      final router = _router(tester);
-      await _openShowcase(tester);
-      tester
-          .element(find.byType(WidgetShowcasePage))
-          .read<AuthBloc>()
-          .add(const LogoutRequested());
-      await tester.pumpAndSettle();
-      expect(find.byType(LoginPage), findsOneWidget);
-      expect(find.byType(ProductListPage, skipOffstage: false), findsNothing);
-      expect(
-        find.byType(WidgetShowcasePage, skipOffstage: false),
-        findsNothing,
-      );
-      expect(router.canPop(), false);
-    },
-    skip: !kDebugMode,
-  );
+  testWidgets('logout also removes a pushed protected showcase from history', (
+    tester,
+  ) async {
+    await _showApp(tester, FakeAuthRepository(user: authTestUser));
+    final router = _router(tester);
+    await _openShowcase(tester);
+    tester
+        .element(find.byType(WidgetShowcasePage))
+        .read<AuthBloc>()
+        .add(const LogoutRequested());
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.byType(ProductListPage, skipOffstage: false), findsNothing);
+    expect(find.byType(WidgetShowcasePage, skipOffstage: false), findsNothing);
+    expect(router.canPop(), false);
+  });
 
   testWidgets('authenticated unknown route shows ErrorView and recovers home', (
     tester,

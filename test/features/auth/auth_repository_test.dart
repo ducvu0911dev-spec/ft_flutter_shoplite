@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:shoplite/app_dependencies.dart';
 import 'package:shoplite/core/error/app_failure.dart';
 import 'package:shoplite/features/auth/data/datasources/auth_local_data_source.dart';
@@ -11,7 +12,8 @@ import 'package:shoplite/features/auth/data/models/login_response_dto.dart';
 import 'package:shoplite/features/products/data/datasources/product_local_data_source.dart';
 
 import '../../support/auth_fixtures.dart';
-import '../../support/product_cache_fixture.dart';
+
+class _MockProductCache extends Mock implements ProductLocalDataSource {}
 
 class _UnavailableStorage extends FlutterSecureStorage {
   const _UnavailableStorage();
@@ -71,7 +73,7 @@ class _PartialWriteStorage extends FlutterSecureStorage {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const storage = FlutterSecureStorage();
-  late ProductLocalDataSource productCache;
+  late _MockProductCache productCache;
 
   AppDependencies dependencies({AuthLocalDataSource? local}) {
     final deps = AppDependencies.create(
@@ -92,7 +94,8 @@ void main() {
 
   setUp(() async {
     FlutterSecureStorage.setMockInitialValues({});
-    productCache = ProductLocalDataSource(await openTestProductCache());
+    productCache = _MockProductCache();
+    addTearDown(() => verifyZeroInteractions(productCache));
   });
 
   test(
