@@ -25,6 +25,33 @@ storage and restores the cart at launch. SHOP-15 adds local favorites and a
 settings screen with a saved theme preference and logout. SHOP-16 adds an
 offline catalog cache with a 10-minute TTL and a retry banner.
 
+## App demo
+
+[Watch the 102-second Android walkthrough](docs/demos/shoplite-app-demo.mp4)
+(silent, portrait, 720 × 1600). Recorded on a Samsung Galaxy A52 (SM-A525F),
+Android 14, on 2026-12-21 against the local backend. The login form starts
+with the supplied demo account filled in and the password masked.
+
+- 00:00–00:05: sign in and open Home.
+- 00:05–00:19: catalog list/grid toggle.
+- 00:19–00:26: search for `phone` and clear the query.
+- 00:26–00:34: favorite a product and open the Favorite tab.
+- 00:34–00:50: change a cart quantity and restore it; the total updates.
+- 00:50–01:01: open Setting, select Dark, restore System, and return Home.
+- 01:01–01:28: enter Finn Vu and fictional shipping details; show the live
+  backend's checkout error with the cart preserved.
+- 01:28–01:42: show a fresh checkout submission, confirmation for Finn Vu,
+  and the cleared cart under a **MOCK CHECKOUT - DEMO ONLY** banner.
+
+The live backend has no `POST /api/v1/carts/add` route (HTTP 404). With the
+learner's approval, a temporary local mock returned order ID 90020 for the
+confirmation segment only. No backend order was created. Shipping details
+remain in the app, as described in the mock checkout contract below.
+
+The temporary favorite was removed and System theme restored. The successful
+mock checkout cleared the local cart through the app's normal flow. The mock
+was stopped and the device's original backend connection restored afterward.
+
 ## Setup and run
 
 ### Prerequisites
