@@ -16,7 +16,7 @@ import 'package:shoplite/features/products/data/repositories/product_cache_polic
 import 'package:shoplite/features/products/data/repositories/product_repository_impl.dart';
 import 'package:shoplite/features/products/domain/usecases/get_catalog_start.dart';
 
-import '../../support/product_cache_fixture.dart';
+import '../../../support/product_cache_fixture.dart';
 
 final class _Adapter implements HttpClientAdapter {
   _Adapter(this.respond);

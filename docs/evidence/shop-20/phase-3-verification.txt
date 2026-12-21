@@ -1,0 +1,46 @@
+SHOP-20 Phase 3 — 2026-12-20
+
+Phase 2 committed as b091d11, SHOP-20: Add exact AuthBloc and ProductBloc
+sequence tests. Phase 3 remains on feature/SHOP-20-tests-ai-retrospective.
+
+Canonical log
+Created docs/ai-usage-log.md and added its explicit .gitignore exception.
+Consolidated the dated local notes into 18 historical ticket entries covering
+SHOP-2 through SHOP-19, plus one current SHOP-20 entry.
+SHOP-1 is excluded per user instruction.
+Dates reflect recorded sessions and ranges, rather than invented consecutive days.
+Prompt summaries are identified as reconstructions rather than verbatim transcripts.
+Original detailed phase records are retained in the earlier local log.
+
+Required fields validated for every entry
+Day, task, tool, prompt summary, accepted output, changed/rejected output and why.
+Each of the 19 entries has exactly one nonempty instance of every required field.
+
+Retrospective
+257 whitespace-delimited words in the body, within the 200–300 word requirement.
+Explains where AI helped, two concrete incorrect-output cases and their discovery,
+verification before acceptance, and a future workflow change.
+Cases cover narrow-layout overflow from SHOP-4 and the synchronous failure mock
+from SHOP-20, detected through layout testing and repository-call verification.
+Marked as an evidence-based first-person draft for learner review and personalization.
+
+Snippet
+Six-line BlocSelector excerpt matches current cart_page.dart after normalizing
+indentation. Each line has a numbered explanation.
+Covers immutable selected values, the transient null case during removal, const
+empty widgets, stable keys, ancestor/theme updates, and the combined parent/row
+scope needed for the measured five-to-one reduction.
+Explaining the snippet without notes remains a learner/mentor walkthrough check.
+
+Documentation checks
+All log links resolve to existing repository files.
+README has a Running tests section with dependency setup, format, analysis,
+full-suite and focused test commands, and canonical AI log links.
+Git whitespace check passed.
+No application or test code changed in this documentation phase.
+Phase 2 source verification remains 320 passing tests, eight existing opt-in skips,
+and clean analysis. No additional test execution was needed for Markdown changes.
+
+Remaining phases
+Production-mutation red/green demonstration, full-suite offline/skip cleanup,
+final verification, PR delivery, and mentor walkthrough/approval remain in Phase 4.

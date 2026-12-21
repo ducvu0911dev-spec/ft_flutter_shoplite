@@ -277,9 +277,9 @@ and all Dio exception types. Live scenarios are opt-in so normal tests need no
 network access:
 
 ```sh
-flutter test test/manual/network_scenarios_test.dart \
+flutter test verification/live/network_scenarios_test.dart \
   --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1/ \
-  --dart-define=SHOP3_LIVE_NETWORK=true --reporter expanded
+  --reporter expanded
 ```
 
 Historical [SHOP-3 console evidence](docs/evidence/SHOP-3-network-scenarios.txt)
@@ -297,8 +297,7 @@ On the test machine, disconnect Wi-Fi/Ethernet and run only the offline case,
 then reconnect:
 
 ```sh
-flutter test test/manual/network_scenarios_test.dart \
-  --dart-define=SHOP3_DEVICE_OFFLINE=true \
+flutter test verification/live/device_offline_test.dart \
   --plain-name 'actual device offline' --reporter expanded
 ```
 
@@ -392,9 +391,11 @@ flutter test
 
 SHOP-5's proposed generated-source convention is to **commit** `.freezed.dart`
 and `.g.dart` alongside the DTO, while keeping `.dart_tool` and build artifacts
-ignored. Confirm this convention during mentor review. The resolved build_runner
-2.15.1 accepts the command above but reports that `--delete-conflicting-outputs`
-has been removed and ignores that flag; generation still succeeds.
+ignored. Confirm this convention during mentor review. SHOP-20 pins
+build_runner 2.5.4, Freezed 3.1.0, json_serializable 6.9.5, and their matching
+annotation versions so bloc_test resolves with Flutter 3.35.7's pinned test API.
+This build_runner version supports `--delete-conflicting-outputs`. Generation
+and generated-source analysis were verified in an isolated project copy.
 
 The resolver selected flutter_secure_storage **10.3.4**, compatible with this
 project's SDK. Its [versioned README](https://pub.dev/packages/flutter_secure_storage/versions/10.3.4)
@@ -702,7 +703,7 @@ no API request. The composition root passes the repository to
 Run deterministic repository checks with:
 
 ```sh
-flutter test test/features/products/product_repository_test.dart
+flutter test verification/storage/features/products/product_repository_test.dart
 ```
 
 Read-only live checks require a running, migrated backend populated with its demo
@@ -711,8 +712,7 @@ backend project). The live fixture assertions expect that seed; the regular
 suite needs no server. Use an explicitly chosen host URL:
 
 ```sh
-flutter test test/manual/products_live_test.dart \
-  --dart-define=SHOP7_LIVE_CATALOG=true \
+flutter test verification/live/products_live_test.dart \
   --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1/ \
   --reporter expanded
 ```
@@ -1259,7 +1259,7 @@ showcase tests use bounded `pump` calls rather than `pumpAndSettle`.
 Mentor review, attaching these captures to a SHOP-4 PR, approval, and merge remain
 separate delivery steps.
 
-## Testing and code quality
+## Running tests
 
 The [SHOP-19 performance report](docs/performance-report.md) records physical
 Android baseline measurements and DevTools evidence for the cart and search
@@ -1267,14 +1267,62 @@ rebuild improvements, the profile scroll comparison, and device regression
 checks for loading, success, error, and empty states.
 
 ```sh
+flutter pub get
 dart format .
 flutter analyze
 flutter test
 ```
 
+The [AI usage log and retrospective](docs/ai-usage-log.md) records the dated
+SHOP-2–19 work, current SHOP-20 work, accepted and revised AI output, and a
+line-by-line explanation of a cart selector. SHOP-1 is excluded as requested.
+The default suite uses in-memory fixtures and mocked external boundaries, with
+zero skips and no application network or storage access. Existing disk-backed
+Hive checks are retained under `verification/storage`, and live probes under
+`verification/live`. These suites run through explicit commands and retain their
+real-storage/network purpose. The default command discovers only `test/`.
+
+```sh
+flutter test --test-randomize-ordering-seed=20
+flutter test verification/storage --test-randomize-ordering-seed=20
+```
+
+The storage command creates disposable Hive directories and removes them through
+teardown. Live checks require the backend described in their feature sections.
+Run `verification/live/device_offline_test.dart` separately while the test
+machine is offline. The online and offline-machine probes require different
+network conditions.
+
+The SHOP-20 [red/green evidence](docs/evidence/shop-20/phase-4-red.txt)
+shows a deliberately incorrect price mapping caught by its test. The
+[green result](docs/evidence/shop-20/phase-4-green.txt) was recorded after
+restoring the production file. The [final verification notes](docs/evidence/shop-20/phase-4-verification.txt)
+record suite counts, isolation, and outstanding mentor requirements.
+
 Analysis must report zero issues. `analysis_options.yaml` includes `flutter_lints`
 and explicitly enables `prefer_const_constructors` and
 `prefer_const_literals_to_create_immutables`.
+
+SHOP-20's focused data-layer tests use Mocktail for remote/cache boundaries and
+in-memory JSON fixtures. The focused suite supports a fixed random seed.
+
+```sh
+flutter test test/features/products/data test/core/network/base_remote_data_source_test.dart --test-randomize-ordering-seed=20
+```
+
+They cover product mapping and optional brand defaults, repository success,
+stale-cache fallback, cache misses, timeout mapping, and HTTP 500 mapping.
+
+The SHOP-20 Bloc sequence tests assert complete states and repository call
+counts for login success/invalid credentials and catalog success/error/empty
+results. Run the focused cases with the following command.
+
+```sh
+flutter test \
+  test/features/auth/presentation/bloc/auth_bloc_sequence_test.dart \
+  test/features/products/presentation/bloc/product_bloc_sequence_test.dart \
+  --test-randomize-ordering-seed=20
+```
 
 The widget test verifies that the product list responds to device appearance
 changes in both directions. On Android, switch the device between light and
@@ -1295,10 +1343,12 @@ Git hosting settings; repository files alone do not enforce branch protection.
 
 ## AI usage log
 
-The local [docs/ai_usage_log.md](docs/ai_usage_log.md) records tasks, prompt
-summaries, changes accepted, and suggestions rejected. The design note, error
-handling matrix, screenshots, and text evidence can be tracked. Git ignores
-other Markdown under `docs/`, including the AI usage log.
+The tracked [AI usage log](docs/ai-usage-log.md) records dates, tasks, tools,
+prompt summaries, accepted output, and changed or rejected suggestions with
+reasons. It includes the retrospective and a line-by-line snippet explanation.
+Add subsequent entries to this file. The earlier underscore-named log remains a
+local historical source. Selected documentation files have explicit Git ignore
+exceptions so their links work after a clean checkout.
 
 ## Known issues and limitations
 

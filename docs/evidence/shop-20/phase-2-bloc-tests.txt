@@ -1,0 +1,8 @@
+Shuffling test order with --test-randomize-ordering-seed=20
+00:00 +0: loading /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_sequence_test.dart
+00:00 +0: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_sequence_test.dart: emits [authenticating, authenticated] when login succeeds
+00:00 +1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/auth/presentation/bloc/auth_bloc_sequence_test.dart: emits [authenticating, failure] and never authenticated when credentials are invalid
+00:00 +2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_sequence_test.dart: emits [loading, failure] when the product repository fails
+00:00 +3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_sequence_test.dart: emits [loading, empty] when the initial page has no products
+00:00 +4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/test/features/products/presentation/bloc/product_bloc_sequence_test.dart: emits [loading, success] with products and categories on initial load
+00:00 +5: All tests passed!

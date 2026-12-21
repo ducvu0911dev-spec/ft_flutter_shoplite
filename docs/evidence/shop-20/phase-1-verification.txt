@@ -1,0 +1,48 @@
+SHOP-20 Phase 1 — 2026-12-20
+
+Started from clean working tree. Updated main with git pull --ff-only to
+b051a779fb8bdab9c9bf44ce00afbc4061104ada, then created
+feature/SHOP-20-tests-ai-retrospective.
+
+Nine new tests
+Three product DTO tests cover every entity field, omitted brand -> null,
+and invalid negative price rejection.
+Three ProductRepositoryImpl tests cover success plus cache write, expired-cache
+fallback marked isStale, and NetworkFailure propagation when no cache exists.
+Three real BaseRemoteDataSource.guard tests cover TimeoutException, Dio receive
+timeout, and HTTP 500 retaining its status in ServerFailure.
+
+External boundaries only are mocked: ProductRemoteDataSource and
+ProductLocalDataSource. Repository and cache policy are real instances. JSON
+fixtures are allocated freshly in memory and time is injected as a fixed UTC
+value. New tests perform no network, disk, Hive initialization, or platform calls.
+
+Dependency compatibility
+Flutter 3.35.7/Dart 3.9.2 pins test_api 0.7.6. bloc_test requires package:test,
+whose compatible version constrains analyzer below 8. The previous generator
+versions required newer analyzers and could not resolve with bloc_test.
+Resolved compatible versions are bloc_test 10.0.0, mocktail 1.0.5,
+freezed 3.1.0, freezed_annotation 3.1.0, json_serializable 6.9.5,
+json_annotation 4.9.0, and build_runner 2.5.4. pubspec.lock records the result.
+Rejected incompatible resolver attempts before selecting this set.
+
+Production source changes for the later PR description
+Removed final from the two product datasource classes to permit boundary mocks.
+Added file-scoped invalid_annotation_target compatibility comments in four
+Freezed DTO source files: auth_user_dto, login_response_dto, product_dto,
+product_page_dto. Freezed forwards constructor JsonKey annotations to fields.
+These comments address the older annotation package's target declaration.
+Application methods and tracked generated sources match main.
+
+Verification
+Dart formatting passed.
+flutter analyze: no issues found.
+Focused tests with random seed 20: nine passed, zero skips.
+Full flutter test --reporter expanded: 315 passed, eight existing opt-in skips.
+Code generation with --delete-conflicting-outputs and subsequent flutter analyze
+lib passed in a temporary project copy using the resolved dependencies.
+
+Later phases
+AuthBloc/ProductBloc bloc_test cases, retrospective and tracked hyphenated AI
+log, mutation demonstration, full-suite offline/skip cleanup, mentor walkthrough,
+and PR delivery remain for Phases 2–4. SHOP-1 logs are excluded per user direction.

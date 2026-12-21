@@ -11,7 +11,7 @@ import 'package:shoplite/features/favorites/presentation/bloc/favorites_event.da
 import 'package:shoplite/features/favorites/presentation/bloc/favorites_state.dart';
 import 'package:shoplite/features/products/domain/entities/product.dart';
 
-import '../../../support/fake_product_repository.dart';
+import '../../../../../test/support/fake_product_repository.dart';
 
 void main() {
   late Box<Object> box;

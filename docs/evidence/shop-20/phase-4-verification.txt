@@ -1,0 +1,57 @@
+SHOP-20 Phase 4 — 2026-12-21
+
+Technical verification
+Default flutter test: 280 passed, zero skips.
+Default suite with random seed 20: 280 passed, zero skips.
+Fresh project export with offline dependency resolution and seed 21: 280 passed.
+Explicit legacy storage suite with seed 20: 40 passed.
+Explicit online live probes against the existing local backend: seven passed.
+All 320 previously enabled cases remain represented across default and storage
+suites. The former eight skipped probes are now seven explicit online checks
+plus one independently runnable offline-machine check.
+
+Red/green demonstration
+Temporarily changed ProductDto's price mapping from priceMinor.toDouble() to
+priceMinor.toDouble() / 100. The full-payload mapping test failed with expected
+250000 and actual 2500.0. Restored the production file in a finally block, then
+all three DTO cases passed. The patch is retained only as demonstration evidence.
+Git diff confirms zero production source changes in this phase.
+
+Isolation and retained verification
+Moved two live probe files outside default discovery into verification/live.
+Extracted the pre-existing host-offline case into its own explicit file because
+it needs different network conditions from the successful online probes.
+Removed skipped-test switches and explicit print/debugPrint calls from probes.
+Moved four legacy real-Hive test files into verification/storage and their cache
+fixture into verification/support. Updated relative imports and README commands.
+Replaced an indirect unused Hive cache setup in auth repository tests with a
+Mocktail boundary and verifyZeroInteractions. Catalog mapping tests now decode
+in-memory JSON fixtures. The default test tree has no dart:io, Hive imports,
+filesystem fixture reads, explicit socket creation, or test-skip directives.
+Mocks remain at external boundaries. Production classes under test remain real.
+
+A fresh export included lib/, test/, verification/, pubspec and lockfile, and
+analysis/build configuration, without ignored local caches or app data. Offline
+pub get succeeded and randomized tests passed. The export check was followed by a clean detached Git checkout of commit
+d7121f9. Offline dependency resolution, analysis, 280 default tests, and all
+40 storage checks passed there with seed 21. The checkout stayed clean. See
+phase-4-clean-checkout.txt.
+
+Quality and documentation
+flutter analyze: no issues found, including test/ and verification/.
+Dart formatting and Git whitespace checks pass.
+README has exact commands and canonical AI log links.
+AI log includes SHOP-2–19, current SHOP-20, required fields, a 257-word
+retrospective draft, and a source-matching line-by-line selector explanation.
+Phase 1's generator/annotation compatibility pins and six small production-file
+changes are listed in phase-4-pr-description.txt for reviewer visibility.
+
+Limitations and mentor handoff
+The actual-host-offline probe was not run because it requires disconnecting the
+machine. Its explicit invocation is documented. It is outside default discovery.
+The first-person retrospective requires learner review. The learner must run
+flutter test live, explain one test, one mock and one AI mistake, and explain the
+snippet without notes. Mentor demonstration, approval, PR delivery, and merge
+remain pending. User authorized commit, push, and PR creation on 2026-12-21. Branch publication
+is complete and the PR is prepared for review. Mentor demonstration, approval,
+and merge remain pending.

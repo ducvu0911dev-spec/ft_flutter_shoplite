@@ -1,0 +1,193 @@
+Shuffling test order with --test-randomize-ordering-seed=20
+00:00 +0: loading /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart
+00:00 +0: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: categories consume object array without pagination parameters
+HTTP request GET
+HTTP response 200
+00:00 +1: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: category path values cannot inject path or query segments
+HTTP request GET
+HTTP response 200
+00:00 +2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/favorites/data/favorites_persistence_test.dart: reopening Hive restores all product fields in insertion order
+00:00 +2: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: list translates skip to offset and preserves API prefix
+HTTP request GET
+HTTP response 200
+00:00 +3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/favorites/data/favorites_persistence_test.dart: reopening Hive restores all product fields in insertion order
+00:00 +3: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: empty query/category share the default fresh cache entry
+HTTP request GET
+HTTP response 200
+00:00 +4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/favorites/data/favorites_persistence_test.dart: reopening Hive restores all product fields in insertion order
+00:00 +4: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: malformed product responses never escape as raw exceptions
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+00:00 +5: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: malformed product responses never escape as raw exceptions
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+00:00 +6: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/favorites/data/favorites_persistence_test.dart: clears a corrupt snapshot with invalid product beside a valid product
+00:00 +7: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/repositories/cart_repository_impl_test.dart: a missing snapshot loads an empty cart
+00:00 +7: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: composition root exposes repository and reuses its configured client
+HTTP request GET
+HTTP response 200
+00:00 +8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/repositories/cart_repository_impl_test.dart: a missing snapshot loads an empty cart
+00:00 +8: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: local filtering can empty the final search page and pagination still ends
+HTTP request GET
+HTTP response 200
+00:00 +9: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/repositories/cart_repository_impl_test.dart: a missing snapshot loads an empty cart
+00:00 +10: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/repositories/cart_repository_impl_test.dart: a missing snapshot loads an empty cart
+00:00 +10: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: non-list, string categories and malformed objects are ParseFailure
+HTTP request GET
+HTTP response 200
+00:00 +11: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/repositories/cart_repository_impl_test.dart: a missing snapshot loads an empty cart
+00:00 +11: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: non-list, string categories and malformed objects are ParseFailure
+HTTP request GET
+HTTP response 200
+00:00 +12: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: non-list, string categories and malformed objects are ParseFailure
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+00:00 +13: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: non-list, string categories and malformed objects are ParseFailure
+HTTP response 200
+00:00 +14: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/repositories/cart_repository_impl_test.dart: deletes a snapshot with malformed item and returns empty
+00:00 +15: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/repositories/cart_repository_impl_test.dart: deletes a snapshot with malformed item and returns empty
+00:00 +15: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: empty products and categories are successful results
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+00:00 +16: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: empty products and categories are successful results
+00:00 +17: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/repositories/cart_repository_impl_test.dart: deletes a snapshot with unsupported schema and returns empty
+00:00 +17: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: corrupt cache entries are deleted before the HTTP request
+HTTP request GET
+HTTP response 200
+00:00 +18: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: corrupt cache entries are deleted before the HTTP request
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+00:00 +19: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: corrupt cache entries are deleted before the HTTP request
+00:00 +20: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/cart_persistence_test.dart: each cart mutation persists through reopening storage
+00:00 +20: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: detail decodes a single product object without a collection envelope
+HTTP request GET
+HTTP response 200
+00:00 +21: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/cart_persistence_test.dart: each cart mutation persists through reopening storage
+00:00 +22: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/cart_persistence_test.dart: each cart mutation persists through reopening storage
+00:00 +22: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: search trims query and encodes literal reserved characters
+HTTP request GET
+HTTP response 200
+00:00 +23: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/cart_persistence_test.dart: each cart mutation persists through reopening storage
+00:00 +24: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/cart_persistence_test.dart: each cart mutation persists through reopening storage
+00:00 +24: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: DioExceptionType.connectionError maps at every remote operation
+HTTP request GET
+HTTP error connectionError status=null
+HTTP request GET
+HTTP error connectionError status=null
+HTTP request GET
+HTTP error connectionError status=null
+HTTP request GET
+HTTP error connectionError status=null
+00:00 +25: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/cart_persistence_test.dart: each cart mutation persists through reopening storage
+00:00 +25: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: the TTL boundary is fresh and expiry replaces the raw response
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+00:00 +26: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/cart/data/cart_persistence_test.dart: each cart mutation persists through reopening storage
+00:00 +26: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: a timeout can fall back but a 4xx or parse failure is rethrown
+HTTP request GET
+HTTP response 200
+HTTP request GET
+00:00 +27: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: a timeout can fall back but a 4xx or parse failure is rethrown
+HTTP error receiveTimeout status=null
+HTTP request GET
+HTTP error badResponse status=404
+HTTP request GET
+HTTP response 200
+00:00 +28: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: a timeout can fall back but a 4xx or parse failure is rethrown
+00:00 +29: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: invalid pagination retains backend validation failure
+HTTP request GET
+HTTP error badResponse status=422
+00:00 +30: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: detail preserves the 404 status and backend error code
+HTTP request GET
+HTTP error badResponse status=404
+00:00 +31: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: 404 category preserves status and backend error code
+HTTP request GET
+HTTP error badResponse status=404
+00:00 +32: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: expired product and category entries restore catalog startup after reopening Hive
+HTTP request GET
+HTTP request GET
+HTTP response 200
+HTTP response 200
+HTTP request GET
+HTTP request GET
+HTTP error connectionError status=null
+HTTP error connectionError status=null
+00:00 +33: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: search wins and local filtering preserves server page metadata
+HTTP request GET
+HTTP response 200
+00:00 +34: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: search, category, pagination and limit identify distinct entries
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP error badResponse status=503
+HTTP request GET
+HTTP error badResponse status=503
+HTTP request GET
+HTTP error badResponse status=503
+HTTP request GET
+HTTP error badResponse status=503
+HTTP request GET
+HTTP error badResponse status=503
+00:00 +35: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: DioExceptionType.sendTimeout maps at every remote operation
+HTTP request GET
+HTTP error sendTimeout status=null
+HTTP request GET
+HTTP error sendTimeout status=null
+HTTP request GET
+HTTP error sendTimeout status=null
+HTTP request GET
+HTTP error sendTimeout status=null
+00:00 +36: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: DioExceptionType.connectionTimeout maps at every remote operation
+HTTP request GET
+HTTP error connectionTimeout status=null
+HTTP request GET
+HTTP error connectionTimeout status=null
+HTTP request GET
+HTTP error connectionTimeout status=null
+HTTP request GET
+HTTP error connectionTimeout status=null
+00:00 +37: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: forced refresh tries the network and only fallback is stale
+HTTP request GET
+HTTP response 200
+HTTP request GET
+HTTP error connectionError status=null
+HTTP request GET
+HTTP response 200
+00:00 +38: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: DioExceptionType.receiveTimeout maps at every remote operation
+HTTP request GET
+HTTP error receiveTimeout status=null
+HTTP request GET
+HTTP error receiveTimeout status=null
+HTTP request GET
+HTTP error receiveTimeout status=null
+HTTP request GET
+HTTP error receiveTimeout status=null
+00:00 +39: /Users/finnvu/Desktop/Fast-track-FPT/ft_flutter_shoplite/verification/storage/features/products/product_repository_test.dart: category trims slug and uses category endpoint without query
+HTTP request GET
+HTTP response 200
+00:00 +40: All tests passed!
