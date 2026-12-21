@@ -183,7 +183,7 @@ Codex tools and are distinct from mentor review or the learner's live walkthroug
 - **Tool** Codex.
 - **Prompt summary** Commit completed phases, add isolated data/Bloc tests, and consolidate the AI usage retrospective.
 - **Accepted** Added nine data tests and five bloc_test cases with real subjects and mocked boundaries. Committed Phase 1 as 7f54218 and Phase 2 as b091d11. Added this tracked log, retrospective, snippet explanation, and test guidance. Phase 4 demonstrated a failing price-mapping test and restored it, separated existing storage/live checks from default discovery, and verified 280 default tests, 40 storage checks, and seven explicit live checks. A fresh export passed 280 default tests with seed 21 after offline dependency resolution.
-- **Changed or rejected and why** Changed generator/annotation versions to resolve the existing SDK constraints and made two datasource classes mockable. Replaced a synchronous product-failure mock with a failed Future after verify caught a missing category call. Replaced unused real Hive setup in auth tests with a mock, and file reads in mapping tests with in-memory fixtures, to meet isolation requirements. Preserved legacy real-storage/network checks through explicit verification commands. An initial audit missed the indirect auth cache dependency, which analysis exposed and the zero-interaction mock resolved. Actual-host-offline probing remains a separate manual action. Mentor approval and PR delivery remain pending.
+- **Changed or rejected and why** Changed generator/annotation versions to resolve the existing SDK constraints and made two datasource classes mockable. Replaced a synchronous product-failure mock with a failed Future after verify caught a missing category call. Replaced unused real Hive setup in auth tests with a mock, and file reads in mapping tests with in-memory fixtures, to meet isolation requirements. Preserved legacy real-storage/network checks through explicit verification commands. An initial audit missed the indirect auth cache dependency, which analysis exposed and the zero-interaction mock resolved. Actual-host-offline probing remains a separate manual action. PR publication was authorized on 2026-12-21. Mentor approval and merge remain pending.
 
 ## Retrospective
 
@@ -261,7 +261,10 @@ requirements.
 
 Phase 4 technical checks passed on 2026-12-21. Default `flutter test` passed
 280 tests with zero skips in normal order and with seed 20. A fresh project export
-resolved dependencies offline and passed those 280 tests with seed 21. The 40
+resolved dependencies offline and passed those 280 tests with seed 21. A clean
+detached checkout of d7121f9 subsequently passed analysis and both the 280-test
+default suite and 40-test storage suite with seed 21. Phase 4 was committed
+and pushed after explicit user authorization on 2026-12-21. The 40
 existing Hive persistence checks passed separately, preserving all 320 previously
 enabled tests across the two suites. Seven existing live checks passed against
 the local backend. The actual-host-offline check remains an explicit manual
@@ -275,4 +278,5 @@ listed in the prepared PR description.
 
 The retrospective remains a first-person draft for the learner to review. The
 live test/mock/AI-case explanation, independent snippet explanation without notes,
-mentor approval, PR delivery, and merge are delivery requirements still pending.
+mentor approval and merge remain pending. PR publication was authorized on
+2026-12-21.

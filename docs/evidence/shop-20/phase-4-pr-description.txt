@@ -26,7 +26,8 @@ Production and dependency changes for review
 Verification
 - dart format checks pass and flutter analyze is clean.
 - Default suite passes 280 tests, zero skips, normally and with random seed 20.
-- A fresh export resolves dependencies offline and passes 280 tests with seed 21.
+- A clean detached checkout of d7121f9 resolves dependencies offline and passes
+  analysis, 280 default tests, and 40 storage checks with seed 21.
 - Explicit randomized storage suite passes 40 tests with disposable Hive boxes.
 - Seven live probes pass against the local seeded backend.
 - The host-offline probe requires a disconnected machine and remains manual.

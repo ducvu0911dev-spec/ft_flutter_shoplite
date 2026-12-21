@@ -32,8 +32,10 @@ Mocks remain at external boundaries. Production classes under test remain real.
 
 A fresh export included lib/, test/, verification/, pubspec and lockfile, and
 analysis/build configuration, without ignored local caches or app data. Offline
-pub get succeeded and randomized tests passed. This is an isolated export check,
-not a claim that a newly committed Git worktree was tested before publication.
+pub get succeeded and randomized tests passed. The export check was followed by a clean detached Git checkout of commit
+d7121f9. Offline dependency resolution, analysis, 280 default tests, and all
+40 storage checks passed there with seed 21. The checkout stayed clean. See
+phase-4-clean-checkout.txt.
 
 Quality and documentation
 flutter analyze: no issues found, including test/ and verification/.
@@ -50,4 +52,6 @@ machine. Its explicit invocation is documented. It is outside default discovery.
 The first-person retrospective requires learner review. The learner must run
 flutter test live, explain one test, one mock and one AI mistake, and explain the
 snippet without notes. Mentor demonstration, approval, PR delivery, and merge
-remain pending. User authorized commit, push, and PR creation on 2026-12-21. Publication is in progress.
+remain pending. User authorized commit, push, and PR creation on 2026-12-21. Branch publication
+is complete and the PR is prepared for review. Mentor demonstration, approval,
+and merge remain pending.
